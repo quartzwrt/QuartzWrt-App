@@ -190,11 +190,23 @@ class DeviceClient {
     return DeviceCpufreq.fromJson(r.data);
   }
 
-  /// 屏幕亮度写（10–100）；成功返回 null，失败返回错误文案。
-  Future<String?> setScreenBrightness(int brightness) async {
-    final r = await _tm.call('device.screen.set', {'brightness': brightness});
+  /// 屏幕写（亮度/主题/旋转；只传要改的字段）。成功返回 null。
+  Future<String?> setScreen({
+    int? brightness,
+    String? theme,
+    int? rotate,
+  }) async {
+    final args = <String, dynamic>{};
+    if (brightness != null) args['brightness'] = brightness;
+    if (theme != null) args['theme'] = theme;
+    if (rotate != null) args['rotate'] = rotate;
+    if (args.isEmpty) return null;
+    final r = await _tm.call('device.screen.set', args);
     return r.ok ? null : (r.error?.message ?? 'failed');
   }
+
+  Future<String?> setScreenBrightness(int brightness) =>
+      setScreen(brightness: brightness);
 
   Future<DeviceStatus?> status() async {
     final c = await caps();

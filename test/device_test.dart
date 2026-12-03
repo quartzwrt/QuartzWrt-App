@@ -129,6 +129,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Brightness'), findsWidgets);
     expect(find.text('80%'), findsWidgets);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('180°'), findsWidgets);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Brightness'), findsOneWidget);

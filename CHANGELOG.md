@@ -12,6 +12,9 @@
   CPU schedutil/1992 MHz/min 816/max 1992。
 - **M2a 屏幕亮度写**：`device.screen.set`（10–100，UCI set/commit +
   quartz-screen reload），App 设备页新增亮度滑块；NL68K 实测 80→89→80。
+- **M2b 屏幕主题/旋转**：`device.screen.set` 扩展 theme(auto/light/dark)/
+  rotate(0/90/180/270)；App 编辑层加主题与旋转分段；NL68K 实测主题
+  dark→light→dark，旋转保持 180°。
 
 ## 0.8.0 — 2026-12-03
 

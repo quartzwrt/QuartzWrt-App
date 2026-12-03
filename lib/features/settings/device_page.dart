@@ -80,7 +80,7 @@ class DevicePage extends ConsumerWidget {
       title: l10n.screenDisplay,
       trailing: QzHeaderAction(
         label: l10n.deviceEdit,
-        onTap: () => _editBrightness(context, ref, s),
+        onTap: () => _editScreen(context, ref, s),
       ),
       child: Column(
         children: [
@@ -149,72 +149,121 @@ class DevicePage extends ConsumerWidget {
     );
   }
 
-  Future<void> _editBrightness(
+  Future<void> _editScreen(
     BuildContext context,
     WidgetRef ref,
     DeviceScreen s,
   ) async {
     final l10n = AppL10n.of(context);
-    var value = s.brightness.clamp(10, 100).toDouble();
-    final picked = await showQzSheet<int>(
-      context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) {
-          final t = QuartzTokens.of(ctx);
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.deviceBrightness,
-                  textAlign: TextAlign.center,
-                  style: QuartzType.heroTitle.copyWith(color: t.text),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${value.round()}%',
-                  textAlign: TextAlign.center,
-                  style: QuartzType.metric.copyWith(color: t.accent),
-                ),
-                const SizedBox(height: 8),
-                QzSlider(
-                  value: value,
-                  min: 10,
-                  max: 100,
-                  onChanged: (v) => setSheet(() => value = v),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: QzButton(
-                        label: l10n.cancel,
-                        kind: QzButtonKind.plain,
-                        onPressed: () => Navigator.of(ctx).pop(),
+    var brightness = s.brightness.clamp(10, 100).toDouble();
+    var theme = const ['auto', 'light', 'dark'].contains(s.theme)
+        ? s.theme
+        : 'auto';
+    var rotate = const [0, 90, 180, 270].contains(s.rotate) ? s.rotate : 0;
+    final picked =
+        await showQzSheet<({int brightness, String theme, int rotate})>(
+          context,
+          builder: (ctx) => StatefulBuilder(
+            builder: (ctx, setSheet) {
+              final t = QuartzTokens.of(ctx);
+              return SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.screenDisplay,
+                        textAlign: TextAlign.center,
+                        style: QuartzType.heroTitle.copyWith(color: t.text),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: QzButton(
-                        label: l10n.save,
-                        onPressed: () => Navigator.of(ctx).pop(value.round()),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${brightness.round()}%',
+                        textAlign: TextAlign.center,
+                        style: QuartzType.metric.copyWith(color: t.accent),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      QzSlider(
+                        value: brightness,
+                        min: 10,
+                        max: 100,
+                        onChanged: (v) => setSheet(() => brightness = v),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.deviceTheme,
+                        style: QuartzType.label.copyWith(color: t.muted),
+                      ),
+                      const SizedBox(height: 4),
+                      QzSegmented<String>(
+                        values: const ['auto', 'light', 'dark'],
+                        selected: theme,
+                        labelOf: (v) => switch (v) {
+                          'light' => l10n.modeLight,
+                          'dark' => l10n.modeDark,
+                          _ => l10n.followSystem,
+                        },
+                        onChanged: (v) => setSheet(() => theme = v),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.deviceRotate,
+                        style: QuartzType.label.copyWith(color: t.muted),
+                      ),
+                      const SizedBox(height: 4),
+                      QzSegmented<int>(
+                        values: const [0, 90, 180, 270],
+                        selected: rotate,
+                        labelOf: (v) => '$v°',
+                        onChanged: (v) => setSheet(() => rotate = v),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: QzButton(
+                              label: l10n.cancel,
+                              kind: QzButtonKind.plain,
+                              onPressed: () => Navigator.of(ctx).pop(),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: QzButton(
+                              label: l10n.save,
+                              onPressed: () => Navigator.of(ctx).pop((
+                                brightness: brightness.round(),
+                                theme: theme,
+                                rotate: rotate,
+                              )),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-    if (picked == null || picked == s.brightness || !context.mounted) return;
+              );
+            },
+          ),
+        );
+    if (picked == null || !context.mounted) return;
     final client = ref.read(deviceClientProvider);
     if (client == null) return;
-    final err = await client.setScreenBrightness(picked);
+    final err = await client.setScreen(
+      brightness: picked.brightness != s.brightness ? picked.brightness : null,
+      theme: picked.theme != s.theme ? picked.theme : null,
+      rotate: picked.rotate != s.rotate ? picked.rotate : null,
+    );
     if (!context.mounted) return;
+    if (err == null &&
+        picked.brightness == s.brightness &&
+        picked.theme == s.theme &&
+        picked.rotate == s.rotate) {
+      return;
+    }
     showQzToast(
       context,
       err == null ? l10n.actionDone : l10n.actionFailed(err),
