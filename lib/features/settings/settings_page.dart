@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../api/device.dart';
 import '../../api/endpoint.dart';
 import '../../core/theme.dart';
 import '../../core/version.dart';
@@ -26,6 +27,12 @@ class SettingsPage extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final remoteActive =
         ref.watch(endpointProvider)?.kind == EndpointKind.remote;
+    final caps = ref.watch(deviceCapsProvider).value;
+    final deviceBits = [
+      if (caps?.screen.supported == true) l10n.screenDisplay,
+      if (caps?.fan.supported == true) l10n.fanControl,
+      if (caps?.cpufreq.supported == true) l10n.cpuFrequency,
+    ];
 
     return Scaffold(
       appBar: QzAppBar(titleText: l10n.settingsTitle),
@@ -121,6 +128,19 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ],
             ),
+            if (deviceBits.isNotEmpty) ...[
+              QzSectionLabel(l10n.deviceGroupTitle),
+              QzListGroup(
+                children: [
+                  QzListRow(
+                    first: true,
+                    title: l10n.deviceStatusEntry,
+                    subtitle: deviceBits.join(' · '),
+                    onTap: () => context.push('/settings/device'),
+                  ),
+                ],
+              ),
+            ],
             QzSectionLabel(l10n.maintenanceTitle),
             QzListGroup(
               children: [

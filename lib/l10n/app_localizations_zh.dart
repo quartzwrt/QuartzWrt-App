@@ -540,6 +540,83 @@ class AppL10nZh extends AppL10n {
   String get deviceControlTitle => '设备控制';
 
   @override
+  String get deviceGroupTitle => '设备';
+
+  @override
+  String get deviceStatusEntry => '设备状态';
+
+  @override
+  String get deviceTitle => '设备';
+
+  @override
+  String get deviceNone => '当前路由器没有可用的设备控制项。';
+
+  @override
+  String get deviceOff => '关闭';
+
+  @override
+  String get deviceEnabled => '启用';
+
+  @override
+  String get deviceBrightness => '亮度';
+
+  @override
+  String get deviceTheme => '主题';
+
+  @override
+  String get deviceRotate => '旋转';
+
+  @override
+  String get deviceInterval => '刷新间隔';
+
+  @override
+  String get devicePages => '页面';
+
+  @override
+  String get deviceNight => '夜间模式';
+
+  @override
+  String get devicePwm => 'PWM';
+
+  @override
+  String get deviceCurve => '温度曲线';
+
+  @override
+  String get deviceSpeed => '风扇转速范围';
+
+  @override
+  String get deviceHysteresis => '回差';
+
+  @override
+  String get deviceGovernor => '调频策略';
+
+  @override
+  String get deviceCurrentFreq => '当前频率';
+
+  @override
+  String get deviceMinFreq => '最低频率';
+
+  @override
+  String get deviceMaxFreq => '最高频率';
+
+  @override
+  String get deviceAvailableGovernors => '可用策略';
+
+  @override
+  String get screenDisplay => '屏幕显示';
+
+  @override
+  String get fanControl => '风扇控制';
+
+  @override
+  String get cpuFrequency => 'CPU 频率';
+
+  @override
+  String deviceSeconds(int n) {
+    return '$n 秒';
+  }
+
+  @override
   String get maintenanceTitle => '维护';
 
   @override

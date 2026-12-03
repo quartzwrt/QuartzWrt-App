@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 2
+
+- **M0 后端**：app-api 新增 `device.caps` / `device.screen.get` /
+  `device.fan.get` / `device.cpufreq.get`（UCI + sysfs 只读，能力缺失
+  `supported=false`）。
+- **M1 App**：设置 · 设备只读页（屏幕 / 风扇 / CPU 频率），按 `device.caps`
+  条件显示；无硬件整组隐藏。
+
 ## 0.8.0 — 2026-12-03
 
 IA v3 收口版本：网络域拓扑/主上行、蜂窝四页签、设置归位、配置审阅、

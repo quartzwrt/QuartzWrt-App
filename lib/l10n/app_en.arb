@@ -330,6 +330,38 @@
   "pairedDevicesEntry": "Paired devices",
   "addRouterEntry": "Add a router",
   "deviceControlTitle": "Device control",
+  "deviceGroupTitle": "Device",
+  "deviceStatusEntry": "Device status",
+  "deviceTitle": "Device",
+  "deviceNone": "No supported device controls found on this router.",
+  "deviceOff": "Off",
+  "deviceEnabled": "Enabled",
+  "deviceBrightness": "Brightness",
+  "deviceTheme": "Theme",
+  "deviceRotate": "Rotation",
+  "deviceInterval": "Refresh interval",
+  "devicePages": "Pages",
+  "deviceNight": "Night mode",
+  "devicePwm": "PWM",
+  "deviceCurve": "Temperature curve",
+  "deviceSpeed": "Fan speed range",
+  "deviceHysteresis": "Hysteresis",
+  "deviceGovernor": "Governor",
+  "deviceCurrentFreq": "Current frequency",
+  "deviceMinFreq": "Minimum frequency",
+  "deviceMaxFreq": "Maximum frequency",
+  "deviceAvailableGovernors": "Available governors",
+  "screenDisplay": "Screen display",
+  "fanControl": "Fan control",
+  "cpuFrequency": "CPU frequency",
+  "deviceSeconds": "{n}s",
+  "@deviceSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "maintenanceTitle": "Maintenance",
   "rebootRouter": "Reboot router",
   "restartService": "Restart service…",

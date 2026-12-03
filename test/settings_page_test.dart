@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quartzwrt_app/api/device.dart';
 import 'package:quartzwrt_app/api/models.dart';
 import 'package:quartzwrt_app/features/settings/settings_page.dart';
 import 'package:quartzwrt_app/l10n/app_localizations.dart';
@@ -52,6 +53,7 @@ void main() {
           st.prefsProvider.overrideWithValue(prefs),
           st.snapshotProvider.overrideWith(_FakeSnapshot.new),
           st.activeRouterProvider.overrideWith(_Router.new),
+          deviceCapsProvider.overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           locale: const Locale('zh'),
@@ -79,5 +81,46 @@ void main() {
     expect(find.text('重启服务…'), findsOneWidget);
     expect(find.text('移除'), findsOneWidget);
     expect(find.text('设备控制'), findsNothing);
+  });
+  testWidgets('settings shows device entry when caps supported', (
+    tester,
+  ) async {
+    final router = _Router().build()!;
+    SharedPreferences.setMockInitialValues({
+      'qz.routers': jsonEncode([router.toJson()]),
+      'qz.active': 'r1',
+    });
+    final prefs = await SharedPreferences.getInstance();
+
+    tester.platformDispatcher.localesTestValue = const [Locale('zh')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          st.prefsProvider.overrideWithValue(prefs),
+          st.snapshotProvider.overrideWith(_FakeSnapshot.new),
+          st.activeRouterProvider.overrideWith(_Router.new),
+          deviceCapsProvider.overrideWith(
+            (ref) async => const DeviceCaps(
+              screen: DeviceCap(supported: true),
+              fan: DeviceCap(supported: true),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: AppL10n.localizationsDelegates,
+          supportedLocales: AppL10n.supportedLocales,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('设备'), findsOneWidget);
+    expect(find.text('设备状态'), findsOneWidget);
   });
 }

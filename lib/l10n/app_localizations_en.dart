@@ -557,6 +557,83 @@ class AppL10nEn extends AppL10n {
   String get deviceControlTitle => 'Device control';
 
   @override
+  String get deviceGroupTitle => 'Device';
+
+  @override
+  String get deviceStatusEntry => 'Device status';
+
+  @override
+  String get deviceTitle => 'Device';
+
+  @override
+  String get deviceNone => 'No supported device controls found on this router.';
+
+  @override
+  String get deviceOff => 'Off';
+
+  @override
+  String get deviceEnabled => 'Enabled';
+
+  @override
+  String get deviceBrightness => 'Brightness';
+
+  @override
+  String get deviceTheme => 'Theme';
+
+  @override
+  String get deviceRotate => 'Rotation';
+
+  @override
+  String get deviceInterval => 'Refresh interval';
+
+  @override
+  String get devicePages => 'Pages';
+
+  @override
+  String get deviceNight => 'Night mode';
+
+  @override
+  String get devicePwm => 'PWM';
+
+  @override
+  String get deviceCurve => 'Temperature curve';
+
+  @override
+  String get deviceSpeed => 'Fan speed range';
+
+  @override
+  String get deviceHysteresis => 'Hysteresis';
+
+  @override
+  String get deviceGovernor => 'Governor';
+
+  @override
+  String get deviceCurrentFreq => 'Current frequency';
+
+  @override
+  String get deviceMinFreq => 'Minimum frequency';
+
+  @override
+  String get deviceMaxFreq => 'Maximum frequency';
+
+  @override
+  String get deviceAvailableGovernors => 'Available governors';
+
+  @override
+  String get screenDisplay => 'Screen display';
+
+  @override
+  String get fanControl => 'Fan control';
+
+  @override
+  String get cpuFrequency => 'CPU frequency';
+
+  @override
+  String deviceSeconds(int n) {
+    return '${n}s';
+  }
+
+  @override
   String get maintenanceTitle => 'Maintenance';
 
   @override

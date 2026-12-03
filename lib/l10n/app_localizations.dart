@@ -1063,6 +1063,156 @@ abstract class AppL10n {
   /// **'Device control'**
   String get deviceControlTitle;
 
+  /// No description provided for @deviceGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get deviceGroupTitle;
+
+  /// No description provided for @deviceStatusEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Device status'**
+  String get deviceStatusEntry;
+
+  /// No description provided for @deviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get deviceTitle;
+
+  /// No description provided for @deviceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported device controls found on this router.'**
+  String get deviceNone;
+
+  /// No description provided for @deviceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get deviceOff;
+
+  /// No description provided for @deviceEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get deviceEnabled;
+
+  /// No description provided for @deviceBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get deviceBrightness;
+
+  /// No description provided for @deviceTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get deviceTheme;
+
+  /// No description provided for @deviceRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotation'**
+  String get deviceRotate;
+
+  /// No description provided for @deviceInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh interval'**
+  String get deviceInterval;
+
+  /// No description provided for @devicePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get devicePages;
+
+  /// No description provided for @deviceNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night mode'**
+  String get deviceNight;
+
+  /// No description provided for @devicePwm.
+  ///
+  /// In en, this message translates to:
+  /// **'PWM'**
+  String get devicePwm;
+
+  /// No description provided for @deviceCurve.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature curve'**
+  String get deviceCurve;
+
+  /// No description provided for @deviceSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fan speed range'**
+  String get deviceSpeed;
+
+  /// No description provided for @deviceHysteresis.
+  ///
+  /// In en, this message translates to:
+  /// **'Hysteresis'**
+  String get deviceHysteresis;
+
+  /// No description provided for @deviceGovernor.
+  ///
+  /// In en, this message translates to:
+  /// **'Governor'**
+  String get deviceGovernor;
+
+  /// No description provided for @deviceCurrentFreq.
+  ///
+  /// In en, this message translates to:
+  /// **'Current frequency'**
+  String get deviceCurrentFreq;
+
+  /// No description provided for @deviceMinFreq.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum frequency'**
+  String get deviceMinFreq;
+
+  /// No description provided for @deviceMaxFreq.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum frequency'**
+  String get deviceMaxFreq;
+
+  /// No description provided for @deviceAvailableGovernors.
+  ///
+  /// In en, this message translates to:
+  /// **'Available governors'**
+  String get deviceAvailableGovernors;
+
+  /// No description provided for @screenDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen display'**
+  String get screenDisplay;
+
+  /// No description provided for @fanControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Fan control'**
+  String get fanControl;
+
+  /// No description provided for @cpuFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU frequency'**
+  String get cpuFrequency;
+
+  /// No description provided for @deviceSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}s'**
+  String deviceSeconds(int n);
+
   /// No description provided for @maintenanceTitle.
   ///
   /// In en, this message translates to:

@@ -5,6 +5,12 @@
 > 范围：App + `quartz-app-api`（必要时含 LuCI 插件/设备层）
 > 原则：**没有 API 不放入口；不做 WebView 兜底；root shell 永不进 App。**
 
+## 0. 进度
+
+- **M0 ✅ 代码完成**：app-api `device.*` 四个只读方法 + 单测（`phase2/device-api`）。
+- **M1 ✅ 代码完成**：App 设置 · 设备只读页 + 能力门控（`phase2/device-api`）。
+- 待办：app-api r18 包构建/部署后做 NL68K 真机只读验收；随后 M2 写操作。
+
 ## 1. 目标
 
 把真机网页端已经具备、但 App 尚未覆盖的“设备类控制 / 网络工具 / 固件维护”能力补进 App：
