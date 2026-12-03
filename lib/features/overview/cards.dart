@@ -43,6 +43,12 @@ class HeroCard extends StatelessWidget {
     final wan = snapshot?.wan ?? const <String, dynamic>{};
     final up = wan['up'] == true;
     final ip = (wan['ipv4'] as String?) ?? '';
+    final ifname = (wan['ifname'] as String?) ?? '';
+    final mode = snapshot?.cellular?.modems.firstOrNull?.networkMode ?? '';
+    // 蜂窝就是主上行时，Hero 明确写 Uplink · 5G SA；以太网 WAN 仍写 WAN。
+    final uplinkLabel = ifname.startsWith('wwan')
+        ? '${l10n.heroUplink}${mode.isEmpty ? '' : ' · $mode'}'
+        : 'WAN';
 
     final (d, h, m) = uptimeParts(uptime);
     final mm = m.toString().padLeft(2, '0');
@@ -94,7 +100,7 @@ class HeroCard extends StatelessWidget {
                 flex: 2,
                 child: _stat(
                   context,
-                  'WAN',
+                  uplinkLabel,
                   ip.isEmpty ? '—' : ip,
                   prefix: Row(
                     mainAxisSize: MainAxisSize.min,

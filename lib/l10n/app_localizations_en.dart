@@ -2229,6 +2229,9 @@ class AppL10nEn extends AppL10n {
   String get heroUptime => 'Uptime';
 
   @override
+  String get heroUplink => 'Uplink';
+
+  @override
   String get heroCollected => 'Collected';
 
   @override

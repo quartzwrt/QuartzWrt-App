@@ -2151,6 +2151,9 @@ class AppL10nZh extends AppL10n {
   String get heroUptime => '运行';
 
   @override
+  String get heroUplink => '上行';
+
+  @override
   String get heroCollected => '采集';
 
   @override

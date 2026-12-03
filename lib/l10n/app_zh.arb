@@ -856,6 +856,7 @@
   "cellularCumulative": "模组累计",
   "cellularTrafficNote": "来自模组统计，非运营商账单",
   "heroUptime": "运行",
+  "heroUplink": "上行",
   "heroCollected": "采集",
   "networkOnline": "在线",
   "networkOffline": "离线",

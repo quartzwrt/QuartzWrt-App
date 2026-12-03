@@ -133,6 +133,7 @@
 > 16. **P4 配置审阅**：`applyConfigEdits` 统一在写入前弹「审阅变更」（字段标签 + 新值，敏感值 `•••`），所有页面（含 System 自管保存）共用；取消不写。
 > 17. **设置维护组**：重启/重启服务/移除迁入独立「维护」组；连接组只保留设备与远程入口（对齐 §4.2 页面移动表）。
 > 18. **P5 发布基线**：release arm64 split APK **42.2 MB**（universal 65.7 MB，-36%）；修复 `abiFilters` 与 `--split-per-abi` 冲突，CI 改为只出 arm64 split。
+> 19. **Hero 主上行**：概览 Hero 在 `wan.ifname=wwan*` 时显示 `Uplink · 5G SA`，以太网 WAN 仍显示 `WAN`；补 2 例 widget 测试。
 >
 > 生产 Flutter 代码已改（0.7.5）；app-api 白名单改动在 `QuartzWrt-Packages`，本轮未构建/部署。真机只读访问，未保存任何配置。
 

@@ -22,7 +22,7 @@
   「设置 · 路由器系统」；移除「原生/通用表单」内部能力 chip。
 - **P2 网络域**：路由器 tab 顶部新增**实时拓扑卡**（Internet → WAN·wwan0 →
   路由器 → LAN，按实际快照渲染）；显示运营商/网络制式/主上行、实时吞吐与
-  **2 分钟峰值**；概览在快照正常但 WAN 断开或有服务停止时补 Attention 横幅。
+  **2 分钟峰值**；概览 Hero 在蜂窝主上行时显示 `Uplink · 5G SA`；WAN 断开或有服务停止时补 Attention 横幅。
 - **P1 门禁**：CI 增加 `dart format --set-exit-if-changed lib test` 与
   `flutter analyze --fatal-infos`；新增 4 张组件级 golden（卡片浅/深、列表组、
   tab bar），固定 390 宽与 Linux 测试环境，不做整页 golden。
@@ -43,7 +43,7 @@
   **42.2 MB**（原 universal 65.7 MB，约 -36%）。
 - 测试：`displaySimSlot` 进制/换行/厂商判别、app-api 白名单正例、设置页系统入口、
   拓扑卡（上行/断网/峰值）、概览 WAN/服务 Attention、组件 golden；
-  `flutter analyze --fatal-infos` 0 告警、**129 测试全绿**；NL68K 模拟器逐页复验。
+  `flutter analyze --fatal-infos` 0 告警、**131 测试全绿**；NL68K 模拟器逐页复验。
 
 ## 0.7.4 — 2026-12-03
 

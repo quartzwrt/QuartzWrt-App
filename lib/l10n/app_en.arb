@@ -1070,6 +1070,7 @@
   "cellularCumulative": "Module total",
   "cellularTrafficNote": "From modem counters, not an operator bill.",
   "heroUptime": "Uptime",
+  "heroUplink": "Uplink",
   "heroCollected": "Collected",
   "networkOnline": "online",
   "networkOffline": "offline",

@@ -4123,6 +4123,12 @@ abstract class AppL10n {
   /// **'Uptime'**
   String get heroUptime;
 
+  /// No description provided for @heroUplink.
+  ///
+  /// In en, this message translates to:
+  /// **'Uplink'**
+  String get heroUplink;
+
   /// No description provided for @heroCollected.
   ///
   /// In en, this message translates to:
