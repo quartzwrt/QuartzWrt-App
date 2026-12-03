@@ -91,7 +91,7 @@ jobs:
           keyPassword=$KEY_PASSWORD
           EOF
 
-      - run: flutter build apk --release
+      - run: flutter build apk --release --split-per-abi --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: quartzwrt-app-apk

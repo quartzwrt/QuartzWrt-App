@@ -132,6 +132,7 @@
 > 15. **P3 蜂窝页签**：蜂窝首页拆为概览/连接/SIM 与短信/系统四页签；概览 KPI + 拨号，连接 Radio/Cell/Connection，SIM 槽位 + 短信/SIM 入口，系统硬件 + AT/维护。另修 qmodem `-300 °C` 温度哨兵显示。
 > 16. **P4 配置审阅**：`applyConfigEdits` 统一在写入前弹「审阅变更」（字段标签 + 新值，敏感值 `•••`），所有页面（含 System 自管保存）共用；取消不写。
 > 17. **设置维护组**：重启/重启服务/移除迁入独立「维护」组；连接组只保留设备与远程入口（对齐 §4.2 页面移动表）。
+> 18. **P5 发布基线**：release arm64 split APK **42.2 MB**（universal 65.7 MB，-36%）；修复 `abiFilters` 与 `--split-per-abi` 冲突，CI 改为只出 arm64 split。
 >
 > 生产 Flutter 代码已改（0.7.5）；app-api 白名单改动在 `QuartzWrt-Packages`，本轮未构建/部署。真机只读访问，未保存任何配置。
 
@@ -611,7 +612,7 @@ tool/                  # ui_lint, l10n_unused, size_check
 - 壁纸 `Image.file` 设 `cacheWidth`（按屏宽）；启动 `precacheImage`；noise tile 保持小图 repeat。
 - 列表用 `ListView.builder`/`SliverList`；固定高度用 `itemExtent`；不用 `shrinkWrap`。
 - `BackdropFilter` 限 1–2 层；`RepaintBoundary` 只包 sparkline/blur/chrome，不包整页。
-- 发布：侧载 `--split-per-abi`（arm64）；`--analyze-size` 看 native tailnet 库占比；`--split-debug-info` 留存符号。
+- 发布：`flutter build apk --release --split-per-abi --target-platform android-arm64`（单 arm64 APK，~42 MB；不再用 universal 65.7 MB）；`--analyze-size` 看 native tailnet 库占比；`--split-debug-info` 留存符号。
 
 ### 7.7 测试与 CI
 

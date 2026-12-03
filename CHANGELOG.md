@@ -38,6 +38,9 @@
   「维护」组；连接组只保留已配对、远程访问、已配对设备、添加路由器。
 - **P5 性能小步**：壁纸 `Image.file` 按屏宽 × DPR 解码（上限 1920），
   避免全分辨率照片常驻内存；无壁纸仍走噪点 asset。
+- **P5 发布基线**：修复 release `abiFilters` 与 `--split-per-abi` 冲突；
+  CI 改为 `--split-per-abi --target-platform android-arm64`，arm64 APK
+  **42.2 MB**（原 universal 65.7 MB，约 -36%）。
 - 测试：`displaySimSlot` 进制/换行/厂商判别、app-api 白名单正例、设置页系统入口、
   拓扑卡（上行/断网/峰值）、概览 WAN/服务 Attention、组件 golden；
   `flutter analyze --fatal-infos` 0 告警、**129 测试全绿**；NL68K 模拟器逐页复验。

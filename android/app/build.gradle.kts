@@ -16,6 +16,10 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// `--split-per-abi` 由 Flutter 以 -Psplit-per-abi=true 传入；此时 NDK abiFilters
+// 会与 Gradle splits 冲突，必须让 splits 自己决定 ABI。
+val splitPerAbi = project.findProperty("split-per-abi") == "true"
+
 android {
     namespace = "com.quartzwrt.quartzwrt_app"
     compileSdk = flutter.compileSdkVersion
@@ -59,9 +63,12 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            // 内嵌 tailnet 引擎（libtailnet.so）发布只带 arm64；x86_64 仅调试/模拟器用
-            ndk {
-                abiFilters += listOf("arm64-v8a")
+            // 内嵌 tailnet 引擎（libtailnet.so）发布只带 arm64；x86_64 仅调试/模拟器用。
+            // split-per-abi 时不能叠加 abiFilters（Gradle 会报 ABI 冲突）。
+            if (!splitPerAbi) {
+                ndk {
+                    abiFilters += listOf("arm64-v8a")
+                }
             }
         }
     }
