@@ -7,6 +7,9 @@
   `supported=false`）。
 - **M1 App**：设置 · 设备只读页（屏幕 / 风扇 / CPU 频率），按 `device.caps`
   条件显示；无硬件整组隐藏。
+- **M1 真机验收**：app-api r19（补 rpcd ACL）部署 NL68K；设备页读到
+  Screen 80%/dark/180°/8s、Fan 33.1°C/PWM 151/255/曲线 25→40°C、
+  CPU schedutil/1992 MHz/min 816/max 1992。
 
 ## 0.8.0 — 2026-12-03
 
