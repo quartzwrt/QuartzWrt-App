@@ -415,7 +415,7 @@ Widget networkCard(BuildContext context, Snapshot s) {
                 child: _rate(
                   context,
                   l10n.bandixDownload,
-                  formatRate((wan['rx_bps'] as num?) ?? 0),
+                  formatBitRate((wan['rx_bps'] as num?) ?? 0),
                   accent: true,
                 ),
               ),
@@ -424,7 +424,7 @@ Widget networkCard(BuildContext context, Snapshot s) {
                 child: _rate(
                   context,
                   l10n.bandixUpload,
-                  formatRate((wan['tx_bps'] as num?) ?? 0),
+                  formatBitRate((wan['tx_bps'] as num?) ?? 0),
                 ),
               ),
             ],
@@ -471,7 +471,9 @@ Widget cellularCard(BuildContext context, Snapshot s) {
   final l10n = AppL10n.of(context);
   final t = QuartzTokens.of(context);
   final c = s.cellular;
-  if (c == null || !c.shown) return const SizedBox.shrink();
+  if (c == null || !c.shown || c.modems.isEmpty) {
+    return const SizedBox.shrink();
+  }
   final m = c.modems.first;
   final sig = m.signal;
   final dial = m.dial;
@@ -645,7 +647,7 @@ Widget cellularCard(BuildContext context, Snapshot s) {
                 Expanded(
                   child: rate(
                     l10n.bandixDownload,
-                    dial?.running == true ? fmtRate(dial!.rxBps) : '—',
+                    dial?.running == true ? formatBitRate(dial!.rxBps) : '—',
                     t.accent,
                   ),
                 ),
@@ -653,7 +655,7 @@ Widget cellularCard(BuildContext context, Snapshot s) {
                 Expanded(
                   child: rate(
                     l10n.bandixUpload,
-                    dial?.running == true ? fmtRate(dial!.txBps) : '—',
+                    dial?.running == true ? formatBitRate(dial!.txBps) : '—',
                     t.text,
                   ),
                 ),
@@ -669,7 +671,7 @@ Widget cellularCard(BuildContext context, Snapshot s) {
         const SizedBox(height: 8),
         pair(
           kpi(
-            l10n.cellularThisMonth,
+            l10n.cellularCumulative,
             Text(
               traffic?.available == true ? fmtBytes(traffic!.rxBytes) : '—',
               style: mono.copyWith(fontSize: 17),
@@ -705,8 +707,13 @@ Widget clientsCard(
   final l10n = AppL10n.of(context);
   final t = QuartzTokens.of(context);
   final items = s.clientItems;
+  final online = s.clientsOnline;
+  final active = s.clientsActive;
+  final countLabel = active > 0
+      ? l10n.clientsOnlineActive(online, active)
+      : l10n.clientsOnlineHeader(online);
   return QuartzCard(
-    title: '${l10n.clientsCardTitle} · ${s.clientsTotal}',
+    title: '${l10n.clientsCardTitle} · $countLabel',
     trailing: onOpenAll == null
         ? null
         : QzHeaderAction(label: '${l10n.viewAll} →', onTap: onOpenAll),

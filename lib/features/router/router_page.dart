@@ -1,17 +1,15 @@
-// 路由器 tab（IA v2 定案 D1′：原「网络」→「路由器」）。
+// 路由器 tab（IA v3）：只保留网络/安全域；系统类配置已迁入「设置」。
 //
-// 分组入口页：顶栏右侧显示路由器名；行 = 中性图标块 + 标题/副标题 +
-// 能力档位 chip（原生 / 通用表单）+ chevron，对齐 design/ia-v2-preview.html。
+// 顶栏右侧显示路由器名；行 = 中性图标块 + 标题/副标题 + chevron。
+// 「上网设备」是高频入口，放在网络组首位。
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
-
-enum _Capability { native, generic }
+import 'network_overview.dart';
 
 class _Entry {
   const _Entry({
@@ -19,14 +17,12 @@ class _Entry {
     required this.title,
     required this.subtitle,
     required this.route,
-    required this.capability,
   });
 
   final String icon;
   final String title;
   final String subtitle;
   final String route;
-  final _Capability capability;
 }
 
 class RouterPage extends ConsumerWidget {
@@ -35,7 +31,6 @@ class RouterPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
-    final t = QuartzTokens.of(context);
     final st = ref.watch(snapshotProvider);
     final snap = st.data;
     final router = ref.watch(activeRouterProvider);
@@ -43,34 +38,40 @@ class RouterPage extends ConsumerWidget {
     final hostname = (host['hostname'] as String?)?.trim() ?? '';
     final title = (router?.name ?? hostname).trim();
 
+    final clientsOnline = snap?.clientsOnline ?? 0;
+    final clientsActive = snap?.clientsActive ?? 0;
     final network = <_Entry>[
+      _Entry(
+        icon: QzIcons.clients,
+        title: l10n.clientsCardTitle,
+        subtitle: clientsActive > 0
+            ? l10n.clientsOnlineActive(clientsOnline, clientsActive)
+            : l10n.routerEntryClientsSub(clientsOnline),
+        route: '/router/clients',
+      ),
       _Entry(
         icon: QzIcons.interfaces,
         title: l10n.routerEntryInterfaces,
         subtitle: l10n.routerEntryInterfacesSub,
         route: '/router/interfaces',
-        capability: _Capability.native,
       ),
       _Entry(
         icon: QzIcons.wifi,
         title: l10n.routerEntryWireless,
         subtitle: l10n.routerEntryWirelessSub,
         route: '/router/wireless',
-        capability: _Capability.native,
       ),
       _Entry(
         icon: QzIcons.dhcp,
         title: l10n.routerEntryDhcp,
         subtitle: l10n.routerEntryDhcpSub,
         route: '/router/dhcp',
-        capability: _Capability.generic,
       ),
       _Entry(
         icon: QzIcons.route,
         title: l10n.routerEntryRoutes,
         subtitle: l10n.routerEntryRoutesSub,
         route: '/router/routes',
-        capability: _Capability.generic,
       ),
     ];
     final security = <_Entry>[
@@ -79,62 +80,6 @@ class RouterPage extends ConsumerWidget {
         title: l10n.routerEntryFirewall,
         subtitle: l10n.routerEntryFirewallSub,
         route: '/router/firewall',
-        capability: _Capability.generic,
-      ),
-    ];
-    final system = <_Entry>[
-      _Entry(
-        icon: QzIcons.system,
-        title: l10n.routerEntrySystem,
-        subtitle: l10n.routerEntrySystemSub,
-        route: '/router/system',
-        capability: _Capability.generic,
-      ),
-      _Entry(
-        icon: QzIcons.admin,
-        title: l10n.routerEntryAdmin,
-        subtitle: l10n.routerEntryAdminSub,
-        route: '/router/admin',
-        capability: _Capability.generic,
-      ),
-      _Entry(
-        icon: QzIcons.init,
-        title: l10n.routerEntryInit,
-        subtitle: l10n.routerEntryInitSub,
-        route: '/router/init',
-        capability: _Capability.native,
-      ),
-    ];
-    final advanced = <_Entry>[
-      _Entry(
-        icon: QzIcons.memory,
-        title: l10n.routerEntryMounts,
-        subtitle: l10n.routerEntryMountsSub,
-        route: '/router/mounts',
-        capability: _Capability.generic,
-      ),
-      _Entry(
-        icon: QzIcons.calendar,
-        title: l10n.routerEntryCron,
-        subtitle: l10n.routerEntryCronSub,
-        route: '/router/cron',
-        capability: _Capability.generic,
-      ),
-      _Entry(
-        icon: QzIcons.advanced,
-        title: l10n.routerEntryLed,
-        subtitle: l10n.routerEntryLedSub,
-        route: '/router/led',
-        capability: _Capability.generic,
-      ),
-    ];
-    final lan = <_Entry>[
-      _Entry(
-        icon: QzIcons.clients,
-        title: l10n.clientsCardTitle,
-        subtitle: l10n.routerEntryClientsSub(snap?.clientsTotal ?? 0),
-        route: '/router/clients',
-        capability: _Capability.native,
       ),
     ];
 
@@ -155,44 +100,29 @@ class RouterPage extends ConsumerWidget {
                 body: l10n.bannerConnectionLostBody,
               ),
             const SizedBox(height: 2),
+            if (snap != null)
+              NetworkOverviewCard(snapshot: snap, routerName: title),
             QzSectionLabel(l10n.routerGroupNetwork),
-            _group(context, l10n, network),
+            _group(context, network),
             QzSectionLabel(l10n.routerGroupSecurity),
-            _group(context, l10n, security),
-            QzSectionLabel(l10n.routerGroupSystem),
-            _group(context, l10n, system),
-            QzSectionLabel(l10n.routerGroupAdvanced),
-            _group(context, l10n, advanced),
-            QzSectionLabel(l10n.routerGroupLan),
-            _group(context, l10n, lan),
-            const SizedBox(height: 10),
-            Text(
-              l10n.routerMoreHint,
-              textAlign: TextAlign.center,
-              style: QuartzType.caption.copyWith(color: t.faint),
-            ),
-            const SizedBox(height: 12),
+            _group(context, security),
+            const SizedBox(height: 8),
           ],
         ),
       ),
     );
   }
 
-  Widget _group(BuildContext context, AppL10n l10n, List<_Entry> entries) {
+  Widget _group(BuildContext context, List<_Entry> entries) {
     return QzListGroup(
       children: [
         for (final (i, e) in entries.indexed)
           QzListRow(
             first: i == 0,
             compact: true,
+            icon: e.icon,
             title: e.title,
             subtitle: e.subtitle,
-            chip: e.capability == _Capability.native
-                ? l10n.routerChipNative
-                : l10n.routerChipGeneric,
-            chipKind: e.capability == _Capability.native
-                ? QzChipKind.native
-                : QzChipKind.generic,
             onTap: () => context.push(e.route),
           ),
       ],

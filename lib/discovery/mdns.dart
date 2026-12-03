@@ -132,7 +132,9 @@ Future<List<DiscoveredRouter>> discoverRouters({
     }
   }
   if (found.isEmpty) {
-    debugPrint('mDNS: no $kQuartzService responders within ${timeout.inSeconds}s');
+    debugPrint(
+      'mDNS: no $kQuartzService responders within ${timeout.inSeconds}s',
+    );
   }
   return found;
 }

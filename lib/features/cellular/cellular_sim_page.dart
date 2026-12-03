@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
+import 'cellular_display.dart';
 import 'qmodem_client.dart';
 
 class CellularSimPage extends ConsumerStatefulWidget {
@@ -22,7 +23,12 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
   bool _loaded = false;
   bool _busy = false;
   bool _switchable = false;
+
+  /// 原始槽位（厂商语义：Fibocom 0 基 / Quectel 1 基）与能力表给出的可选值。
+  /// `_current` 是已生效槽位，`_slot` 是用户当前选择（未应用前不改 `_current`）。
+  String _current = '';
   String _slot = '';
+  List<String> _slots = const [];
   int _storeUsed = 0;
   int _storeTotal = 0;
   String _storeMem = '';
@@ -64,14 +70,22 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
       }
     }
     if (!mounted) return;
+    final rawSlots = caps.map['simSlots'];
+    final slots = rawSlots is List
+        ? [
+            for (final s in rawSlots)
+              if ('$s'.trim().isNotEmpty) '$s'.trim(),
+          ]
+        : const <String>[];
+    final rawSlot =
+        slot.map['sim_slot'] ?? slot.map['slot'] ?? slot.map['current_slot'];
     setState(() {
       _loaded = true;
       _switchable =
           caps.map['supportSwitch'] == '1' || caps.map['supportSwitch'] == true;
-      _slot =
-          (slot.map['slot'] as String?) ??
-          (slot.map['sim_slot'] as String?) ??
-          '';
+      _slots = slots;
+      _slot = rawSlot == null ? '' : '$rawSlot'.trim();
+      _current = _slot;
       _storeUsed = used;
       _storeTotal = total;
       _storeMem = memName;
@@ -85,10 +99,17 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final snap = ref.watch(snapshotProvider).data?.cellular;
-    final sim = snap?.modems
-        .where((m) => m.id == widget.section)
-        .firstOrNull
-        ?.sim;
+    final modem = snap?.modems.where((m) => m.id == widget.section).firstOrNull;
+    final sim = modem?.sim;
+    // 能力表优先判进制；页面读失败时退回快照里的厂商（Fibocom 0 基）。
+    final zeroBased = _slots.isNotEmpty
+        ? simSlotsZeroBased(_slots)
+        : snapshotSimSlotZeroBased(modem?.vendor ?? '');
+    final slotText = _current.isEmpty
+        ? l10n.unknownValue
+        : displaySimSlot(_current, zeroBased: zeroBased);
+    final canApply =
+        _slots.isNotEmpty && _slots.contains(_slot) && _slot != _current;
 
     return Scaffold(
       appBar: QzAppBar(
@@ -113,16 +134,11 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
                     children: [
                       KvRow(
                         l10n.cellularSimStatus,
-                        sim?.status.isNotEmpty == true
-                            ? sim!.status
-                            : l10n.unknownValue,
+                        _simStatusText(l10n, sim?.status),
                         first: true,
                         valueMono: false,
                       ),
-                      KvRow(
-                        l10n.cellularSimSlot,
-                        _slot.isEmpty ? l10n.unknownValue : _slot,
-                      ),
+                      KvRow(l10n.cellularSimSlot, slotText),
                       if (_storeTotal > 0)
                         KvRow(
                           l10n.cellularSmsStorage,
@@ -131,13 +147,13 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
                     ],
                   ),
                 ),
-                if (_switchable)
+                if (_switchable && _slots.isNotEmpty)
                   QuartzCard(
                     title: l10n.cellularSimSwitch,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final s in const ['1', '2'])
+                        for (final (i, s) in _slots.indexed)
                           QzPressable(
                             highlight: true,
                             onTap: _busy
@@ -156,7 +172,8 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    '${l10n.cellularSimSlot} $s',
+                                    '${l10n.cellularSimSlot} '
+                                    '${zeroBased ? i + 1 : s}',
                                     style: const TextStyle(fontSize: 14),
                                   ),
                                 ],
@@ -168,7 +185,9 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
                           label: l10n.cellularSimSwitchApply,
                           kind: QzButtonKind.danger,
                           expand: true,
-                          onPressed: _busy ? null : () => _switchSlot(),
+                          onPressed: _busy || !canApply
+                              ? null
+                              : () => _switchSlot(),
                         ),
                       ],
                     ),
@@ -183,13 +202,31 @@ class _CellularSimPageState extends ConsumerState<CellularSimPage> {
     );
   }
 
+  String _simStatusText(AppL10n l10n, String? raw) {
+    final v = (raw ?? '').trim();
+    if (v.isEmpty) return l10n.unknownValue;
+    return v.toLowerCase() == 'ready' ? l10n.simStatusReady : v;
+  }
+
   Future<void> _switchSlot() async {
     final l10n = AppL10n.of(context);
     final client = ref.read(qmodemClientProvider);
-    if (client == null) return;
+    if (client == null || !_slots.contains(_slot)) return;
+    final modem = ref
+        .read(snapshotProvider)
+        .data
+        ?.cellular
+        ?.modems
+        .where((m) => m.id == widget.section)
+        .firstOrNull;
+    final zeroBased = _slots.isNotEmpty
+        ? simSlotsZeroBased(_slots)
+        : snapshotSimSlotZeroBased(modem?.vendor ?? '');
     final ok = await showConfirmSheet(
       context,
-      title: l10n.cellularSimSwitchConfirm(_slot),
+      title: l10n.cellularSimSwitchConfirm(
+        displaySimSlot(_slot, zeroBased: zeroBased),
+      ),
       body: l10n.cellularSimSwitchWarning,
       confirmLabel: l10n.confirm,
       cancelLabel: l10n.cancel,

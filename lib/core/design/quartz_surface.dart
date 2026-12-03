@@ -20,6 +20,12 @@ class QuartzSurface extends StatelessWidget {
     final path = wallpaperPath;
     final hasWallpaper =
         path != null && path.isNotEmpty && File(path).existsSync();
+    // 壁纸按屏宽解码（上限 1920），避免全分辨率图片常驻内存。
+    final cacheWidth =
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
+            .round()
+            .clamp(1, 1920);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -29,6 +35,7 @@ class QuartzSurface extends StatelessWidget {
             File(path),
             fit: BoxFit.cover,
             gaplessPlayback: true,
+            cacheWidth: cacheWidth,
             errorBuilder: (_, _, _) => _noise(noise),
           )
         else

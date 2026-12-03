@@ -246,7 +246,17 @@ class Snapshot {
     return items.whereType<Map<String, dynamic>>().toList();
   }
 
-  int get clientsTotal => (clients?['total'] as int?) ?? clientItems.length;
+  /// 在线客户端数（契约 §3.5 的 `clients.total`）。
+  int get clientsOnline => (clients?['total'] as int?) ?? clientItems.length;
+
+  /// 活跃客户端数（Bandix `online`：最近有流量的设备；未装/未开 Bandix 时 0）。
+  int get clientsActive => (bandix?['online'] as int?) ?? 0;
+
+  /// Bandix 设备表总数（含离线；未装/未开 Bandix 时回退在线数）。
+  int get clientsDevices => (bandix?['devices'] as int?) ?? clientsOnline;
+
+  /// 兼容旧调用：历史语义是 `clients.total`（在线）。
+  int get clientsTotal => clientsOnline;
 
   /// bandix 节（契约 §3.7；WP-8 bridge 链路，慢刷 10s——与 Dashboard 同字节）。
   /// 整节缺失 = 上游暂不可用；`available != true` = 未装/未开流量监控。

@@ -129,6 +129,7 @@ class _CellularNeighborPageState extends ConsumerState<CellularNeighborPage> {
 
   String _lockValue(AppL10n l10n, String raw) {
     final v = raw.trim().toLowerCase();
+    if (v.isEmpty) return l10n.unknownValue;
     if (v == 'unlock' || v == 'unlocked') return l10n.unlockedLabel;
     if (v == 'locked' || v == 'lock') return l10n.lockedLabel;
     return raw;

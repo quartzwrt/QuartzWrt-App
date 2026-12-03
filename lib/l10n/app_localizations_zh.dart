@@ -156,7 +156,7 @@ class AppL10nZh extends AppL10n {
 
   @override
   String runFor(int d, int h, String m) {
-    return '运行 $d 天 $h:$m';
+    return '运行 $d天 $h:$m';
   }
 
   @override
@@ -222,6 +222,32 @@ class AppL10nZh extends AppL10n {
   String get networkCardTitle => '网络 · WAN';
 
   @override
+  String get networkTopologyTitle => '网络拓扑';
+
+  @override
+  String get networkPrimaryUplink => '主上行';
+
+  @override
+  String get networkTopoInternet => '互联网';
+
+  @override
+  String get networkTopoRouter => '路由器';
+
+  @override
+  String get networkTopoLan => '局域网';
+
+  @override
+  String get networkTopoOnline => '在线';
+
+  @override
+  String get networkTopoNoUplink => '无上行';
+
+  @override
+  String networkPeak(String down, String up) {
+    return '2 分钟峰值 ↓ $down · ↑ $up';
+  }
+
+  @override
   String get clientsCardTitle => '上网设备';
 
   @override
@@ -253,6 +279,20 @@ class AppL10nZh extends AppL10n {
   String get bannerConnectionLostBody => '显示最后一次数据，正在自动重试。';
 
   @override
+  String get attentionWanOfflineTitle => 'WAN 未联网';
+
+  @override
+  String get attentionWanOfflineBody => '路由器报告无可用上行，请检查模组、SIM 卡或 WAN 网线。';
+
+  @override
+  String get attentionServiceStoppedTitle => '服务已停止';
+
+  @override
+  String attentionServiceStoppedBody(String names) {
+    return '以下服务未运行：$names。';
+  }
+
+  @override
   String get bannerNeedRepair => '配对已失效';
 
   @override
@@ -281,6 +321,11 @@ class AppL10nZh extends AppL10n {
   @override
   String clientsOnlineHeader(int n) {
     return '$n 在线';
+  }
+
+  @override
+  String clientsOnlineActive(int online, int active) {
+    return '$online 在线 · $active 活跃';
   }
 
   @override
@@ -466,6 +511,9 @@ class AppL10nZh extends AppL10n {
   String get sysSettingsGroup => '系统设置 · 路由器';
 
   @override
+  String get routerSystemGroup => '路由器系统';
+
+  @override
   String get appSettingsGroup => '应用设置 · 本机';
 
   @override
@@ -485,6 +533,9 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get deviceControlTitle => '设备控制';
+
+  @override
+  String get maintenanceTitle => '维护';
 
   @override
   String get rebootRouter => '重启路由器';
@@ -972,11 +1023,27 @@ class AppL10nZh extends AppL10n {
   String get navCellular => '蜂窝';
 
   @override
-  String get cellularUnavailableBody => '蜂窝数据不可用：路由器未安装 QModem 或无模组。';
+  String get cellularUnavailableTitle => '蜂窝管理不可用';
 
   @override
-  String cellularMonthUsage(String size) {
-    return '本月 $size';
+  String get cellularUnavailableBody =>
+      '该固件未预装 qmodem / QuartzModem，或当前没有检测到模组。主上行仍可能是 5G SA，但 App 无法查看蜂窝详情、短信或 AT。';
+
+  @override
+  String get cellularUnavailableHint => 'App 只展示路由器实际提供的能力；没有预装的包不会出现入口。';
+
+  @override
+  String get cellularUnavailableStep1 => '检查 qmodem / QuartzModem 是否预装';
+
+  @override
+  String get cellularUnavailableStep2 => '检查 USB / PCIe 模组是否插好、供电正常';
+
+  @override
+  String get cellularUnavailableStep3 => '网页端 LuCI → 5G 模组 是否能看到模组';
+
+  @override
+  String cellularCumulativeUsage(String size) {
+    return '模组累计 $size';
   }
 
   @override
@@ -1138,7 +1205,7 @@ class AppL10nZh extends AppL10n {
   String get cellularSimLabel => 'SIM';
 
   @override
-  String get cellularSimSlot => '槽位';
+  String get cellularSimSlot => 'SIM 槽位';
 
   @override
   String get cellularFirmware => '固件';
@@ -1184,6 +1251,21 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get cellularGroupMessages => '短信与 SIM';
+
+  @override
+  String get cellularTabOverview => '概览';
+
+  @override
+  String get cellularTabConnection => '连接';
+
+  @override
+  String get cellularTabSimSms => 'SIM 与短信';
+
+  @override
+  String get cellularTabSystem => '系统';
+
+  @override
+  String get cellularCellSection => '小区';
 
   @override
   String get cellularEntryNetworkSub => '网络偏好与频段锁定';
@@ -1413,7 +1495,7 @@ class AppL10nZh extends AppL10n {
   String get cellularSmsEmpty => '（暂无短信）';
 
   @override
-  String cellularSmsCount(String total, String unread) {
+  String cellularSmsCount(int total, int unread) {
     return '$total 条 · $unread 未读';
   }
 
@@ -2060,7 +2142,10 @@ class AppL10nZh extends AppL10n {
   String get cellularRate => '速率';
 
   @override
-  String get cellularThisMonth => '本月用量';
+  String get cellularCumulative => '模组累计';
+
+  @override
+  String get cellularTrafficNote => '来自模组统计，非运营商账单';
 
   @override
   String get heroUptime => '运行';
@@ -2170,6 +2255,15 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get configDirtyChip => '未保存';
+
+  @override
+  String get configReviewTitle => '审阅变更';
+
+  @override
+  String get configReviewBody => '以下字段将写入路由器。';
+
+  @override
+  String get configReviewApply => '继续';
 
   @override
   String get configSaving => '保存中…';

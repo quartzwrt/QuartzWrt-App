@@ -83,15 +83,45 @@ class SettingsPage extends ConsumerWidget {
                   title: l10n.addRouterEntry,
                   onTap: () => context.go('/discover'),
                 ),
+              ],
+            ),
+            QzSectionLabel(l10n.routerSystemGroup),
+            QzListGroup(
+              children: [
                 QzListRow(
-                  title: l10n.removeRouterBtn,
-                  danger: true,
-                  onTap: () =>
-                      _removeRouter(context, ref, router.id, router.name),
+                  first: true,
+                  title: l10n.routerEntrySystem,
+                  subtitle: l10n.routerEntrySystemSub,
+                  onTap: () => context.push('/router/system'),
+                ),
+                QzListRow(
+                  title: l10n.routerEntryAdmin,
+                  subtitle: l10n.routerEntryAdminSub,
+                  onTap: () => context.push('/router/admin'),
+                ),
+                QzListRow(
+                  title: l10n.routerEntryInit,
+                  subtitle: l10n.routerEntryInitSub,
+                  onTap: () => context.push('/router/init'),
+                ),
+                QzListRow(
+                  title: l10n.routerEntryMounts,
+                  subtitle: l10n.routerEntryMountsSub,
+                  onTap: () => context.push('/router/mounts'),
+                ),
+                QzListRow(
+                  title: l10n.routerEntryCron,
+                  subtitle: l10n.routerEntryCronSub,
+                  onTap: () => context.push('/router/cron'),
+                ),
+                QzListRow(
+                  title: l10n.routerEntryLed,
+                  subtitle: l10n.routerEntryLedSub,
+                  onTap: () => context.push('/router/led'),
                 ),
               ],
             ),
-            QzSectionLabel(l10n.deviceControlTitle),
+            QzSectionLabel(l10n.maintenanceTitle),
             QzListGroup(
               children: [
                 QzListRow(
@@ -103,6 +133,12 @@ class SettingsPage extends ConsumerWidget {
                 QzListRow(
                   title: l10n.restartService,
                   onTap: () => _restartService(context, ref, snap),
+                ),
+                QzListRow(
+                  title: l10n.removeRouterBtn,
+                  danger: true,
+                  onTap: () =>
+                      _removeRouter(context, ref, router.id, router.name),
                 ),
               ],
             ),

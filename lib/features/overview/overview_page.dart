@@ -19,6 +19,18 @@ class OverviewPage extends ConsumerWidget {
     final st = ref.watch(snapshotProvider);
     final router = ref.watch(activeRouterProvider);
     final snap = st.data;
+    final wanDown = snap != null && snap.wan['up'] != true;
+    final stopped =
+        snap?.serviceEntries
+            .where((e) => e.$2['running'] != true)
+            .map(
+              (e) => (e.$2['title'] as String?)?.isNotEmpty == true
+                  ? e.$2['title'] as String
+                  : e.$1,
+            )
+            .take(3)
+            .toList() ??
+        const <String>[];
 
     final banners = <Widget>[];
     switch (st.kind) {
@@ -63,6 +75,19 @@ class OverviewPage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               ...banners,
+              // 快照正常但上行断开：Dashboard 的「needs attention」在 App 的落点。
+              if (wanDown && banners.isEmpty)
+                InfoBanner(
+                  title: l10n.attentionWanOfflineTitle,
+                  body: l10n.attentionWanOfflineBody,
+                  kind: DotKind.err,
+                ),
+              if (stopped.isNotEmpty && banners.isEmpty)
+                InfoBanner(
+                  title: l10n.attentionServiceStoppedTitle,
+                  body: l10n.attentionServiceStoppedBody(stopped.join(' · ')),
+                  kind: DotKind.warn,
+                ),
               HeroCard(
                 snapshot: snap,
                 fallbackName: router?.name ?? '',

@@ -224,6 +224,15 @@ void main() {
       expect(c.modems.single.dial, isNull);
       expect(c.modems.single.servingCells, isEmpty);
     });
+
+    test('温度哨兵/越界值 → null，正常值保留', () {
+      double? temp(Object? v) =>
+          CellularModem.fromJson({'id': 'm', 'temp_c': v}).tempC;
+      expect(temp(-300), isNull);
+      expect(temp(200), isNull);
+      expect(temp(null), isNull);
+      expect(temp(37.6), 37.6);
+    });
   });
 
   group('展示口径（与 Dashboard QModem 卡对齐）', () {
@@ -389,14 +398,42 @@ void main() {
       expect(maskAddress(''), '');
     });
 
-    test('速率 / 字节 / 时长格式化', () {
-      expect(fmtRate(0), '0 B/s');
-      expect(fmtRate(18200000), '17.4 MB/s');
+    test('SIM 槽位按厂商/能力表判进制；duplex 只认 TDD/FDD', () {
+      expect(displaySimSlot('0'), '1');
+      expect(displaySimSlot('1'), '2');
+      expect(displaySimSlot(' \n0 '), '1'); // qmodem 返回带前导换行
+      expect(displaySimSlot('1', zeroBased: false), '1');
+      expect(displaySimSlot('2', zeroBased: false), '2');
+      expect(displaySimSlot(''), '');
+      expect(displaySimSlot('slot-a'), 'slot-a');
+      expect(simSlotsZeroBased(['0', '1']), isTrue);
+      expect(simSlotsZeroBased(['1', '2']), isFalse);
+      expect(snapshotSimSlotZeroBased('Fibocom wireless inc.'), isTrue);
+      expect(snapshotSimSlotZeroBased('quectel'), isFalse);
+      expect(displayDuplex('TDD'), 'TDD');
+      expect(displayDuplex('fdd'), 'FDD');
+      expect(displayDuplex('NR'), '—');
+      expect(displayDuplex(''), '—');
+    });
+
+    test('字节 / 时长格式化', () {
       expect(fmtBytes(46180000000), '43.0 GB');
       expect(fmtDuration(43440), '12h 04m');
       expect(fmtDuration(192), '3m 12s');
       expect(fmtDuration(9), '9s');
       expect(fmtDuration(0), '');
+    });
+
+    test('disabled_features 两种形态（裸数组 / 对象）', () {
+      expect(
+        cellularDisabledFeatures({
+          'disabled_features': ['a', '', ' b '],
+        }),
+        ['a', 'b'],
+      );
+      expect(cellularDisabledFeatures(['x', 1, '']), ['x']);
+      expect(cellularDisabledFeatures(const {}), isEmpty);
+      expect(cellularDisabledFeatures(null), isEmpty);
     });
   });
 

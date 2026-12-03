@@ -7,6 +7,14 @@ library;
 
 import '../format.dart';
 
+/// 模组温度哨兵/越界值（qmodem 偶发 -300）→ null，UI 显示「—」。
+double? _validTemp(Object? raw) {
+  if (raw is! num) return null;
+  final v = raw.toDouble();
+  if (!v.isFinite || v < -50 || v > 150) return null;
+  return v;
+}
+
 /// 端级能力（任一模组具备即为真）。
 class CellularCaps {
   const CellularCaps({
@@ -371,7 +379,7 @@ class CellularModem {
     model: (j['model'] as String?) ?? '',
     vendor: (j['vendor'] as String?) ?? '',
     firmware: (j['firmware'] as String?) ?? '',
-    tempC: (j['temp_c'] as num?)?.toDouble(),
+    tempC: _validTemp(j['temp_c']),
     registered: (j['registered'] as bool?) ?? false,
     operator: (j['operator'] as String?) ?? '',
     networkMode: (j['network_mode'] as String?) ?? '',
@@ -529,20 +537,6 @@ int qualityBars(double? pct) {
 /// 例：`100.64.7.23` → `100.64.*.*`；`240e:3a1:0:1::d1f` → `240e:3a1:*:*:*:*:*:*`。
 /// 完整值由 App 的 `QzIpValue` 点击展开。
 String maskAddress(String addr) => maskIp(addr);
-
-/// 速率格式化（Byte/s → 人类可读）。
-String fmtRate(int bps) {
-  if (bps <= 0) return '0 B/s';
-  const units = ['B/s', 'KB/s', 'MB/s', 'GB/s'];
-  var v = bps.toDouble();
-  var i = 0;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  final digits = v >= 100 ? 0 : (v >= 10 ? 1 : 1);
-  return '${v.toStringAsFixed(digits)} ${units[i]}';
-}
 
 /// 字节格式化（累计流量）。
 String fmtBytes(int b) {

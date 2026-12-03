@@ -47,6 +47,30 @@ String cellularSignalText(CellularSignal? sig, {bool compact = false}) {
   return compact ? main : '$main\nRSSI ${withUnit(sig.rssi, 'dBm')}';
 }
 
+/// 槽位能力表是否 0 基：Fibocom `simSlots=["0","1"]`；Quectel 为 `["1","2"]`。
+bool simSlotsZeroBased(Iterable<String> slots) =>
+    slots.any((s) => s.trim() == '0');
+
+/// 快照 `sim.slot` 不带能力表：Fibocom 的 GTDUALSIM 是 0 基，其余按原值。
+///
+/// 快照里只有 `vendor` 可供判别；未知厂商按 1 基显示（宁可不动也不虚增）。
+bool snapshotSimSlotZeroBased(String vendor) =>
+    vendor.toLowerCase().contains('fibocom');
+
+/// SIM 槽位：0 基 → 显示 1 基；1 基原样；非数字原样。
+String displaySimSlot(String slot, {bool zeroBased = true}) {
+  final s = slot.trim();
+  final n = int.tryParse(s);
+  if (n == null) return s;
+  return '${zeroBased ? n + 1 : n}';
+}
+
+/// 双工：只接受 TDD/FDD；上游有时把 RAT（NR/LTE）塞进 duplex，显示「—」。
+String displayDuplex(String duplex) {
+  final v = duplex.trim().toUpperCase();
+  return v == 'TDD' || v == 'FDD' ? v : '—';
+}
+
 String cellularCqiText(CellularModem m) {
   if (m.cqiUl == null && m.cqiDl == null) return '—';
   return '${m.cqiUl ?? '—'} / ${m.cqiDl ?? '—'}';
@@ -75,4 +99,14 @@ String cellularUsbModeFromRaw(dynamic raw) {
     }
   }
   return '';
+}
+
+/// `disabled_features` 两种形态：裸数组，或 `{disabled_features:[...]}`。
+List<String> cellularDisabledFeatures(dynamic data) {
+  final raw = data is Map ? data['disabled_features'] : data;
+  if (raw is! List) return const [];
+  return [
+    for (final f in raw)
+      if (f is String && f.trim().isNotEmpty) f.trim(),
+  ];
 }

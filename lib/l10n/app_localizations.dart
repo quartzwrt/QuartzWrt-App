@@ -376,7 +376,7 @@ abstract class AppL10n {
   /// No description provided for @runFor.
   ///
   /// In en, this message translates to:
-  /// **'Up {d} days {h}:{m}'**
+  /// **'Up {d}d {h}:{m}'**
   String runFor(int d, int h, String m);
 
   /// No description provided for @runForShort.
@@ -499,6 +499,54 @@ abstract class AppL10n {
   /// **'Network · WAN'**
   String get networkCardTitle;
 
+  /// No description provided for @networkTopologyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network topology'**
+  String get networkTopologyTitle;
+
+  /// No description provided for @networkPrimaryUplink.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary uplink'**
+  String get networkPrimaryUplink;
+
+  /// No description provided for @networkTopoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get networkTopoInternet;
+
+  /// No description provided for @networkTopoRouter.
+  ///
+  /// In en, this message translates to:
+  /// **'Router'**
+  String get networkTopoRouter;
+
+  /// No description provided for @networkTopoLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get networkTopoLan;
+
+  /// No description provided for @networkTopoOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get networkTopoOnline;
+
+  /// No description provided for @networkTopoNoUplink.
+  ///
+  /// In en, this message translates to:
+  /// **'No uplink'**
+  String get networkTopoNoUplink;
+
+  /// No description provided for @networkPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'2 min peak ↓ {down} · ↑ {up}'**
+  String networkPeak(String down, String up);
+
   /// No description provided for @clientsCardTitle.
   ///
   /// In en, this message translates to:
@@ -559,6 +607,30 @@ abstract class AppL10n {
   /// **'Showing the last known data. Retrying automatically.'**
   String get bannerConnectionLostBody;
 
+  /// No description provided for @attentionWanOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN is offline'**
+  String get attentionWanOfflineTitle;
+
+  /// No description provided for @attentionWanOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The router reports no active uplink. Check the modem, SIM, or WAN cable.'**
+  String get attentionWanOfflineBody;
+
+  /// No description provided for @attentionServiceStoppedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service stopped'**
+  String get attentionServiceStoppedTitle;
+
+  /// No description provided for @attentionServiceStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} is not running.'**
+  String attentionServiceStoppedBody(String names);
+
   /// No description provided for @bannerNeedRepair.
   ///
   /// In en, this message translates to:
@@ -612,6 +684,12 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'{n} online'**
   String clientsOnlineHeader(int n);
+
+  /// No description provided for @clientsOnlineActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{online} online · {active} active'**
+  String clientsOnlineActive(int online, int active);
 
   /// No description provided for @allClientsEntry.
   ///
@@ -931,6 +1009,12 @@ abstract class AppL10n {
   /// **'System settings · Router'**
   String get sysSettingsGroup;
 
+  /// No description provided for @routerSystemGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Router system'**
+  String get routerSystemGroup;
+
   /// No description provided for @appSettingsGroup.
   ///
   /// In en, this message translates to:
@@ -972,6 +1056,12 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Device control'**
   String get deviceControlTitle;
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get maintenanceTitle;
 
   /// No description provided for @rebootRouter.
   ///
@@ -1861,17 +1951,47 @@ abstract class AppL10n {
   /// **'Cellular'**
   String get navCellular;
 
+  /// No description provided for @cellularUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cellular management unavailable'**
+  String get cellularUnavailableTitle;
+
   /// No description provided for @cellularUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Cellular data unavailable: QModem is not installed or no modem is present.'**
+  /// **'qmodem / QuartzModem is not installed on this firmware, or no modem is detected. The uplink may still be 5G SA, but the app cannot show cellular details, SMS or AT.'**
   String get cellularUnavailableBody;
 
-  /// No description provided for @cellularMonthUsage.
+  /// No description provided for @cellularUnavailableHint.
   ///
   /// In en, this message translates to:
-  /// **'This month {size}'**
-  String cellularMonthUsage(String size);
+  /// **'The app only shows capabilities the router actually provides; missing packages have no entry.'**
+  String get cellularUnavailableHint;
+
+  /// No description provided for @cellularUnavailableStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Check whether qmodem / QuartzModem is installed'**
+  String get cellularUnavailableStep1;
+
+  /// No description provided for @cellularUnavailableStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the USB / PCIe modem and its power'**
+  String get cellularUnavailableStep2;
+
+  /// No description provided for @cellularUnavailableStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the modem is visible in LuCI → 5G Modem'**
+  String get cellularUnavailableStep3;
+
+  /// No description provided for @cellularCumulativeUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Module total {size}'**
+  String cellularCumulativeUsage(String size);
 
   /// No description provided for @cellularSignal.
   ///
@@ -2176,7 +2296,7 @@ abstract class AppL10n {
   /// No description provided for @cellularSimSlot.
   ///
   /// In en, this message translates to:
-  /// **'slot'**
+  /// **'SIM slot'**
   String get cellularSimSlot;
 
   /// No description provided for @cellularFirmware.
@@ -2268,6 +2388,36 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'SMS & SIM'**
   String get cellularGroupMessages;
+
+  /// No description provided for @cellularTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get cellularTabOverview;
+
+  /// No description provided for @cellularTabConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get cellularTabConnection;
+
+  /// No description provided for @cellularTabSimSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM & SMS'**
+  String get cellularTabSimSms;
+
+  /// No description provided for @cellularTabSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get cellularTabSystem;
+
+  /// No description provided for @cellularCellSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell'**
+  String get cellularCellSection;
 
   /// No description provided for @cellularEntryNetworkSub.
   ///
@@ -2704,8 +2854,8 @@ abstract class AppL10n {
   /// No description provided for @cellularSmsCount.
   ///
   /// In en, this message translates to:
-  /// **'{total} messages · {unread} unread'**
-  String cellularSmsCount(String total, String unread);
+  /// **'{total, plural, =1{1 message} other{{total} messages}} · {unread} unread'**
+  String cellularSmsCount(int total, int unread);
 
   /// No description provided for @cellularSmsSentTag.
   ///
@@ -3955,11 +4105,17 @@ abstract class AppL10n {
   /// **'Rate'**
   String get cellularRate;
 
-  /// No description provided for @cellularThisMonth.
+  /// No description provided for @cellularCumulative.
   ///
   /// In en, this message translates to:
-  /// **'This month'**
-  String get cellularThisMonth;
+  /// **'Module total'**
+  String get cellularCumulative;
+
+  /// No description provided for @cellularTrafficNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From modem counters, not an operator bill.'**
+  String get cellularTrafficNote;
 
   /// No description provided for @heroUptime.
   ///
@@ -4164,6 +4320,24 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Unsaved'**
   String get configDirtyChip;
+
+  /// No description provided for @configReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get configReviewTitle;
+
+  /// No description provided for @configReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These fields will be written to the router.'**
+  String get configReviewBody;
+
+  /// No description provided for @configReviewApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get configReviewApply;
 
   /// No description provided for @configSaving.
   ///

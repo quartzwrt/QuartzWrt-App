@@ -100,9 +100,7 @@ class _CellularSmsPageState extends ConsumerState<CellularSmsPage> {
                       ),
                     )
                   else ...[
-                    SectionLabel(
-                      l10n.cellularSmsCount('${_msgs.length}', '$unread'),
-                    ),
+                    SectionLabel(l10n.cellularSmsCount(_msgs.length, unread)),
                     QuartzCard(
                       child: Column(
                         children: [

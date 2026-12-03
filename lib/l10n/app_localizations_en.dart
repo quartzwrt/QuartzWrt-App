@@ -160,7 +160,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String runFor(int d, int h, String m) {
-    return 'Up $d days $h:$m';
+    return 'Up ${d}d $h:$m';
   }
 
   @override
@@ -226,6 +226,32 @@ class AppL10nEn extends AppL10n {
   String get networkCardTitle => 'Network · WAN';
 
   @override
+  String get networkTopologyTitle => 'Network topology';
+
+  @override
+  String get networkPrimaryUplink => 'Primary uplink';
+
+  @override
+  String get networkTopoInternet => 'Internet';
+
+  @override
+  String get networkTopoRouter => 'Router';
+
+  @override
+  String get networkTopoLan => 'LAN';
+
+  @override
+  String get networkTopoOnline => 'Online';
+
+  @override
+  String get networkTopoNoUplink => 'No uplink';
+
+  @override
+  String networkPeak(String down, String up) {
+    return '2 min peak ↓ $down · ↑ $up';
+  }
+
+  @override
   String get clientsCardTitle => 'Clients';
 
   @override
@@ -258,6 +284,21 @@ class AppL10nEn extends AppL10n {
       'Showing the last known data. Retrying automatically.';
 
   @override
+  String get attentionWanOfflineTitle => 'WAN is offline';
+
+  @override
+  String get attentionWanOfflineBody =>
+      'The router reports no active uplink. Check the modem, SIM, or WAN cable.';
+
+  @override
+  String get attentionServiceStoppedTitle => 'Service stopped';
+
+  @override
+  String attentionServiceStoppedBody(String names) {
+    return '$names is not running.';
+  }
+
+  @override
   String get bannerNeedRepair => 'Pairing revoked or expired';
 
   @override
@@ -286,6 +327,11 @@ class AppL10nEn extends AppL10n {
   @override
   String clientsOnlineHeader(int n) {
     return '$n online';
+  }
+
+  @override
+  String clientsOnlineActive(int online, int active) {
+    return '$online online · $active active';
   }
 
   @override
@@ -476,6 +522,9 @@ class AppL10nEn extends AppL10n {
   String get sysSettingsGroup => 'System settings · Router';
 
   @override
+  String get routerSystemGroup => 'Router system';
+
+  @override
   String get appSettingsGroup => 'App settings · This phone';
 
   @override
@@ -495,6 +544,9 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get deviceControlTitle => 'Device control';
+
+  @override
+  String get maintenanceTitle => 'Maintenance';
 
   @override
   String get rebootRouter => 'Reboot router';
@@ -1003,12 +1055,31 @@ class AppL10nEn extends AppL10n {
   String get navCellular => 'Cellular';
 
   @override
-  String get cellularUnavailableBody =>
-      'Cellular data unavailable: QModem is not installed or no modem is present.';
+  String get cellularUnavailableTitle => 'Cellular management unavailable';
 
   @override
-  String cellularMonthUsage(String size) {
-    return 'This month $size';
+  String get cellularUnavailableBody =>
+      'qmodem / QuartzModem is not installed on this firmware, or no modem is detected. The uplink may still be 5G SA, but the app cannot show cellular details, SMS or AT.';
+
+  @override
+  String get cellularUnavailableHint =>
+      'The app only shows capabilities the router actually provides; missing packages have no entry.';
+
+  @override
+  String get cellularUnavailableStep1 =>
+      'Check whether qmodem / QuartzModem is installed';
+
+  @override
+  String get cellularUnavailableStep2 =>
+      'Check the USB / PCIe modem and its power';
+
+  @override
+  String get cellularUnavailableStep3 =>
+      'Confirm the modem is visible in LuCI → 5G Modem';
+
+  @override
+  String cellularCumulativeUsage(String size) {
+    return 'Module total $size';
   }
 
   @override
@@ -1171,7 +1242,7 @@ class AppL10nEn extends AppL10n {
   String get cellularSimLabel => 'SIM';
 
   @override
-  String get cellularSimSlot => 'slot';
+  String get cellularSimSlot => 'SIM slot';
 
   @override
   String get cellularFirmware => 'Firmware';
@@ -1219,6 +1290,21 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get cellularGroupMessages => 'SMS & SIM';
+
+  @override
+  String get cellularTabOverview => 'Overview';
+
+  @override
+  String get cellularTabConnection => 'Connection';
+
+  @override
+  String get cellularTabSimSms => 'SIM & SMS';
+
+  @override
+  String get cellularTabSystem => 'System';
+
+  @override
+  String get cellularCellSection => 'Cell';
 
   @override
   String get cellularEntryNetworkSub => 'Network preference and band lock';
@@ -1463,8 +1549,14 @@ class AppL10nEn extends AppL10n {
   String get cellularSmsEmpty => '(no messages)';
 
   @override
-  String cellularSmsCount(String total, String unread) {
-    return '$total messages · $unread unread';
+  String cellularSmsCount(int total, int unread) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total messages',
+      one: '1 message',
+    );
+    return '$_temp0 · $unread unread';
   }
 
   @override
@@ -2127,7 +2219,11 @@ class AppL10nEn extends AppL10n {
   String get cellularRate => 'Rate';
 
   @override
-  String get cellularThisMonth => 'This month';
+  String get cellularCumulative => 'Module total';
+
+  @override
+  String get cellularTrafficNote =>
+      'From modem counters, not an operator bill.';
 
   @override
   String get heroUptime => 'Uptime';
@@ -2245,6 +2341,15 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get configDirtyChip => 'Unsaved';
+
+  @override
+  String get configReviewTitle => 'Review changes';
+
+  @override
+  String get configReviewBody => 'These fields will be written to the router.';
+
+  @override
+  String get configReviewApply => 'Continue';
 
   @override
   String get configSaving => 'Saving…';

@@ -69,14 +69,13 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
     final resetType = resetRaw['reset_type'] == 'daily' ? 'daily' : 'monthly';
     final resetHour = int.tryParse('${resetRaw['hour'] ?? 0}') ?? 0;
     final resetDay = int.tryParse('${resetRaw['day'] ?? 1}') ?? 1;
+    // qmodem 读条目两种形态：裸数组，或 `{disabled_features:[...]}`。
+    final disabledList = cellularDisabledFeatures(disabled.data);
     setState(() {
       _loaded = true;
       _softReboot = caps.map['soft'] != null && caps.map['soft'] != false;
       _hardReboot = caps.map['hard'] == true || caps.map['hard'] == '1';
-      _disabled = [
-        for (final f in (disabled.data as List? ?? const []))
-          if (f is String) f,
-      ];
+      _disabled = disabledList;
       final rawMode = cellularUsbModeFromRaw(mode.map['mode']);
       _usbMode = rawMode.isNotEmpty ? rawMode : (m?.settings?.usbMode ?? '');
       if (reset.ok) {
@@ -94,6 +93,10 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
     final t = QuartzTokens.of(context);
     final snap = ref.watch(snapshotProvider).data?.cellular;
     final m = snap?.modems.where((x) => x.id == widget.section).firstOrNull;
+    // 页面级读失败/未返回时，回退到同源快照，避免与概览卡显示不一致。
+    final usbMode = _usbMode.isNotEmpty
+        ? _usbMode
+        : (m?.settings?.usbMode ?? '');
 
     return Scaffold(
       appBar: QzAppBar(
@@ -130,7 +133,7 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
                       ),
                       KvRow(
                         l10n.cellularUsbMode,
-                        _usbMode.isEmpty ? l10n.unknownValue : _usbMode,
+                        usbMode.isEmpty ? l10n.unknownValue : usbMode,
                       ),
                       KvRow(
                         l10n.cellularUsbSpeed,
@@ -238,7 +241,7 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
                           ])
                             QzChoiceChip(
                               label: mode,
-                              selected: _usbMode == mode,
+                              selected: usbMode == mode,
                               onTap: _busy
                                   ? null
                                   : () => setState(() => _usbMode = mode),
@@ -249,7 +252,7 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
                       _button(
                         l10n.cellularUsbModeApply,
                         danger: true,
-                        enabled: _usbMode.isNotEmpty && !_busy,
+                        enabled: usbMode.isNotEmpty && !_busy,
                         onTap: () => _setUsbMode(),
                       ),
                     ],
@@ -393,13 +396,22 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
 
   Future<void> _setUsbMode() async {
     final l10n = AppL10n.of(context);
+    final m = ref
+        .read(snapshotProvider)
+        .data
+        ?.cellular
+        ?.modems
+        .where((x) => x.id == widget.section)
+        .firstOrNull;
+    final mode = _usbMode.isNotEmpty ? _usbMode : (m?.settings?.usbMode ?? '');
+    if (mode.isEmpty) return;
     if (!await _confirm(
       l10n.cellularUsbModeApply,
       l10n.cellularUsbModeWarningBody,
     )) {
       return;
     }
-    await _call('qmodem.set_usb_mode', args: {'mode': _usbMode});
+    await _call('qmodem.set_usb_mode', args: {'mode': mode});
   }
 
   Future<void> _reboot({required bool hard}) async {

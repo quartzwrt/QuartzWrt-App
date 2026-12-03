@@ -53,6 +53,9 @@ void main() {
     expect(s.host['hostname'], 'QuartzWrt-R4S');
     expect(s.docker, isNull); // null 节 → 可空
     expect(s.clientsTotal, 12);
+    expect(s.clientsOnline, 12);
+    expect(s.clientsActive, 0); // 无 bandix → 活跃 0
+    expect(s.clientsDevices, 12);
     expect(s.clientItems.single['host'], 'NAS');
     expect(s.wan['up'], true);
     expect(s.series!.$2, [1, 2, 3]);
@@ -79,6 +82,24 @@ void main() {
         entries.firstWhere((e) => e.$1 == 'legacy_bool').$2['running'],
         true,
       );
+    },
+  );
+
+  test(
+    'clients online/active/devices：clients.total + bandix.online/devices',
+    () {
+      final s = Snapshot.parse(<String, dynamic>{
+        ..._sample,
+        'bandix': {
+          'available': true,
+          'devices': 15,
+          'online': 9,
+          'top': <dynamic>[],
+        },
+      })!;
+      expect(s.clientsOnline, 12);
+      expect(s.clientsActive, 9);
+      expect(s.clientsDevices, 15);
     },
   );
 

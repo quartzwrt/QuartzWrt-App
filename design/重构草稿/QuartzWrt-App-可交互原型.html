@@ -1,0 +1,2275 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-zcode-design>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QuartzWrt App · 重构可交互原型</title>
+<style>
+  /* ============ 设计 token（草案 v0.1） ============ */
+  :root {
+    --bg: #0a0c0f;
+    --bg-elev: #0d1014;
+    --surface: #12161b;
+    --surface-2: #171c23;
+    --surface-3: #1d242d;
+    --surface-strong: #12161b;
+    --phone-bg: #0a0c0f;
+    --line: rgba(255, 255, 255, .07);
+    --line-strong: rgba(255, 255, 255, .14);
+    --text: #edf1f6;
+    --text-2: #a4aeba;
+    --text-3: #808b98;
+    --accent: #5b9dff;
+    --accent-soft: rgba(91, 157, 255, .14);
+    --accent-ink: #ffffff;
+    --data: #5ad0e6;
+    --data-soft: rgba(90, 208, 230, .12);
+    --ok: #35d07a;
+    --ok-soft: rgba(53, 208, 122, .10);
+    --warn: #ffb02e;
+    --warn-soft: rgba(255, 176, 46, .10);
+    --err: #ff5d5d;
+    --err-soft: rgba(255, 93, 93, .10);
+    --violet: #a08cff;
+    --stage: #070809;
+    --stage-2: #0d0f12;
+    --stage-text: #d7dde5;
+    --stage-muted: #7f8a96;
+    --shadow: 0 30px 90px rgba(0, 0, 0, .55);
+    --r-xl: 20px;
+    --r-lg: 16px;
+    --r-md: 12px;
+    --r-sm: 8px;
+    --font-ui: "MiSans", "Noto Sans CJK SC", "SF Pro Text", "Roboto", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-display: "Iowan Old Style", "Charter", "Source Serif 4", "Noto Serif CJK SC", "Songti SC", Georgia, serif;
+    --font-mono: "SF Mono", "Roboto Mono", "Cascadia Code", "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+    --ease: cubic-bezier(.2, 0, 0, 1);
+    --dur: 150ms;
+  }
+  html[data-theme="light"] {
+    --bg: #f4f5f7;
+    --bg-elev: #fbfbfc;
+    --surface: rgba(255, 255, 255, .80);
+    --surface-2: #f3f4f6;
+    --surface-3: #e9ebef;
+    --surface-strong: rgba(255, 255, 255, .92);
+    --phone-bg:
+      radial-gradient(120% 70% at 15% 0%, rgba(110, 160, 255, .24), transparent 58%),
+      radial-gradient(90% 60% at 92% 4%, rgba(255, 170, 210, .20), transparent 55%),
+      #eef1f5;
+    --line: rgba(15, 23, 42, .08);
+    --line-strong: rgba(15, 23, 42, .14);
+    --text: #101318;
+    --text-2: #59636f;
+    --text-3: #6b7583;
+    --accent: #1f6feb;
+    --accent-soft: rgba(31, 111, 235, .10);
+    --accent-ink: #ffffff;
+    --data: #0a8fb0;
+    --data-soft: rgba(10, 143, 176, .10);
+    --ok: #0a7d45;
+    --ok-soft: rgba(10, 125, 69, .09);
+    --warn: #a35c00;
+    --warn-soft: rgba(163, 92, 0, .09);
+    --err: #c02121;
+    --err-soft: rgba(192, 33, 33, .08);
+    --violet: #6d5bd0;
+    --stage: #e7e9ec;
+    --stage-2: #f0f2f4;
+    --stage-text: #1a1f26;
+    --stage-muted: #66707b;
+    --shadow: 0 30px 80px rgba(16, 24, 40, .16);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--stage);
+    color: var(--stage-text);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ============ 评审外壳 ============ */
+  .review {
+    width: min(1180px, 100%);
+    padding: 18px 24px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; line-height: 1.5; }
+  .brand b { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+  .brand span { font-size: 12px; color: var(--stage-muted); letter-spacing: .04em; }
+  .review-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .screens { display: flex; gap: 4px; flex-wrap: wrap; }
+  .screens button, .tool-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(127, 138, 150, .28);
+    background: transparent;
+    color: var(--stage-muted);
+    font-size: 12px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .screens button:hover, .tool-btn:hover { border-color: var(--stage-muted); color: var(--stage-text); }
+  .screens button.active { background: var(--stage-text); border-color: var(--stage-text); color: var(--stage); font-weight: 500; }
+  .tool-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .tool-btn .i { width: 14px; height: 14px; }
+  .demo-note { padding: 0 24px 14px; font-size: 12px; line-height: 1.5; color: var(--stage-muted); letter-spacing: .04em; }
+
+  /* ============ 手机屏幕（无设备边框） ============ */
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    flex: none;
+    border-radius: 44px;
+    overflow: hidden;
+    background: var(--phone-bg);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow);
+    isolation: isolate;
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .03);
+    z-index: 40;
+  }
+  .statusbar {
+    height: 54px;
+    padding: 0 24px 6px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: var(--text);
+    position: relative;
+    z-index: 25;
+  }
+  .statusbar .right { display: flex; align-items: center; gap: 5px; }
+  .statusbar .i { width: 14px; height: 14px; }
+  .statusbar .batt { width: 20px; height: 12px; }
+  .viewport {
+    position: absolute;
+    top: 54px;
+    left: 0;
+    right: 0;
+    bottom: 84px;
+    overflow: hidden;
+  }
+  .phone[data-screen="config"] .viewport { bottom: 76px; }
+  .phone[data-screen="pair"] .viewport { bottom: 0; }
+  .view {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 20px 104px;
+    scrollbar-width: none;
+    display: none;
+  }
+  .view::-webkit-scrollbar { display: none; }
+  .view.is-active { display: block; animation: view-in 180ms var(--ease) both; }
+  @keyframes view-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .view.is-active { animation: none; }
+    * { transition-duration: 1ms !important; }
+  }
+
+  /* 详情页 / 配对页隐藏 tab 栏 */
+  .phone.confirming .view { padding-top: 86px; }
+  .phone[data-screen="config"] .tabbar,
+  .phone[data-screen="pair"] .tabbar,
+  .phone[data-screen="cellular-empty"] .tabbar { display: none; }
+  .phone[data-screen="config"] .view { padding-bottom: 24px; }
+  .phone[data-screen="pair"] .view { padding-bottom: 28px; }
+  .phone[data-screen="cellular-empty"] .view { padding-bottom: 28px; }
+  .phone[data-screen="cellular-empty"] .viewport { bottom: 0; }
+  .phone[data-screen="config"] .home-indicator,
+  .phone[data-screen="pair"] .home-indicator,
+  .phone[data-screen="cellular-empty"] .home-indicator { display: none; }
+  .phone[data-cellular="off"] .tab[data-cap="cellular"] { display: none; }
+  .phone[data-cellular="off"] .tabbar { grid-template-columns: repeat(4, 1fr); }
+  .phone[data-cellular="off"] .home-cellular,
+  .phone[data-cellular="off"] [data-sheet="app-qmodem"],
+  .phone[data-cellular="off"] .pkg-cellular { display: none; }
+
+  /* ============ 基础排版 ============ */
+  h1, h2, h3, p { margin: 0; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .page-head {
+    padding: 6px 0 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .page-head h1 { font-size: 26px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
+  .page-head .sub { margin-top: 5px; font-size: 12px; color: var(--text-3); line-height: 1.4; }
+  .host {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.1;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 22px 2px 9px;
+  }
+  .section-head h2 { font-size: 12px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--text-3); }
+  .section-head button {
+    border: 0; background: none; padding: 2px 0; color: var(--text-2);
+    font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; min-height: 24px;
+  }
+  .section-head button:hover { color: var(--text); }
+
+  /* ============ 面板与列表 ============ */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025);
+  }
+  html[data-theme="light"] .panel { box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+  html[data-theme="light"] .panel,
+  html[data-theme="light"] .list,
+  html[data-theme="light"] .quick,
+  html[data-theme="light"] .sheet {
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
+  }
+  .panel.hero { border-radius: var(--r-xl); padding: 16px 16px 14px; background: var(--surface-strong); }
+  .panel-pad { padding: 15px 16px; }
+  .list {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 11px 14px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    transition: background var(--dur) var(--ease);
+  }
+  .row:hover { background: var(--surface-2); }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row .ico {
+    width: 32px; height: 32px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .row .ico .i { width: 17px; height: 17px; }
+  .row .t { flex: 1; min-width: 0; }
+  .row .name { font-size: 14px; font-weight: 500; letter-spacing: .005em; }
+  .row .sub {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-3);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .row .end { display: flex; align-items: center; gap: 7px; flex: none; color: var(--text-3); }
+  .row .end .i { width: 15px; height: 15px; }
+  .row .value { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); }
+
+  .i {
+    width: 20px; height: 20px; display: block;
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .icon-btn {
+    width: 36px; height: 36px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background var(--dur) var(--ease), transform 90ms var(--ease);
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .icon-btn:active { transform: translateY(1px); }
+  .icon-btn .i { width: 18px; height: 18px; }
+  .text-btn {
+    border: 0; background: none; padding: 4px 2px;
+    color: var(--text-2); font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; min-height: 24px;
+  }
+  .text-btn:hover { color: var(--text); }
+  .text-btn.accent { color: var(--accent); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 25px; padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 12px; font-weight: 500;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .chip.ok { color: var(--ok); border-color: var(--ok-soft); background: var(--ok-soft); }
+  .chip.warn { color: var(--warn); border-color: var(--warn-soft); background: var(--warn-soft); }
+  .chip.err { color: var(--err); border-color: var(--err-soft); background: var(--err-soft); }
+  .chip.plain { background: transparent; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+  .dot.ok { color: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+  .dot.warn { color: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+  .dot.err { color: var(--err); box-shadow: 0 0 0 3px var(--err-soft); }
+  .dot.off { color: var(--text-3); }
+
+  /* ============ 概览 hero ============ */
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hero-top .label { font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text-3); }
+  .throughput {
+    display: flex; align-items: flex-end; gap: 26px;
+    margin-top: 12px;
+  }
+  .throughput .dir { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-3); }
+  .throughput .dir .i { width: 13px; height: 13px; }
+  .throughput .big { font-size: 32px; font-weight: 500; letter-spacing: -.04em; line-height: .95; }
+  .throughput .unit { margin-left: 4px; font-size: 12px; color: var(--text-3); letter-spacing: .02em; }
+  .spark { width: 100%; height: 74px; display: block; margin: 10px 0 2px; overflow: visible; color: var(--data); }
+  .spark.warn { color: var(--warn); }
+  .spark .line { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .spark .area { fill: currentColor; opacity: .10; stroke: none; }
+  .hero-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--text-3);
+  }
+  .ip { display: inline-flex; align-items: center; min-height: 24px; }
+  .hero-foot .ip { border: 0; background: none; padding: 2px 0; color: var(--text-2); font-family: var(--font-mono); font-size: 12px; cursor: pointer; text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
+  .hero-foot .ip:hover { color: var(--text); }
+
+  /* ============ 快捷操作 ============ */
+  .quick {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .quick button {
+    height: 66px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border: 0; background: transparent; color: var(--text-2);
+    font-size: 12px; cursor: pointer;
+    transition: background var(--dur) var(--ease);
+  }
+  .quick button:hover { background: var(--surface-2); color: var(--text); }
+  .quick button + button { border-left: 1px solid var(--line); }
+  .quick .i { width: 19px; height: 19px; }
+
+  /* ============ 指标行 ============ */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .metric { padding: 2px 12px 0; min-width: 0; }
+  .metric:first-child { padding-left: 0; }
+  .metric:last-child { padding-right: 0; }
+  .metric + .metric { border-left: 1px solid var(--line); }
+  .metric .k { font-size: 12px; color: var(--text-3); letter-spacing: .04em; }
+  .metric .v { margin-top: 3px; font-family: var(--font-mono); font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .metric .v small { font-size: 12px; color: var(--text-3); letter-spacing: 0; margin-left: 2px; }
+  .bar { height: 3px; margin-top: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--data); }
+  .bar.warn > i { background: var(--warn); }
+  .bar.err > i { background: var(--err); }
+
+  /* ============ 通用统计块 ============ */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .stat { padding: 0 12px; min-width: 0; }
+  .stat:first-child { padding-left: 0; }
+  .stat:last-child { padding-right: 0; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat .k { font-size: 12px; color: var(--text-3); }
+  .stat .v { margin-top: 3px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--text); }
+  .stat .v.big { font-size: 20px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; }
+
+  /* ============ 分段 / 页签 ============ */
+  .seg {
+    display: flex; gap: 2px; padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface-2);
+  }
+  .seg button {
+    flex: 1; height: 30px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--text-3);
+    font-size: 12px; cursor: pointer;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .seg button.active { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 0 rgba(255, 255, 255, .04); }
+  .tabs {
+    display: flex; gap: 20px;
+    border-bottom: 1px solid var(--line);
+    margin: 2px 0 16px;
+  }
+  .tabs button {
+    position: relative;
+    height: 38px; padding: 0 0 10px; border: 0; background: none;
+    color: var(--text-3); font-size: 12px; cursor: pointer;
+  }
+  .tabs button.active { color: var(--text); }
+  .tabs button.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; border-radius: 2px; background: var(--accent);
+  }
+
+  /* ============ 按钮 ============ */
+  .btn {
+    height: 40px; padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background var(--dur) var(--ease), transform 90ms var(--ease), opacity var(--dur) var(--ease);
+  }
+  .btn:hover { background: var(--surface-3); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .btn.danger { color: var(--err); border-color: var(--err-soft); background: var(--err-soft); }
+  .btn.danger:hover { background: rgba(192, 33, 33, .14); }
+  .btn.small { height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; }
+  .btn.block { width: 100%; }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+  .btn .i { width: 16px; height: 16px; }
+
+  /* ============ 表单 ============ */
+  .field-label { display: block; margin: 0 0 6px; font-size: 12px; color: var(--text-3); letter-spacing: .02em; }
+  .field {
+    width: 100%; height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-family: var(--font-ui); font-size: 14px;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .field::placeholder { color: var(--text-3); }
+  .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .field-row:last-child { border-bottom: 0; }
+  .field-row .fl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .field-row .fl .name { font-size: 14px; color: var(--text); }
+  .field-row .fl .val { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); }
+  .field-row .hint { margin-top: 4px; font-size: 12px; color: var(--text-3); line-height: 1.45; }
+
+  /* 开关 */
+  .switch {
+    width: 40px; height: 24px; flex: none;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-3);
+    position: relative; cursor: pointer;
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--text-2);
+    transition: transform 160ms var(--ease), background var(--dur) var(--ease);
+  }
+  .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(16px); background: #fff; }
+
+  /* ============ 底部导航 ============ */
+  .tabbar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+    height: 84px;
+    padding: 8px 8px 24px;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.35);
+    backdrop-filter: blur(20px) saturate(1.35);
+    border-top: 1px solid var(--line);
+  }
+  .tab {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border: 0; background: none; color: var(--text-3);
+    font-size: 12px; letter-spacing: .02em;
+    cursor: pointer;
+    transition: color var(--dur) var(--ease);
+  }
+  .tab .i { width: 21px; height: 21px; }
+  .tab.active { color: var(--accent); }
+  .tab.active::before {
+    content: ""; position: absolute; top: -1px;
+    width: 16px; height: 2px; border-radius: 2px; background: var(--accent);
+  }
+  .tab:not(.active):hover { color: var(--text-2); }
+  .home-indicator {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 5px; border-radius: 999px;
+    background: var(--text); opacity: .28; z-index: 35; pointer-events: none;
+  }
+
+  /* ============ 详情页头部 ============ */
+  .detail-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 0 16px;
+  }
+  .detail-head .back {
+    width: 34px; height: 34px; margin-left: -6px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 9px; background: transparent; color: var(--text-2);
+    cursor: pointer;
+  }
+  .detail-head .back:hover { background: var(--surface-2); color: var(--text); }
+  .detail-head h1 { flex: 1; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .detail-head .i { width: 19px; height: 19px; }
+
+  /* ============ 底部操作条 / 确认条 ============ */
+  .sticky-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 28;
+    padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+    border-top: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sticky-bar { display: none; }
+  .phone[data-screen="config"] .sticky-bar { display: flex; }
+  .sticky-bar .info { flex: 1; min-width: 0; font-size: 12px; color: var(--text-3); }
+  .sticky-bar .info b { display: block; font-size: 12px; color: var(--text); font-weight: 500; }
+  .sticky-bar .info span { display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .confirm-bar {
+    position: absolute; left: 12px; right: 12px; top: 6px; z-index: 26;
+    display: none;
+    border: 1px solid var(--warn-soft);
+    border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+    overflow: hidden;
+  }
+  .confirm-bar.show { display: block; animation: view-in 180ms var(--ease) both; }
+  .confirm-bar .cb-top { display: flex; align-items: center; gap: 8px; padding: 11px 12px 9px; }
+  .confirm-bar .cb-top .i { width: 16px; height: 16px; color: var(--warn); }
+  .confirm-bar .cb-top .txt { flex: 1; font-size: 12px; color: var(--text); }
+  .confirm-bar .cb-top .txt b { font-family: var(--font-mono); font-weight: 500; }
+  .confirm-bar .cb-actions { display: flex; gap: 6px; padding: 0 12px 11px; }
+  .confirm-bar .cb-actions .btn { height: 30px; font-size: 12px; flex: 1; }
+  .confirm-bar .cb-progress { height: 2px; background: var(--warn-soft); }
+  .confirm-bar .cb-progress i { display: block; height: 100%; width: 100%; background: var(--warn); transform-origin: left; }
+
+  /* ============ 底部弹层 ============ */
+  .scrim {
+    position: absolute; inset: 0; z-index: 50;
+    background: rgba(0, 0, 0, .48);
+    display: none;
+    align-items: flex-end;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  .scrim.show { display: flex; animation: fade-in 160ms var(--ease) both; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .sheet {
+    position: relative;
+    width: 100%;
+    background: var(--surface);
+    border-top: 1px solid var(--line-strong);
+    border-radius: 22px 22px 0 0;
+    padding: 10px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    animation: sheet-in 220ms var(--ease) both;
+  }
+  .sheet-close {
+    position: absolute; top: 8px; right: 10px;
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 8px;
+    background: transparent; color: var(--text-3);
+    cursor: pointer;
+  }
+  .sheet-close:hover { background: var(--surface-2); color: var(--text); }
+  .sheet-close .i { width: 16px; height: 16px; }
+  @keyframes sheet-in { from { transform: translateY(18px); opacity: .6; } to { transform: none; opacity: 1; } }
+  .sheet .grab { width: 36px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 0 auto 14px; }
+  .sheet h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 4px; }
+  .sheet .desc { font-size: 12px; color: var(--text-3); line-height: 1.5; margin-bottom: 14px; }
+  .sheet .actions { display: flex; gap: 8px; margin-top: 16px; }
+  .sheet .actions .btn { flex: 1; }
+
+  /* ============ 指纹等宽块 ============ */
+  .fp {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: var(--text-2);
+  }
+  .fp span { padding: 1px 0; }
+
+  /* ============ 提示条 ============ */
+  .notice {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-soft);
+    color: var(--warn);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .notice .i { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+  .notice.neutral { background: var(--surface-2); border-color: var(--line); color: var(--text-2); }
+  .notice.attention {
+    width: 100%; text-align: left; cursor: pointer;
+    align-items: center; font-family: var(--font-ui);
+  }
+  .notice.attention b { color: var(--warn); }
+  .notice.attention .text-btn { padding: 0; min-height: 24px; }
+
+  /* ============ 蜂窝信号 ============ */
+  .signal-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .signal-value { display: flex; align-items: baseline; gap: 4px; }
+  .signal-value .v { font-family: var(--font-mono); font-size: 40px; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
+  .signal-value .u { font-size: 12px; color: var(--text-3); }
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 26px; }
+  .bars i { width: 6px; border-radius: 2px; background: var(--surface-3); }
+  .bars i:nth-child(1) { height: 8px; }
+  .bars i:nth-child(2) { height: 12px; }
+  .bars i:nth-child(3) { height: 16px; }
+  .bars i:nth-child(4) { height: 21px; }
+  .bars i:nth-child(5) { height: 26px; }
+  .bars i.on { background: var(--warn); }
+  .signal-meta { margin-top: 8px; font-size: 12px; color: var(--text-3); font-family: var(--font-mono); letter-spacing: .02em; }
+  .spark.warn { color: var(--warn); }
+
+  /* ============ 应用 / 软件包 ============ */
+  .update-banner {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .update-banner .i { width: 18px; height: 18px; color: var(--accent); flex: none; }
+  .update-banner .txt { flex: 1; font-size: 12px; color: var(--text-2); }
+  .update-banner .txt b { color: var(--text); font-weight: 500; }
+
+  /* ============ 设置 ============ */
+  .identity { padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .identity .mark {
+    width: 40px; height: 40px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    border: 1px solid var(--line);
+  }
+  .identity .mark .i { width: 21px; height: 21px; }
+  .identity .t { flex: 1; min-width: 0; }
+  .identity .t b { display: block; font-size: 14px; font-weight: 600; }
+  .identity .t span { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); }
+  .danger-row .name { color: var(--err); }
+
+  /* ============ 拓扑图 ============ */
+  .topo { padding: 14px 12px 10px; }
+  .topo svg { width: 100%; height: 196px; display: block; }
+  .topo text { font-family: var(--font-ui); fill: var(--text-2); }
+  .topo .topo-sub { fill: var(--text-3); font-size: 12px; letter-spacing: .02em; }
+  .topo .topo-num { fill: var(--text); font-family: var(--font-mono); font-size: 12px; }
+  .topo .topo-line { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+  .topo .topo-node { fill: var(--surface-2); stroke: var(--line); }
+  .topo .topo-node.hot { stroke: var(--data); }
+  .topo-legend { display: flex; justify-content: space-between; gap: 8px; padding: 2px 4px 0; font-size: 12px; color: var(--text-3); }
+  .topo-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .topo-legend i { width: 5px; height: 5px; border-radius: 50%; background: var(--data); }
+
+  /* ============ Toast ============ */
+  .toast {
+    position: absolute; left: 50%; bottom: 104px; z-index: 60;
+    transform: translate(-50%, 8px);
+    max-width: 320px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-size: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+    opacity: 0; pointer-events: none;
+    transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 520px) {
+    .review { padding: 12px 16px 6px; }
+    .demo-note { padding: 0 16px 10px; }
+    .phone { width: min(390px, calc(100vw - 20px)); height: min(844px, calc(100vh - 150px)); border-radius: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 图标 sprite：1.7px 线稿，全部 currentColor -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="6" rx="2"/><path d="M7 13V9m10 4V7M6 7l2-2m8 0 2 2M9 16h.01M12.5 16h.01"/></symbol>
+    <symbol id="i-cellular" viewBox="0 0 24 24"><path d="M5 20v-3m4.7 3v-7m4.6 7V8M19 20V4"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 12h3m4 0h9M4 17h9m4 0h3"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a13 13 0 0 1 17 0M6.5 13a8.5 8.5 0 0 1 11 0M9.5 16.5a4 4 0 0 1 5 0"/><circle cx="12" cy="19.5" r="1"/></symbol>
+    <symbol id="i-clients" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.2"/><path d="M15.5 20a4.5 4.5 0 0 1 5.5-4.4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v14m0 0 5-5m-5 5-5-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V6m0 0 5 5m-5-5-5 5"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="9" rx="2"/><path d="M7 16v3m4-3v3m4-3v3m4-3v3M7 10h2m2 0h2m2 0h2"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9.5 12 2 2 3.5-4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/></symbol>
+    <symbol id="i-sim" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3v6h6V3M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m5 0h5"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h4a4 4 0 0 0 4-4V8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5 21 19H3z"/><path d="M12 9v5m0 3h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-ant" viewBox="0 0 24 24"><path d="M12 20v-7m0-4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm-5 11 5-7 5 7"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="m12 3 7 6-7 12L5 9z"/><path d="M5 9h14M9 9l3 12 3-12M12 3 9 9m3-6 3 6"/></symbol>
+    <symbol id="i-batt" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 18v-3m4 3v-6m4 3V8m4 3V5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 4v5h6V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-download-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.9A5.5 5.5 0 0 1 17 9.5 3.5 3.5 0 0 1 17.5 18"/><path d="M12 12v6m0 0 2.5-2.5M12 18l-2.5-2.5"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></symbol>
+    <symbol id="i-advanced" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 14a5.5 5.5 0 1 1 7 0c-.8.6-1.2 1.3-1.3 2.2h-4.4c-.1-.9-.5-1.6-1.3-2.2Z"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-3 1-5 3-5s3 2 3 4-2 3-4 3m-2-2c-3 0-5-1-5-3s2-3 4-3 3 2 3 4m0 2c0 3-1 5-3 5s-3-2-3-4 2-3 4-3"/></symbol>
+  </defs>
+</svg>
+
+<header class="review">
+  <div class="brand">
+    <b>QuartzWrt App · 重构草案</b>
+    <span>可交互原型 v0.1 · NL68K 真机基线</span>
+  </div>
+  <div class="review-tools">
+    <div class="screens" id="screens" aria-label="切换屏幕">
+      <button data-goto="home" class="active">首页</button>
+      <button data-goto="network">网络</button>
+      <button data-goto="cellular">蜂窝</button>
+      <button data-goto="cellular-empty">蜂窝空态</button>
+      <button data-goto="apps">应用</button>
+      <button data-goto="settings">设置</button>
+      <button data-goto="config">配置表单</button>
+      <button data-goto="pair">配对</button>
+    </div>
+    <button class="tool-btn" id="cap-cellular" aria-label="切换蜂窝能力">
+      <svg class="i"><use href="#i-cellular"/></svg><span>蜂窝：有</span>
+    </button>
+    <button class="tool-btn" id="theme-toggle" aria-label="切换深浅色">
+      <svg class="i"><use href="#i-eye"/></svg><span>浅色</span>
+    </button>
+  </div>
+</header>
+<div class="demo-note">390 × 844 · 数据以 NL68K 真机（192.168.1.1）为基线 · 点击底部 tab、页签、IP 与配置项均可交互</div>
+
+<main class="phone" data-screen="home" aria-label="QuartzWrt App 原型">
+  <div class="statusbar" aria-hidden="true">
+    <span>9:41</span>
+    <span class="right">
+      <svg class="i"><use href="#i-signal"/></svg>
+      <svg class="i"><use href="#i-wifi"/></svg>
+      <svg class="i batt"><use href="#i-batt"/></svg>
+    </span>
+  </div>
+
+  <div class="viewport">
+    <!-- ================= 首页 ================= -->
+    <section class="view is-active" data-page="home" aria-label="首页">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow" style="display:flex;align-items:center;gap:7px"><i class="dot ok"></i>已连接 · 局域网</div>
+          <h1 class="host" style="margin-top:8px">quartzwrt</h1>
+          <p class="sub">NLnet XiGuaPi V3 · QuartzWrt test-wp18-20261201</p>
+        </div>
+        <button class="icon-btn" id="refresh-btn" aria-label="刷新状态">
+          <svg class="i"><use href="#i-refresh"/></svg>
+        </button>
+      </header>
+
+      <button class="notice attention" type="button" data-sheet="app-openclash">
+        <svg class="i"><use href="#i-warning"/></svg>
+        <span><b>1 项需要处理</b> · OpenClash 已停止</span>
+        <span class="text-btn accent" style="margin-left:auto">去处理</span>
+      </button>
+
+      <div class="panel hero">
+        <div class="hero-top">
+          <span class="label">Uplink · 5G SA</span>
+          <span class="chip ok"><i class="dot ok"></i>在线</span>
+        </div>
+        <div class="throughput">
+          <div>
+            <div class="dir"><svg class="i"><use href="#i-down"/></svg>下行</div>
+            <div style="margin-top:6px"><span class="big num">19</span><span class="unit">Kbps</span></div>
+          </div>
+          <div>
+            <div class="dir"><svg class="i"><use href="#i-up"/></svg>上行</div>
+            <div style="margin-top:6px"><span class="big num" style="font-size: 26px;color:var(--text-2)">15</span><span class="unit">Kbps</span></div>
+          </div>
+        </div>
+        <svg class="spark" data-spark="18,26,22,38,32,46,40,55,49,64,52,60,57,68,62,58,66,74" aria-label="最近两分钟 WAN 下行流量曲线"></svg>
+        <div class="hero-foot">
+          <span>IPv4 <button class="ip" data-full="10.9.234.233" data-mask="10.9.*.*">10.9.*.*</button></span>
+          <span>运行 <span class="num">16:47</span></span>
+        </div>
+      </div>
+
+      <div class="quick" role="group" aria-label="快捷操作">
+        <button data-goto="network"><svg class="i"><use href="#i-wifi"/></svg>无线</button>
+        <button data-goto="network"><svg class="i"><use href="#i-clients"/></svg>客户端</button>
+        <button data-goto="apps"><svg class="i"><use href="#i-package"/></svg>更新</button>
+        <button data-goto="settings"><svg class="i"><use href="#i-power"/></svg>重启</button>
+      </div>
+
+      <div class="section-head">
+        <h2>网络</h2>
+        <button data-goto="network">管理</button>
+      </div>
+      <div class="panel panel-pad">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="row-ico" style="width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--surface-2);color:var(--text-2)">
+            <svg class="i" style="width:18px;height:18px"><use href="#i-wifi"/></svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size: 14px;font-weight:500">ImmortalWrt</div>
+            <div style="margin-top:2px;font-size: 12px;color:var(--text-3)">5 GHz · 信道 36 · 0 终端</div>
+          </div>
+          <span class="chip">1 在线 · 2 活跃</span>
+        </div>
+        <div class="stats" style="margin-top:14px;padding-top:13px;border-top:1px solid var(--line)">
+          <div class="stat"><div class="k">WAN</div><div class="v" style="color:var(--ok)">5G SA</div></div>
+          <div class="stat"><div class="k">LAN</div><div class="v">192.168.1.1</div></div>
+          <div class="stat"><div class="k">无线</div><div class="v">0 终端</div></div>
+        </div>
+      </div>
+
+      <div class="home-cellular">
+      <div class="section-head">
+        <h2>蜂窝</h2>
+        <button data-goto="cellular">详情</button>
+      </div>
+      <div class="panel panel-pad">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+          <div>
+            <div class="eyebrow">5G 模组 · FM150-AE</div>
+            <div style="margin-top:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="chip ok"><i class="dot ok"></i>主上行 · 已注册</span>
+              <span style="font-size: 12px;color:var(--text-2)">5G SA · n78 · 中国联通</span>
+            </div>
+          </div>
+          <div class="bars" aria-label="信号质量 3 格（共 5 格）">
+            <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+          </div>
+        </div>
+        <div class="stats" style="margin-top:14px;padding-top:13px;border-top:1px solid var(--line)">
+          <div class="stat"><div class="k">下行</div><div class="v big">9.0<small style="font-size: 12px;color:var(--text-3);margin-left:2px">Kbps</small></div></div>
+          <div class="stat"><div class="k">上行</div><div class="v big">2.5<small style="font-size: 12px;color:var(--text-3);margin-left:2px">Kbps</small></div></div>
+          <div class="stat"><div class="k">本月</div><div class="v big">23.87<small style="font-size: 12px;color:var(--text-3);margin-left:2px">GB</small></div></div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="section-head">
+        <h2>系统</h2>
+        <button data-sheet="system">全部指标</button>
+      </div>
+      <div class="panel panel-pad">
+        <div class="metrics">
+          <div class="metric">
+            <div class="k">CPU</div>
+            <div class="v">4.4<small>%</small></div>
+            <div class="bar"><i style="width:4.4%"></i></div>
+          </div>
+          <div class="metric">
+            <div class="k">内存</div>
+            <div class="v">275<small>MB</small></div>
+            <div class="bar"><i style="width:7%"></i></div>
+          </div>
+          <div class="metric">
+            <div class="k">温度</div>
+            <div class="v">31.3<small>°C</small></div>
+            <div class="bar warn"><i style="width:31.3%"></i></div>
+          </div>
+        </div>
+        <div class="stats" style="margin-top:14px;padding-top:13px;border-top:1px solid var(--line)">
+          <div class="stat"><div class="k">负载</div><div class="v">0.16 / 0.10</div></div>
+          <div class="stat"><div class="k">进程</div><div class="v">169</div></div>
+          <div class="stat"><div class="k">存储</div><div class="v">200 MB</div></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>服务</h2>
+        <button data-goto="apps" id="services-count">全部 4</button>
+      </div>
+      <div class="list">
+        <div class="row" data-sheet="app-openclash">
+          <div class="ico"><svg class="i"><use href="#i-globe"/></svg></div>
+          <div class="t"><div class="name">OpenClash</div><div class="sub">已停止 · v0.48.002 · 无配置</div></div>
+          <div class="end"><span class="dot err" aria-label="已停止"></span></div>
+        </div>
+        <div class="row" data-sheet="app-bandix">
+          <div class="ico"><svg class="i"><use href="#i-package"/></svg></div>
+          <div class="t"><div class="name">Bandix</div><div class="sub">运行中 · 0.12.11 · 3 台设备</div></div>
+          <div class="end"><span class="dot ok" aria-label="运行中"></span></div>
+        </div>
+        <div class="row" data-sheet="app-qmodem">
+          <div class="ico"><svg class="i"><use href="#i-cellular"/></svg></div>
+          <div class="t"><div class="name">QuartzModem</div><div class="sub">运行中 · FM150-AE · 5G SA</div></div>
+          <div class="end"><span class="dot ok" aria-label="运行中"></span></div>
+        </div>
+        <div class="row" data-sheet="app-daemon">
+          <div class="ico"><svg class="i"><use href="#i-disk"/></svg></div>
+          <div class="t"><div class="name">quartz-daemon</div><div class="sub">运行中 · 采集 2s · 169 进程</div></div>
+          <div class="end"><span class="dot ok" aria-label="运行中"></span></div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size: 12px;color:var(--text-3);margin:18px 0 0">每 5 秒刷新 · 采集 刚刚</p>
+    </section>
+
+    <!-- ================= 网络 ================= -->
+    <section class="view" data-page="network" aria-label="网络">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">WAN 在线 · 1 在线 · 2 活跃</div>
+          <h1 style="margin-top:6px">网络</h1>
+        </div>
+        <span class="chip ok"><i class="dot ok"></i>正常</span>
+      </header>
+
+      <div class="panel topo">
+        <svg viewBox="0 0 350 190" role="img" aria-label="网络拓扑：Internet 经 wwan0 5G SA 到 quartzwrt，再连接 5 GHz 与 LAN">
+          <rect class="topo-node" x="120" y="2" width="110" height="34" rx="9"/>
+          <text x="175" y="17" text-anchor="middle" font-size="12" font-weight="600">Internet</text>
+          <text class="topo-sub" x="175" y="30" text-anchor="middle">IPv4 · IPv6 可达</text>
+          <path class="topo-line" d="M175 36v8"/>
+          <rect class="topo-node" x="118" y="44" width="114" height="36" rx="9"/>
+          <text x="175" y="60" text-anchor="middle" font-size="12" font-weight="600">WAN · wwan0</text>
+          <text class="topo-sub" x="175" y="73" text-anchor="middle">5G SA · 10.9.*.*</text>
+          <path class="topo-line" d="M175 80v8"/>
+          <rect class="topo-node hot" x="116" y="88" width="118" height="38" rx="10"/>
+          <text x="175" y="104" text-anchor="middle" font-size="12" font-weight="600">quartzwrt</text>
+          <text class="topo-sub" x="175" y="117" text-anchor="middle">在线 · 16:47</text>
+          <path class="topo-line" d="M160 126v10H78v12M190 126v10h97v12"/>
+          <rect class="topo-node" x="18" y="148" width="120" height="40" rx="10"/>
+          <text x="78" y="164" text-anchor="middle" font-size="12" font-weight="600">5 GHz</text>
+          <text class="topo-sub" x="78" y="177" text-anchor="middle">0 终端 · 信道 36</text>
+          <rect class="topo-node" x="212" y="148" width="120" height="40" rx="10"/>
+          <text x="272" y="164" text-anchor="middle" font-size="12" font-weight="600">LAN · br-lan</text>
+          <text class="topo-sub" x="272" y="177" text-anchor="middle">2 活跃 · eth0</text>
+        </svg>
+        <div class="topo-legend">
+          <span><i></i>在线</span>
+          <span>点击下方条目管理</span>
+        </div>
+      </div>
+
+      <div class="panel panel-pad" style="margin-top:12px">
+        <div class="hero-top">
+          <span class="label">实时吞吐</span>
+          <span class="chip plain">wwan0 · dhcp</span>
+        </div>
+        <div style="margin-top:4px;font-size:12px;color:var(--text-3)">中国联通 · 5G SA · 主上行</div>
+        <div class="throughput" style="gap:22px;margin-top:9px">
+          <div>
+            <div class="dir"><svg class="i"><use href="#i-down"/></svg>下行</div>
+            <div style="margin-top:4px"><span class="num" style="font-size: 24px;font-weight:500;letter-spacing:-.03em">19</span><span class="unit">Kbps</span></div>
+          </div>
+          <div>
+            <div class="dir"><svg class="i"><use href="#i-up"/></svg>上行</div>
+            <div style="margin-top:4px"><span class="num" style="font-size: 24px;font-weight:500;letter-spacing:-.03em;color:var(--text-2)">15</span><span class="unit">Kbps</span></div>
+          </div>
+          <div style="flex:1;min-width:60px">
+            <svg class="spark" data-spark="20,28,24,36,30,44,38,52,46,58,50,55,54,63,58,54,60,66" style="height:40px;margin:0" aria-label="下行吞吐曲线"></svg>
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--text-3)">2 分钟峰值 <span style="color:var(--text-2);font-family:var(--font-mono)">↓ 25.0 Mbps · ↑ 28.8 Mbps</span></div>
+        <div class="hero-foot" style="margin-top:8px">
+          <span>IPv4 <button class="ip" data-full="10.9.234.233" data-mask="10.9.*.*">10.9.*.*</button></span>
+          <span>IPv6 <button class="ip" data-full="2408:8459:19d0:272e:f91e:b58a:469d:d995" data-mask="2408:8459:…">2408:8459:…</button></span>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>网络配置</h2><span style="font-size: 12px;color:var(--text-3)">修改需 90 秒确认</span></div>
+      <div class="list">
+        <div class="row" data-goto="config">
+          <div class="ico"><svg class="i"><use href="#i-network"/></svg></div>
+          <div class="t"><div class="name">接口</div><div class="sub">wwan0 5G SA · LAN 192.168.1.1/24</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-goto="config">
+          <div class="ico"><svg class="i"><use href="#i-wifi"/></svg></div>
+          <div class="t"><div class="name">无线</div><div class="sub">ImmortalWrt · 5 GHz · 0 终端</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-goto="config">
+          <div class="ico"><svg class="i"><use href="#i-server"/></svg></div>
+          <div class="t"><div class="name">DHCP 与 DNS</div><div class="sub">2 个活动租约 · 租期 12 小时</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-goto="config">
+          <div class="ico"><svg class="i"><use href="#i-route"/></svg></div>
+          <div class="t"><div class="name">静态路由</div><div class="sub">默认路由 · 策略规则</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>安全</h2></div>
+      <div class="list">
+        <div class="row" data-goto="config">
+          <div class="ico"><svg class="i"><use href="#i-shield"/></svg></div>
+          <div class="t"><div class="name">防火墙</div><div class="sub">已启用 · 区域与规则</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>局域网</h2></div>
+      <div class="list">
+        <div class="row" data-goto="network">
+          <div class="ico"><svg class="i"><use href="#i-clients"/></svg></div>
+          <div class="t"><div class="name">上网设备</div><div class="sub">1 在线 · 2 活跃 · quartzboat</div></div>
+          <div class="end"><span class="value">2</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <p style="text-align:center;font-size: 12px;color:var(--text-3);margin:16px 0 0">系统、管理权与维护已归入「设置」</p>
+    </section>
+
+    <!-- ================= 蜂窝 ================= -->
+    <section class="view" data-page="cellular" aria-label="蜂窝">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">5G 模组 · FM150-AE</div>
+          <h1 style="margin-top:6px">蜂窝</h1>
+        </div>
+        <span class="chip ok"><i class="dot ok"></i>主上行 · 已注册</span>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="蜂窝子页">
+        <button class="active" data-cell-tab="overview" role="tab" aria-selected="true">概览</button>
+        <button data-cell-tab="network" role="tab" aria-selected="false">连接与信号</button>
+        <button data-cell-tab="sim" role="tab" aria-selected="false">SIM 与短信</button>
+        <button data-cell-tab="advanced" role="tab" aria-selected="false">系统</button>
+      </div>
+
+      <div data-cell-panel="overview">
+        <div class="panel hero">
+          <div class="hero-top">
+            <span class="label">5G SA · n78 · 中国联通</span>
+            <span class="chip plain">46001</span>
+          </div>
+          <div class="signal-top" style="margin-top:12px">
+            <div class="signal-value"><span class="v">-91</span><span class="u">dBm</span></div>
+            <div class="bars" aria-label="信号质量 3 格（共 5 格）">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="signal-meta">RSRQ -11 dB · SINR 13 dB · 信号一般</div>
+          <svg class="spark warn" data-spark="30,34,28,40,36,44,38,52,48,56,50,47,54,60,58,55,60,64" aria-label="RSRP 信号强度曲线"></svg>
+          <div class="hero-foot">
+            <span>主小区 <span class="num">n78</span> · PCI 160</span>
+            <span>ARFCN <span class="num">627264</span></span>
+          </div>
+        </div>
+
+        <div class="panel panel-pad" style="margin-top:12px">
+          <div class="stats">
+            <div class="stat"><div class="k">本月用量</div><div class="v big">23.87<small style="font-size: 12px;color:var(--text-3);margin-left:2px">GB</small></div></div>
+            <div class="stat"><div class="k">拨号时长</div><div class="v big">16:47</div></div>
+            <div class="stat"><div class="k">信号质量</div><div class="v big">一般</div></div>
+          </div>
+        </div>
+
+        <div class="panel panel-pad" style="margin-top:12px">
+          <div class="hero-top">
+            <span class="label">拨号</span>
+            <span class="chip ok"><i class="dot ok"></i>已连接</span>
+          </div>
+          <div class="stats" style="margin-top:12px">
+            <div class="stat"><div class="k">下行</div><div class="v big">9.0<small style="font-size: 12px;color:var(--text-3);margin-left:2px">Kbps</small></div></div>
+            <div class="stat"><div class="k">上行</div><div class="v big">2.5<small style="font-size: 12px;color:var(--text-3);margin-left:2px">Kbps</small></div></div>
+            <div class="stat"><div class="k">地址</div><div class="v"><button class="ip" style="border:0;background:none;padding:0;color:var(--text-2);font-family:var(--font-mono);font-size: 12px;cursor:pointer;text-decoration:underline dotted var(--line-strong);text-underline-offset:3px" data-full="10.9.234.233" data-mask="10.9.*.*">10.9.*.*</button></div></div>
+          </div>
+          <div class="hero-foot" style="margin-top:12px">
+            <span>APN <span class="num">3gnet</span></span>
+            <span>MTU <span class="num">1500</span></span>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text-3)">QMI · 网络偏好 3G+4G+5G</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn small" data-toast="正在重拨…">重拨</button>
+            <button class="btn small danger" data-toast="已发送断开指令">断开</button>
+            <button class="btn small ghost" style="margin-left:auto" data-toast="已打开拨号日志">日志</button>
+          </div>
+        </div>
+
+        <div class="section-head"><h2>更多</h2><span style="font-size: 12px;color:var(--text-3)">5 个入口</span></div>
+        <div class="list">
+          <div class="row" data-cell-tab="network">
+            <div class="ico"><svg class="i"><use href="#i-network"/></svg></div>
+            <div class="t"><div class="name">连接与信号</div><div class="sub">拨号 · 服务小区 · 邻区 · 锁频</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-cell-tab="network">
+            <div class="ico"><svg class="i"><use href="#i-ant"/></svg></div>
+            <div class="t"><div class="name">邻区信息</div><div class="sub">同频 2 · 异频 1 · 只读</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-cell-tab="sim">
+            <div class="ico"><svg class="i"><use href="#i-sim"/></svg></div>
+            <div class="t"><div class="name">SIM 与短信</div><div class="sub">槽位 1 / 2 · 3 条未读短信</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-cell-tab="advanced">
+            <div class="ico"><svg class="i"><use href="#i-terminal"/></svg></div>
+            <div class="t"><div class="name">AT 调试</div><div class="sub">端口与预置命令 · 累积输出</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-cell-tab="advanced">
+            <div class="ico"><svg class="i"><use href="#i-settings"/></svg></div>
+            <div class="t"><div class="name">系统与硬件</div><div class="sub">FM150-AE · 固件 · USB · 电压</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-cell-panel="network" hidden>
+        <div class="section-head" style="padding-top:0"><h2>服务小区</h2><span style="font-size: 12px;color:var(--text-3)">NR SA</span></div>
+        <div class="list">
+          <div class="row"><div class="t"><div class="name">频段</div></div><div class="end"><span class="value">NR n78</span></div></div>
+          <div class="row"><div class="t"><div class="name">频点 ARFCN</div></div><div class="end"><span class="value">627264</span></div></div>
+          <div class="row"><div class="t"><div class="name">物理小区 PCI</div></div><div class="end"><span class="value">160</span></div></div>
+          <div class="row"><div class="t"><div class="name">上下行带宽</div></div><div class="end"><span class="value">100 / 100 MHz</span></div></div>
+          <div class="row"><div class="t"><div class="name">子载波间隔</div></div><div class="end"><span class="value">—</span></div></div>
+          <div class="row"><div class="t"><div class="name">双工方式</div></div><div class="end"><span class="value">TDD</span></div></div>
+          <div class="row"><div class="t"><div class="name">MCC / MNC</div></div><div class="end"><span class="value">460 / 01</span></div></div>
+          <div class="row"><div class="t"><div class="name">跟踪区 TAC</div></div><div class="end"><span class="value">7914240</span></div></div>
+          <div class="row"><div class="t"><div class="name">小区 ID</div></div><div class="end"><span class="value">—</span></div></div>
+          <div class="row"><div class="t"><div class="name">CQI / AMBR</div></div><div class="end"><span class="value">未上报</span></div></div>
+        </div>
+
+        <div class="section-head"><h2>邻区</h2><span style="font-size: 12px;color:var(--text-3)">只读 · 3 个</span></div>
+        <div class="list">
+          <div class="row"><div class="ico"><svg class="i"><use href="#i-ant"/></svg></div><div class="t"><div class="name">NR n78 · PCI 88</div><div class="sub">同频 · RSRP -101 dBm</div></div><div class="end"><span class="chip warn">弱</span></div></div>
+          <div class="row"><div class="ico"><svg class="i"><use href="#i-ant"/></svg></div><div class="t"><div class="name">NR n78 · PCI 412</div><div class="sub">同频 · RSRP -96 dBm</div></div><div class="end"><span class="chip">中</span></div></div>
+          <div class="row"><div class="ico"><svg class="i"><use href="#i-ant"/></svg></div><div class="t"><div class="name">LTE B3 · PCI 120</div><div class="sub">异频 · RSRP -95 dBm</div></div><div class="end"><span class="chip">中</span></div></div>
+        </div>
+
+        <div class="section-head"><h2>频段锁定</h2></div>
+        <div class="list">
+          <div class="row" data-toast="频段锁定需要二次确认">
+            <div class="ico"><svg class="i"><use href="#i-lock"/></svg></div>
+            <div class="t"><div class="name">锁定频段</div><div class="sub">当前未锁定 · 支持 NR n41 / n78 / n79</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+        </div>
+        <p style="font-size: 12px;color:var(--text-3);line-height:1.55;margin:14px 2px 0">频段锁定由模组厂商方言决定，App 只做结构校验；错误组合可能导致长时间无服务。</p>
+      </div>
+
+      <div data-cell-panel="sim" hidden>
+        <div class="panel panel-pad">
+          <div class="hero-top"><span class="label">SIM</span><span class="chip ok"><i class="dot ok"></i>就绪</span></div>
+          <div class="stats" style="margin-top:12px">
+            <div class="stat"><div class="k">槽位</div><div class="v big">1 / 2</div></div>
+            <div class="stat"><div class="k">可切换</div><div class="v big">是</div></div>
+            <div class="stat"><div class="k">运营商</div><div class="v">中国联通</div></div>
+          </div>
+          <div class="hero-foot" style="margin-top:12px">
+            <span>ICCID <span class="num">8986 06•• •••• 1234</span></span>
+            <button class="text-btn" data-toast="已复制 ICCID">复制</button>
+          </div>
+        </div>
+
+        <div class="section-head"><h2>短信</h2><span style="font-size: 12px;color:var(--text-3)">3 条未读</span></div>
+        <div class="list">
+          <div class="row" data-toast="打开短信详情">
+            <div class="ico"><svg class="i"><use href="#i-message"/></svg></div>
+            <div class="t"><div class="name">10010 · 流量提醒</div><div class="sub">本月已使用 23.87 GB，套餐余量以运营商为准</div></div>
+            <div class="end"><span class="dot ok" aria-label="未读"></span><span class="value">10:24</span></div>
+          </div>
+          <div class="row" data-toast="打开短信详情">
+            <div class="ico"><svg class="i"><use href="#i-message"/></svg></div>
+            <div class="t"><div class="name">10010 · 账单</div><div class="sub">11 月账单已出，点击查看详情</div></div>
+            <div class="end"><span class="dot ok" aria-label="未读"></span><span class="value">昨天</span></div>
+          </div>
+          <div class="row" data-toast="打开短信详情">
+            <div class="ico"><svg class="i"><use href="#i-message"/></svg></div>
+            <div class="t"><div class="name">QuartzWrt · 验证码</div><div class="sub">您的验证码为 482913，5 分钟内有效</div></div>
+            <div class="end"><span class="value">11-30</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn small" style="flex:1" data-toast="打开写信面板">写短信</button>
+          <button class="btn small ghost" style="flex:1" data-toast="已同步收件箱">同步</button>
+        </div>
+      </div>
+
+      <div data-cell-panel="advanced" hidden>
+        <div class="notice" style="margin-bottom:12px">
+          <svg class="i"><use href="#i-warning"/></svg>
+          <span>以下操作可能中断移动网络或需要重启模组，请确认设备可物理接触。</span>
+        </div>
+        <div class="list">
+          <div class="row" data-toast="USB 拨号模式切换需要二次确认">
+            <div class="ico"><svg class="i"><use href="#i-link"/></svg></div>
+            <div class="t"><div class="name">USB 拨号模式</div><div class="sub">QMI · 修改会重新枚举 USB 设备</div></div>
+            <div class="end"><span class="value">QMI</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-toast="IMEI 修改需要二次确认">
+            <div class="ico"><svg class="i"><use href="#i-sim"/></svg></div>
+            <div class="t"><div class="name">IMEI</div><div class="sub">15 位数字 · 修改前请确认合规</div></div>
+            <div class="end"><span class="value">•••• 4821</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-toast="模组重启指令已发送">
+            <div class="ico"><svg class="i"><use href="#i-power"/></svg></div>
+            <div class="t"><div class="name">重启模组</div><div class="sub">软重启 · 约 30 秒恢复</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-toast="已打开 AT 调试">
+            <div class="ico"><svg class="i"><use href="#i-terminal"/></svg></div>
+            <div class="t"><div class="name">AT 调试</div><div class="sub">端口 /dev/ttyUSB1 · 与网页端同源</div></div>
+            <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-toast="流量统计已清零">
+            <div class="ico"><svg class="i"><use href="#i-clock"/></svg></div>
+            <div class="t"><div class="name">流量统计</div><div class="sub">模组累计 26 GB · 未设置重置计划</div></div>
+            <div class="end"><span class="value">重置</span></div>
+          </div>
+        </div>
+
+        <div class="section-head"><h2>硬件</h2><span style="font-size: 12px;color:var(--text-3)">FM150-AE</span></div>
+        <div class="list">
+          <div class="row"><div class="t"><div class="name">型号 / 厂商</div></div><div class="end"><span class="value">FM150-AE · fibocom</span></div></div>
+          <div class="row"><div class="t"><div class="name">固件</div></div><div class="end"><span class="value">89602.1000.00.03.07.17</span></div></div>
+          <div class="row"><div class="t"><div class="name">USB 链路</div></div><div class="end"><span class="value">3.20 · 5000 Mbps</span></div></div>
+          <div class="row"><div class="t"><div class="name">温度 / 电压</div></div><div class="end"><span class="value">37.6 °C · 3.81 V</span></div></div>
+          <div class="row"><div class="t"><div class="name">AT 端口</div></div><div class="end"><span class="value">/dev/ttyUSB1</span></div></div>
+        </div>
+        <p style="font-size: 12px;color:var(--text-3);line-height:1.55;margin:14px 2px 0">IMEI / IMSI / ICCID 留在 5G 模组页面；App 不把敏感值写入快照。</p>
+      </div>
+    </section>
+
+    <!-- ================= 蜂窝未预装（条件 tab 空态） ================= -->
+    <section class="view" data-page="cellular-empty" aria-label="蜂窝未预装">
+      <header class="detail-head">
+        <button class="back" data-goto="home" aria-label="返回首页">
+          <svg class="i"><use href="#i-chev-l"/></svg>
+        </button>
+        <h1>蜂窝</h1>
+      </header>
+
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 22px">
+        <div style="width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--text-3)">
+          <svg class="i" style="width:30px;height:30px"><use href="#i-cellular"/></svg>
+        </div>
+        <h2 style="margin-top:16px;font-size:20px;font-weight:600;letter-spacing:-.01em">蜂窝管理不可用</h2>
+        <p style="margin-top:6px;font-size:12px;color:var(--text-3);line-height:1.6;max-width:300px">该固件未预装 qmodem / QuartzModem，或当前没有检测到模组。主上行仍可能是 5G SA（由模组提供），但 App 无法查看蜂窝详情、短信或 AT。</p>
+      </div>
+
+      <div class="section-head" style="padding-top:0"><h2>三步排查</h2></div>
+      <div class="list">
+        <div class="row">
+          <div class="ico"><svg class="i"><use href="#i-package"/></svg></div>
+          <div class="t"><div class="name">1. 检查 qmodem</div><div class="sub">固件是否预装 qmodem / QuartzModem</div></div>
+        </div>
+        <div class="row">
+          <div class="ico"><svg class="i"><use href="#i-sim"/></svg></div>
+          <div class="t"><div class="name">2. 检查模组</div><div class="sub">USB / PCIe 模组是否插好、供电正常</div></div>
+        </div>
+        <div class="row">
+          <div class="ico"><svg class="i"><use href="#i-globe"/></svg></div>
+          <div class="t"><div class="name">3. 网页端确认</div><div class="sub">LuCI → 5G 模组 是否能看到模组</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" style="flex:1" data-toast="正在重新检测…">重新检测</button>
+        <button class="btn ghost" style="flex:1" data-goto="network">查看网络</button>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text-3);line-height:1.6;margin:16px 2px 0">App 只展示路由器实际提供的能力；没有预装的包不会出现入口。</p>
+    </section>
+
+    <!-- ================= 应用 ================= -->
+    <section class="view" data-page="apps" aria-label="应用">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow" id="apps-count">4 个服务 · 3 / 4 运行</div>
+          <h1 style="margin-top:6px">应用</h1>
+        </div>
+        <button class="text-btn" data-toast="打开操作记录">操作记录</button>
+      </header>
+
+      <div class="seg" role="tablist" aria-label="应用子页">
+        <button class="active" data-apps-tab="apps" role="tab" aria-selected="true">应用</button>
+        <button data-apps-tab="packages" role="tab" aria-selected="false">软件包</button>
+      </div>
+
+      <div data-apps-panel="apps" style="margin-top:14px">
+        <div class="list">
+          <div class="row" data-sheet="app-bandix">
+            <div class="ico"><svg class="i"><use href="#i-package"/></svg></div>
+            <div class="t"><div class="name">Bandix</div><div class="sub">运行中 · 0.12.11 · 3 台设备</div></div>
+            <div class="end"><span class="dot ok" aria-label="运行中"></span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-sheet="app-openclash">
+            <div class="ico"><svg class="i"><use href="#i-globe"/></svg></div>
+            <div class="t"><div class="name">OpenClash</div><div class="sub">已停止 · v0.48.002 · 无配置</div></div>
+            <div class="end"><span class="dot err" aria-label="已停止"></span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-sheet="app-qmodem">
+            <div class="ico"><svg class="i"><use href="#i-cellular"/></svg></div>
+            <div class="t"><div class="name">QuartzModem</div><div class="sub">运行中 · FM150-AE · 5G SA</div></div>
+            <div class="end"><span class="dot ok" aria-label="运行中"></span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-sheet="app-daemon">
+            <div class="ico"><svg class="i"><use href="#i-server"/></svg></div>
+            <div class="t"><div class="name">quartz-daemon</div><div class="sub">运行中 · 采集 2s · 169 进程</div></div>
+            <div class="end"><span class="dot ok" aria-label="运行中"></span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+        </div>
+        <p style="font-size: 12px;color:var(--text-3);line-height:1.55;margin:14px 2px 0">应用状态来自快照 services；控制动作走能力注册表，未实现控制的应用只读展示。</p>
+      </div>
+
+      <div data-apps-panel="packages" hidden>
+        <div class="panel update-banner">
+          <svg class="i"><use href="#i-download-cloud"/></svg>
+          <div class="txt"><b>1 个软件包可升级</b><br>Bandix 0.12.11 → 0.12.12-r1</div>
+          <button class="btn small primary" data-toast="开始升级 1 个软件包…">全部更新</button>
+        </div>
+
+        <div class="section-head" style="padding-top:2px"><h2>可升级</h2><span style="font-size: 12px;color:var(--text-3)">共 1 个</span></div>
+        <div class="list">
+          <div class="row" data-toast="升级 Bandix">
+            <div class="ico"><svg class="i"><use href="#i-package"/></svg></div>
+            <div class="t"><div class="name">Bandix</div><div class="sub">0.12.11 → 0.12.12-r1 · 2.4 MB</div></div>
+            <div class="end"><span class="chip">可升级</span></div>
+          </div>
+        </div>
+
+        <div class="section-head"><h2>已安装</h2><span style="font-size: 12px;color:var(--text-3)">128 个</span></div>
+        <div class="list">
+          <div class="row pkg-cellular" data-toast="查看软件包详情">
+            <div class="ico"><svg class="i"><use href="#i-terminal"/></svg></div>
+            <div class="t"><div class="name">luci-app-quartzmodem</div><div class="sub">0.2.0 · 1.2 MB</div></div>
+            <div class="end"><span class="value">已安装</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+          <div class="row" data-toast="查看软件包详情">
+            <div class="ico"><svg class="i"><use href="#i-lock"/></svg></div>
+            <div class="t"><div class="name">dropbear</div><div class="sub">2024.86 · 224 KB</div></div>
+            <div class="end"><span class="value">已安装</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 设置 ================= -->
+    <section class="view" data-page="settings" aria-label="设置">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">本机与路由器</div>
+          <h1 style="margin-top:6px">设置</h1>
+        </div>
+        <button class="icon-btn" data-toast="打开帮助" aria-label="帮助">
+          <svg class="i"><use href="#i-info"/></svg>
+        </button>
+      </header>
+
+      <div class="panel identity">
+        <div class="mark"><svg class="i"><use href="#i-gem"/></svg></div>
+        <div class="t">
+          <b>quartzwrt</b>
+          <span>NLnet XiGuaPi V3 · 已配对</span>
+        </div>
+        <span class="chip ok"><i class="dot ok"></i>在线</span>
+      </div>
+
+      <div class="section-head"><h2>路由器系统</h2></div>
+      <div class="list">
+        <div class="row" data-toast="打开系统设置">
+          <div class="ico"><svg class="i"><use href="#i-settings"/></svg></div>
+          <div class="t"><div class="name">系统</div><div class="sub">主机名 · 时区 · 日志 · 串口登录</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="打开管理权">
+          <div class="ico"><svg class="i"><use href="#i-lock"/></svg></div>
+          <div class="t"><div class="name">管理权</div><div class="sub">root 密码 · SSH 访问</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="打开启动项">
+          <div class="ico"><svg class="i"><use href="#i-power"/></svg></div>
+          <div class="t"><div class="name">启动项</div><div class="sub">开机自启 · 服务控制</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="打开挂载点">
+          <div class="ico"><svg class="i"><use href="#i-memory"/></svg></div>
+          <div class="t"><div class="name">挂载点</div><div class="sub">磁盘 · 交换分区</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="打开计划任务">
+          <div class="ico"><svg class="i"><use href="#i-clock"/></svg></div>
+          <div class="t"><div class="name">计划任务</div><div class="sub">crontab · 3 条任务</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="打开 LED 配置">
+          <div class="ico"><svg class="i"><use href="#i-advanced"/></svg></div>
+          <div class="t"><div class="name">LED 配置</div><div class="sub">指示灯 · 触发器</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>设备</h2></div>
+      <div class="list">
+        <div class="row" data-toast="屏幕显示控制待接入">
+          <div class="ico"><svg class="i"><use href="#i-display"/></svg></div>
+          <div class="t"><div class="name">屏幕显示</div><div class="sub">320×172 · 当前页 蜂窝 · 亮度 80%</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="风扇控制待接入">
+          <div class="ico"><svg class="i"><use href="#i-fan"/></svg></div>
+          <div class="t"><div class="name">风扇控制</div><div class="sub">运行中 · 30.6 °C · PWM 53%</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="CPU 频率设置待接入">
+          <div class="ico"><svg class="i"><use href="#i-cpu"/></svg></div>
+          <div class="t"><div class="name">CPU 频率</div><div class="sub">ondemand · 408 MHz – 1.99 GHz</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>连接</h2></div>
+      <div class="list">
+        <div class="row" data-toast="打开远程访问">
+          <div class="ico"><svg class="i"><use href="#i-globe"/></svg></div>
+          <div class="t"><div class="name">远程访问</div><div class="sub">Tailscale · 未添加远程地址</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="打开已配对设备">
+          <div class="ico"><svg class="i"><use href="#i-clients"/></svg></div>
+          <div class="t"><div class="name">已配对设备</div><div class="sub">2 台手机 · 可随时吊销</div></div>
+          <div class="end"><span class="value">2</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-goto="pair">
+          <div class="ico"><svg class="i"><use href="#i-plus"/></svg></div>
+          <div class="t"><div class="name">添加路由器</div><div class="sub">局域网发现或按地址添加</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>本机</h2></div>
+      <div class="list">
+        <div class="row" data-toast="打开外观设置">
+          <div class="ico"><svg class="i"><use href="#i-eye"/></svg></div>
+          <div class="t"><div class="name">外观</div><div class="sub">跟随系统 · 100% · 模糊 20px</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="切换语言">
+          <div class="ico"><svg class="i"><use href="#i-globe"/></svg></div>
+          <div class="t"><div class="name">语言</div><div class="sub">中文</div></div>
+          <div class="end"><span class="value">中文</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="打开关于">
+          <div class="ico"><svg class="i"><use href="#i-info"/></svg></div>
+          <div class="t"><div class="name">关于</div><div class="sub">QuartzWrt App · 0.7.3 (19)</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>维护</h2></div>
+      <div class="list">
+        <div class="row" data-toast="重启路由器需要二次确认">
+          <div class="ico"><svg class="i"><use href="#i-restart"/></svg></div>
+          <div class="t"><div class="name" style="color:var(--err)">重启路由器</div><div class="sub">所有连接会中断约 40 秒</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="选择要重启的服务">
+          <div class="ico"><svg class="i"><use href="#i-refresh"/></svg></div>
+          <div class="t"><div class="name">重启服务</div><div class="sub">网络 · 防火墙 · 采集器</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+        <div class="row" data-toast="固件升级将在后续版本提供">
+          <div class="ico"><svg class="i"><use href="#i-download-cloud"/></svg></div>
+          <div class="t"><div class="name">固件与备份</div><div class="sub">当前 test-wp18-20261201 · 备份 / 刷机</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div class="list" style="margin-top:14px">
+        <div class="row danger-row" data-toast="移除路由器需要二次确认">
+          <div class="ico"><svg class="i"><use href="#i-x"/></svg></div>
+          <div class="t"><div class="name">移除路由器</div><div class="sub">清除本机配对与令牌</div></div>
+          <div class="end"><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size: 12px;color:var(--text-3);margin:16px 0 0">指纹 02b288bd … 42fc · API quartz-app-api v1</p>
+    </section>
+
+    <!-- ================= 配置表单 ================= -->
+    <section class="view" data-page="config" aria-label="无线配置">
+      <header class="detail-head">
+        <button class="back" data-goto="network" aria-label="返回网络">
+          <svg class="i"><use href="#i-chev-l"/></svg>
+        </button>
+        <h1>无线</h1>
+        <button class="text-btn accent" id="config-review-top">审阅</button>
+      </header>
+
+      <div class="notice neutral" style="margin-bottom:14px">
+        <svg class="i"><use href="#i-info"/></svg>
+        <span>修改会先暂存；应用后 90 秒内可保留或回滚。敏感字段不会回写掩码。</span>
+      </div>
+
+      <div class="section-head" style="padding-top:0"><h2>5 GHz 网络</h2><span class="chip ok"><i class="dot ok"></i>已启用</span></div>
+      <div class="panel" style="padding:2px 16px">
+        <div class="field-row" data-sheet="edit-ssid" style="cursor:pointer">
+          <div class="fl"><span class="name">网络名称 SSID</span><span class="val" id="ssid-value">ImmortalWrt</span></div>
+          <div class="hint">客户端看到的 Wi-Fi 名称</div>
+        </div>
+        <div class="field-row" data-sheet="edit-enc" style="cursor:pointer">
+          <div class="fl"><span class="name">加密方式</span><span class="val">WPA3 OWE</span></div>
+        </div>
+        <div class="field-row" data-toast="当前为 OWE 开放加密，无需密码">
+          <div class="fl"><span class="name">密码</span><span class="val">—</span></div>
+          <div class="hint">当前为 OWE 开放加密，无需密码；切换加密方式后可设置</div>
+        </div>
+        <div class="field-row" data-sheet="edit-channel" style="cursor:pointer">
+          <div class="fl"><span class="name">信道与带宽</span><span class="val">36 · 80 MHz</span></div>
+        </div>
+        <div class="field-row">
+          <div class="fl">
+            <span class="name">隐藏 SSID</span>
+            <button class="switch" id="switch-hide" role="switch" aria-checked="false" aria-label="隐藏 SSID"></button>
+          </div>
+          <div class="hint">隐藏后需要手动输入网络名称才能连接</div>
+        </div>
+      </div>
+
+      <div class="notice" style="margin-top:14px">
+        <svg class="i"><use href="#i-warning"/></svg>
+        <span>更改 SSID 或加密方式会断开当前无线客户端；当前无终端关联。如果正在通过 Wi-Fi 管理路由器，请确认 90 秒内可以重新连接。</span>
+      </div>
+    </section>
+
+    <!-- ================= 配对 ================= -->
+    <section class="view" data-page="pair" aria-label="连接路由器">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">QUARTZWRT</div>
+          <h1 style="margin-top:6px">连接路由器</h1>
+        </div>
+        <button class="text-btn" data-toast="打开配对帮助">帮助</button>
+      </header>
+
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 22px">
+        <div style="width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--text-2)">
+          <svg class="i" style="width:32px;height:32px"><use href="#i-gem"/></svg>
+        </div>
+        <h1 style="margin-top:16px;font-size: 24px;font-weight:600;letter-spacing:-.015em">发现 1 台路由器</h1>
+        <p style="margin-top:6px;font-size: 12px;color:var(--text-3);line-height:1.55">确保手机连接到路由器的 Wi-Fi，或与路由器在同一局域网。</p>
+      </div>
+
+      <div class="panel" style="padding:2px 16px">
+        <div class="row" data-sheet="pair" style="padding-left:0;padding-right:0">
+          <div class="ico" style="width:38px;height:38px;border-radius:11px"><svg class="i" style="width:20px;height:20px"><use href="#i-network"/></svg></div>
+          <div class="t">
+            <div class="name">quartzwrt</div>
+            <div class="sub">NLnet XiGuaPi V3 · 192.168.1.1</div>
+          </div>
+          <div class="end"><span class="chip ok"><i class="dot ok"></i>可验证</span><svg class="i"><use href="#i-chev-r"/></svg></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" style="flex:1" data-sheet="pair">
+          <svg class="i"><use href="#i-lock"/></svg>配对
+        </button>
+        <button class="btn ghost" style="flex:1" data-toast="打开手动地址输入">
+          <svg class="i"><use href="#i-plus"/></svg>按地址添加
+        </button>
+      </div>
+
+      <div class="notice neutral" style="margin-top:14px">
+        <svg class="i"><use href="#i-shield"/></svg>
+        <span>首次配对会核对路由器身份。配对后手机使用独立令牌，不保存路由器密码。</span>
+      </div>
+      <p style="text-align:center;font-size: 12px;color:var(--text-3);margin:18px 0 0">扫描完成 · 1 台设备 · 2 秒前</p>
+    </section>
+
+    <!-- MORE VIEWS -->
+
+    <div class="confirm-bar" id="confirm-bar" role="status" aria-live="polite">
+      <div class="cb-top">
+        <svg class="i"><use href="#i-warning"/></svg>
+        <span class="txt">已应用，<b id="confirm-left">90</b> 秒内确认，否则自动回滚</span>
+      </div>
+      <div class="cb-actions">
+        <button class="btn small" id="confirm-keep">保留更改</button>
+        <button class="btn small danger" id="confirm-rollback">立即回滚</button>
+      </div>
+      <div class="cb-progress"><i id="confirm-progress"></i></div>
+    </div>
+
+  </div>
+
+  <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-label="配对">
+    <div class="sheet" id="sheet"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="sticky-bar" id="config-bar">
+    <div class="info">
+      <b id="dirty-count">无更改</b>
+      <span id="dirty-names">修改将暂存，确认后应用</span>
+    </div>
+    <button class="btn primary" id="review-btn">审阅并应用</button>
+  </div>
+
+  <nav class="tabbar" aria-label="主导航">
+    <button class="tab active" data-goto="home"><svg class="i"><use href="#i-home"/></svg><span>首页</span></button>
+    <button class="tab" data-goto="network"><svg class="i"><use href="#i-network"/></svg><span>网络</span></button>
+    <button class="tab" data-goto="cellular" data-cap="cellular"><svg class="i"><use href="#i-cellular"/></svg><span>蜂窝</span></button>
+    <button class="tab" data-goto="apps"><svg class="i"><use href="#i-apps"/></svg><span>应用</span></button>
+    <button class="tab" data-goto="settings"><svg class="i"><use href="#i-settings"/></svg><span>设置</span></button>
+  </nav>
+  <div class="home-indicator" aria-hidden="true"></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const phone = $('.phone');
+  const toastEl = $('#toast');
+  const scrim = $('#scrim');
+  const sheet = $('#sheet');
+  const confirmBar = $('#confirm-bar');
+  const dirtyCount = $('#dirty-count');
+  const dirtyNames = $('#dirty-names');
+  const reviewBtn = $('#review-btn');
+  const ssidValue = $('#ssid-value');
+  const hideSwitch = $('#switch-hide');
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  /* ---------- 屏幕切换 ---------- */
+  let currentScreen = 'home';
+  let cellularOn = true;
+  function showScreen(name) {
+    if (!name) return;
+    if (name === 'cellular' && !cellularOn) name = 'cellular-empty';
+    currentScreen = name;
+    phone.dataset.screen = name;
+    $$('.view').forEach((v) => v.classList.toggle('is-active', v.dataset.page === name));
+    $$('#screens button').forEach((b) => b.classList.toggle('active', b.dataset.goto === name));
+    const view = $(`.view[data-page="${name}"]`);
+    if (view) view.scrollTop = 0;
+    // 详情页进入时同步底部 tab 高亮（返回主 tab 时）
+    $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.goto === name));
+  }
+
+  document.addEventListener('click', (e) => {
+    const nav = e.target.closest('[data-goto]');
+    if (nav) {
+      e.preventDefault();
+      showScreen(nav.dataset.goto);
+      return;
+    }
+    const sheetBtn = e.target.closest('[data-sheet]');
+    if (sheetBtn) {
+      e.preventDefault();
+      openSheet(sheetBtn.dataset.sheet);
+      return;
+    }
+    const toastBtn = e.target.closest('[data-toast]');
+    if (toastBtn) {
+      e.preventDefault();
+      showToast(toastBtn.dataset.toast);
+      return;
+    }
+    const cellTab = e.target.closest('.tabs [data-cell-tab]');
+    if (cellTab) {
+      e.preventDefault();
+      setCellTab(cellTab.dataset.cellTab);
+      return;
+    }
+    const cellLink = e.target.closest('.view[data-page="cellular"] .row[data-cell-tab]');
+    if (cellLink) {
+      e.preventDefault();
+      setCellTab(cellLink.dataset.cellTab);
+      const view = $('.view[data-page="cellular"]');
+      if (view) view.scrollTop = 0;
+      return;
+    }
+    const appsTab = e.target.closest('[data-apps-tab]');
+    if (appsTab) {
+      e.preventDefault();
+      setAppsTab(appsTab.dataset.appsTab);
+      return;
+    }
+    const ipBtn = e.target.closest('.ip');
+    if (ipBtn) {
+      e.preventDefault();
+      const open = ipBtn.dataset.open === '1';
+      ipBtn.textContent = open ? ipBtn.dataset.mask : ipBtn.dataset.full;
+      ipBtn.dataset.open = open ? '0' : '1';
+      return;
+    }
+    if (e.target.closest('[data-close]')) {
+      e.preventDefault();
+      closeSheet();
+      return;
+    }
+    if (e.target === scrim) closeSheet();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSheet();
+    if ((e.key === 'Enter' || e.key === ' ') &&
+        e.target.matches('[data-goto], [data-sheet], [data-toast], [data-cell-tab]')) {
+      if (e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        e.target.click();
+      }
+    }
+  });
+
+  // 非 button 的可点击行补键盘语义
+  $$('[data-goto], [data-sheet], [data-toast], .view[data-page="cellular"] .row[data-cell-tab]').forEach((el) => {
+    if (el.tagName === 'BUTTON' || el.tagName === 'A') return;
+    el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+  });
+
+  function setCellTab(name) {
+    $$('.tabs [data-cell-tab]').forEach((b) => {
+      const on = b.dataset.cellTab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    $$('[data-cell-panel]').forEach((p) => { p.hidden = p.dataset.cellPanel !== name; });
+    const view = $('.view[data-page="cellular"]');
+    if (view) view.scrollTop = 0;
+  }
+
+  function setAppsTab(name) {
+    $$('[data-apps-tab]').forEach((b) => {
+      const on = b.dataset.appsTab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    $$('[data-apps-panel]').forEach((p) => { p.hidden = p.dataset.appsPanel !== name; });
+  }
+
+  /* ---------- 主题 ---------- */
+  const themeToggle = $('#theme-toggle');
+  themeToggle.addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme === 'light';
+    document.documentElement.dataset.theme = light ? 'dark' : 'light';
+    themeToggle.querySelector('span').textContent = light ? '浅色' : '深色';
+  });
+
+  /* ---------- 蜂窝能力（可选硬件/包） ---------- */
+  const capBtn = $('#cap-cellular');
+  function setCellular(on) {
+    cellularOn = on;
+    phone.dataset.cellular = on ? 'on' : 'off';
+    capBtn.querySelector('span').textContent = on ? '蜂窝：有' : '蜂窝：无';
+    const appsCount = $('#apps-count');
+    const servicesCount = $('#services-count');
+    if (appsCount) appsCount.textContent = on ? '4 个服务 · 3 / 4 运行' : '3 个服务 · 2 / 3 运行';
+    if (servicesCount) servicesCount.textContent = on ? '全部 4' : '全部 3';
+    showScreen(on ? 'cellular' : 'cellular-empty');
+  }
+  capBtn.addEventListener('click', () => setCellular(!cellularOn));
+
+  /* ---------- 曲线 ---------- */
+  function smoothPath(pts) {
+    if (pts.length < 2) return '';
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+
+  function drawSpark(svg) {
+    const values = (svg.dataset.spark || '').split(',').map(Number).filter((n) => !Number.isNaN(n));
+    if (values.length < 2) return;
+    const W = 300, H = 74, pad = 7;
+    const min = Math.min(...values), max = Math.max(...values);
+    const span = max - min || 1;
+    const pts = values.map((v, i) => [
+      (i * W) / (values.length - 1),
+      H - pad - ((v - min) / span) * (H - pad * 2)
+    ]);
+    const d = smoothPath(pts);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    area.setAttribute('class', 'area');
+    area.setAttribute('d', `${d} L${W},${H} L0,${H} Z`);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('class', 'line');
+    line.setAttribute('d', d);
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.textContent = '';
+    svg.append(area, line);
+  }
+  $$('.spark').forEach(drawSpark);
+
+  /* ---------- Toast ---------- */
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+  }
+
+  /* ---------- 配置草稿 ---------- */
+  const dirty = new Map();
+  const original = {
+    ssid: ssidValue.textContent,
+    hide: hideSwitch.getAttribute('aria-checked') === 'true'
+  };
+
+  function markDirty(key, oldV, newV) {
+    if (oldV === newV) dirty.delete(key);
+    else dirty.set(key, { old: oldV, new: newV });
+    updateDirty();
+  }
+
+  function updateDirty() {
+    const n = dirty.size;
+    dirtyCount.textContent = n ? `${n} 项更改` : '无更改';
+    dirtyNames.textContent = n ? Array.from(dirty.keys()).join(' · ') : '修改将暂存，确认后应用';
+    reviewBtn.classList.toggle('primary', n > 0);
+    reviewBtn.classList.toggle('ghost', n === 0);
+  }
+  updateDirty();
+
+  hideSwitch.addEventListener('click', () => {
+    const on = hideSwitch.getAttribute('aria-checked') === 'true';
+    hideSwitch.setAttribute('aria-checked', String(!on));
+    markDirty('隐藏 SSID', on ? '开启' : '关闭', !on ? '开启' : '关闭');
+  });
+
+  $$('#review-btn, #config-review-top').forEach((b) => {
+    b.addEventListener('click', () => openSheet('review'));
+  });
+
+  /* ---------- 底部确认条 ---------- */
+  let confirmLeft = 90;
+  let confirmTimer = null;
+  let preApply = null;
+
+  function startConfirm() {
+    preApply = {
+      ssid: ssidValue.textContent,
+      hide: hideSwitch.getAttribute('aria-checked')
+    };
+    dirty.clear();
+    updateDirty();
+    confirmLeft = 90;
+    phone.classList.add('confirming');
+    confirmBar.classList.add('show');
+    $('#confirm-left').textContent = String(confirmLeft);
+    $('#confirm-progress').style.width = '100%';
+    clearInterval(confirmTimer);
+    confirmTimer = setInterval(() => {
+      confirmLeft -= 1;
+      $('#confirm-left').textContent = String(Math.max(0, confirmLeft));
+      $('#confirm-progress').style.width = `${Math.max(0, (confirmLeft / 90) * 100)}%`;
+      if (confirmLeft <= 0) {
+        rollbackApplied();
+        hideConfirm();
+        showToast('已自动回滚到应用前状态');
+      }
+    }, 1000);
+  }
+
+  function hideConfirm() {
+    clearInterval(confirmTimer);
+    confirmTimer = null;
+    phone.classList.remove('confirming');
+    confirmBar.classList.remove('show');
+  }
+
+  function rollbackApplied() {
+    if (preApply) {
+      ssidValue.textContent = preApply.ssid;
+      hideSwitch.setAttribute('aria-checked', preApply.hide);
+    }
+    preApply = null;
+    dirty.clear();
+    updateDirty();
+  }
+
+  $('#confirm-keep').addEventListener('click', () => {
+    preApply = null;
+    hideConfirm();
+    showToast('已保留更改');
+  });
+  $('#confirm-rollback').addEventListener('click', () => {
+    rollbackApplied();
+    hideConfirm();
+    showToast('已回滚到应用前状态');
+  });
+
+  /* ---------- 弹层 ---------- */
+  function openSheet(type) {
+    if (!type) return;
+    toastEl.classList.remove('show');
+    sheet.innerHTML = sheetFor(type);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'sheet-close';
+    close.setAttribute('data-close', '');
+    close.setAttribute('aria-label', '关闭');
+    close.innerHTML = '<svg class="i"><use href="#i-x"/></svg>';
+    sheet.prepend(close);
+    scrim.classList.add('show');
+    const focusable = sheet.querySelector('input, button');
+    if (focusable) setTimeout(() => focusable.focus(), 30);
+    wireSheet(type);
+  }
+
+  function closeSheet() {
+    scrim.classList.remove('show');
+    sheet.innerHTML = '';
+  }
+
+  function wireSheet(type) {
+    if (type === 'pair') {
+      const btn = sheet.querySelector('#pair-submit');
+      const pass = sheet.querySelector('#pair-pass');
+      btn.addEventListener('click', () => {
+        if (!pass.value.trim()) {
+          pass.focus();
+          pass.style.borderColor = 'var(--err)';
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = '配对中…';
+        setTimeout(() => {
+          closeSheet();
+          showScreen('home');
+          showToast('配对成功，已建立安全连接');
+        }, 900);
+      });
+    }
+    if (type === 'edit-ssid') {
+      const input = sheet.querySelector('#ssid-input');
+      const save = sheet.querySelector('#save-ssid');
+      save.addEventListener('click', () => {
+        const next = input.value.trim();
+        if (!next) { input.focus(); input.style.borderColor = 'var(--err)'; return; }
+        const prev = ssidValue.textContent;
+        ssidValue.textContent = next;
+        markDirty('SSID', prev, next);
+        closeSheet();
+        showToast('已暂存 SSID 修改');
+      });
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save.click(); });
+    }
+    if (type === 'edit-enc' || type === 'edit-channel') {
+      const rowSelector = type === 'edit-enc' ? '[data-pick-enc]' : '[data-pick-ch]';
+      const fieldSelector = type === 'edit-enc' ? '[data-sheet="edit-enc"] .val' : '[data-sheet="edit-channel"] .val';
+      const field = $(fieldSelector);
+      sheet.querySelectorAll(rowSelector).forEach((row) => {
+        row.addEventListener('click', () => {
+          const prev = field.textContent;
+          field.textContent = row.dataset.value;
+          markDirty(type === 'edit-enc' ? '加密方式' : '信道与带宽', prev, row.dataset.value);
+          closeSheet();
+          showToast('已暂存修改');
+        });
+      });
+    }
+    if (type === 'edit-pass') {
+      const input = sheet.querySelector('#pass-input');
+      const save = sheet.querySelector('#save-pass');
+      save.addEventListener('click', () => {
+        if (!input.value.trim()) { closeSheet(); return; }
+        markDirty('无线密码', '••••••••', '已更新');
+        closeSheet();
+        showToast('已暂存密码修改');
+      });
+    }
+    if (type === 'review') {
+      const apply = sheet.querySelector('#apply-btn');
+      if (apply) apply.addEventListener('click', () => {
+        closeSheet();
+        startConfirm();
+      });
+    }
+    if (type.startsWith('app-')) {
+      sheet.querySelectorAll('[data-app-action]').forEach((b) => {
+        b.addEventListener('click', () => {
+          closeSheet();
+          showToast(b.dataset.toast);
+        });
+      });
+    }
+  }
+
+  function kv(label, value) {
+    return `<div class="row"><div class="t"><div class="name">${esc(label)}</div></div>
+      <div class="end"><span class="value">${esc(value)}</span></div></div>`;
+  }
+
+  function sheetFor(type) {
+    if (type === 'pair') {
+      return `
+        <div class="grab"></div>
+        <h2>连接到 quartzwrt</h2>
+        <p class="desc">核对证书指纹，然后输入路由器管理密码。配对后手机使用独立令牌，不会保存密码。</p>
+        <div class="field-label" style="margin-bottom:6px">证书指纹（SHA-256）</div>
+        <div class="fp" aria-label="证书指纹（SHA-256）">
+          <span>9d79</span><span>d120</span><span>4c7a</span><span>e351</span><span>08b2</span><span>6f4d</span><span>19</span><span>30a8</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin:10px 2px 14px;font-size: 12px;color:var(--text-3)">
+          <span>固件</span><span style="color:var(--text-2)">QuartzWrt test-wp18-20261201</span>
+        </div>
+        <label class="field-label" for="pair-pass">路由器管理密码</label>
+        <input class="field" id="pair-pass" type="password" placeholder="输入 root 密码" autocomplete="current-password">
+        <div class="actions">
+          <button class="btn" data-close>取消</button>
+          <button class="btn primary" id="pair-submit">配对</button>
+        </div>`;
+    }
+    if (type === 'edit-ssid') {
+      return `
+        <div class="grab"></div>
+        <h2>网络名称</h2>
+        <p class="desc">修改后现有无线客户端需要重新连接；当前无终端关联。</p>
+        <label class="field-label" for="ssid-input">SSID</label>
+        <input class="field" id="ssid-input" value="${esc(ssidValue.textContent)}" maxlength="32">
+        <div class="actions">
+          <button class="btn" data-close>取消</button>
+          <button class="btn primary" id="save-ssid">保存</button>
+        </div>`;
+    }
+    if (type === 'edit-enc') {
+      const current = $('[data-sheet="edit-enc"] .val').textContent;
+      return `
+        <div class="grab"></div>
+        <h2>加密方式</h2>
+        <p class="desc">WPA3-SAE 需要客户端支持；兼容旧设备可选 WPA2-PSK。</p>
+        <div class="list">
+          ${['WPA3 OWE', 'WPA3-SAE', 'WPA2-PSK', 'WPA2/WPA3 混合', '开放网络'].map((v) => `
+            <div class="row" data-pick-enc data-value="${v}" role="button" tabindex="0">
+              <div class="t"><div class="name">${v}</div></div>
+              <div class="end">${v === current ? '<svg class="i"><use href="#i-check"/></svg>' : ''}</div>
+            </div>`).join('')}
+        </div>
+        <div class="actions"><button class="btn" data-close>取消</button></div>`;
+    }
+    if (type === 'edit-channel') {
+      const current = $('[data-sheet="edit-channel"] .val').textContent;
+      return `
+        <div class="grab"></div>
+        <h2>信道与带宽</h2>
+        <p class="desc">5 GHz 推荐 80 MHz；信道越宽，干扰与功耗通常越高。</p>
+        <div class="list">
+          ${['149 · 80 MHz', '36 · 80 MHz', '149 · 160 MHz', '自动'].map((v) => `
+            <div class="row" data-pick-ch data-value="${v}" role="button" tabindex="0">
+              <div class="t"><div class="name">${v}</div></div>
+              <div class="end">${v === current ? '<svg class="i"><use href="#i-check"/></svg>' : ''}</div>
+            </div>`).join('')}
+        </div>
+        <div class="actions"><button class="btn" data-close>取消</button></div>`;
+    }
+    if (type === 'edit-pass') {
+      return `
+        <div class="grab"></div>
+        <h2>无线密码</h2>
+        <p class="desc">留空表示保持当前密码。密码不会回显，也不会把掩码写回路由器。</p>
+        <label class="field-label" for="pass-input">新密码</label>
+        <input class="field" id="pass-input" type="password" placeholder="至少 8 位" autocomplete="new-password">
+        <p class="desc" style="margin-top:8px">修改后现有无线客户端需要重新连接。</p>
+        <div class="actions">
+          <button class="btn" data-close>取消</button>
+          <button class="btn primary" id="save-pass">保存</button>
+        </div>`;
+    }
+    if (type === 'review') {
+      const rows = Array.from(dirty.entries());
+      return `
+        <div class="grab"></div>
+        <h2>审阅更改</h2>
+        <p class="desc">应用后 90 秒内可点击「保留更改」或「立即回滚」。</p>
+        ${rows.length ? `<div class="list" style="margin-bottom:12px">
+          ${rows.map(([k, v]) => `<div class="row"><div class="t">
+            <div class="name">${esc(k)}</div>
+            <div class="sub">${esc(v.old)} → ${esc(v.new)}</div>
+          </div></div>`).join('')}
+        </div>` : `<div class="notice neutral" style="margin-bottom:12px"><svg class="i"><use href="#i-info"/></svg><span>没有需要应用的更改。修改一个字段后再试。</span></div>`}
+        <div class="actions">
+          <button class="btn" data-close>取消</button>
+          ${rows.length ? '<button class="btn primary" id="apply-btn">确认应用</button>' : '<button class="btn" data-close>关闭</button>'}
+        </div>`;
+    }
+    if (type === 'system') {
+      return `
+        <div class="grab"></div>
+        <h2>全部指标</h2>
+        <p class="desc">NLnet XiGuaPi V3 · ARMv8 Processor rev 0 (v8l) · 4C · 1.61 GHz / 1.99 GHz</p>
+        <div class="list">
+          ${kv('CPU', '4.4%')}
+          ${kv('内存', '275 MB / 3.84 GB')}
+          ${kv('存储', '200.4 MB / 7.95 GB')}
+          ${kv('交换分区', '未启用')}
+          ${kv('温度', '31.3 °C')}
+          ${kv('负载', '0.16 / 0.10 / 0.06')}
+          ${kv('进程', '169')}
+          ${kv('运行时间', '16:47')}
+        </div>
+        <div class="actions"><button class="btn" data-close>关闭</button></div>`;
+    }
+    if (type.startsWith('app-')) {
+      const id = type.slice(4);
+      const apps = {
+        'bandix': ['Bandix', '运行中 · 0.12.11', '3 台设备 · 0 条策略 · 默认不限速', '流量明细', '0.12.11'],
+        'docker': ['Docker', '未安装', '安装后显示容器与引擎状态', '容器列表', '—'],
+        'tailscale': ['Tailscale', '未安装', '安装并登录后可添加远程地址', '远程访问设置', '—'],
+        'openclash': ['OpenClash', '已停止', 'v0.48.002 · 无配置文件', '打开控制面板', '0.48.002'],
+        'qmodem': ['QuartzModem', '运行中 · FM150-AE', '5G SA n78 · 本月 23.87 GB', '蜂窝详情', '0.2.0'],
+        'daemon': ['quartz-daemon', '运行中 · 采集 2s', '每 2 秒采集 · 10 秒慢车道', '采集详情', '0.1.0-r15']
+      };
+      const a = apps[id] || [id, '状态未知', '', '详情', '—'];
+      const statusColor = id === 'openclash' ? 'var(--err)' : 'var(--ok)';
+      return `
+        <div class="grab"></div>
+        <h2>${esc(a[0])}</h2>
+        <p class="desc">${esc(a[2])}</p>
+        <div class="stats" style="margin:6px 0 14px">
+          <div class="stat"><div class="k">状态</div><div class="v" style="color:${statusColor}">${esc(a[1])}</div></div>
+          <div class="stat"><div class="k">版本</div><div class="v">${esc(a[4])}</div></div>
+          <div class="stat"><div class="k">操作</div><div class="v">${esc(a[3])}</div></div>
+        </div>
+        <div class="actions">
+          <button class="btn" data-app-action data-toast="已发送停止指令">停止</button>
+          <button class="btn" data-app-action data-toast="已发送重启指令">重启</button>
+          <button class="btn primary" data-app-action data-toast="打开${esc(a[3])}">${esc(a[3])}</button>
+        </div>`;
+    }
+    return `<div class="grab"></div><h2>未实现</h2><p class="desc">这个入口还没有接线。</p>
+      <div class="actions"><button class="btn" data-close>关闭</button></div>`;
+  }
+
+  /* ---------- 定时刷新微反馈 ---------- */
+  const refresh = $('#refresh-btn');
+  if (refresh) {
+    refresh.addEventListener('click', () => {
+      refresh.style.transform = 'rotate(180deg)';
+      setTimeout(() => { refresh.style.transform = ''; }, 220);
+      showToast('已刷新 · 采集 刚刚');
+    });
+  }
+
+  // 初始绘制后，把焦点顺序补全
+  $$('.view').forEach((v) => {
+    if (!v.classList.contains('is-active')) v.setAttribute('aria-hidden', 'true');
+  });
+
+  // 评审链接参数：?screen=home&theme=light
+  const params = new URLSearchParams(location.search);
+  const pTheme = params.get('theme');
+  if (pTheme === 'light') {
+    document.documentElement.dataset.theme = 'light';
+    themeToggle.querySelector('span').textContent = '深色';
+  }
+  const pScreen = params.get('screen');
+  if (pScreen && $(`.view[data-page="${pScreen}"]`)) showScreen(pScreen);
+})();
+</script>
+</body>
+</html>

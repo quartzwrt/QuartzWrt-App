@@ -29,8 +29,16 @@ void main() {
 
   group('通用兜底节', () {
     test('已消费节不渲染', () {
-      expect(shouldRenderGenericSection('battery', {'available': true}), isFalse);
-      expect(shouldRenderGenericSection('system', {'load': [1]}), isFalse);
+      expect(
+        shouldRenderGenericSection('battery', {'available': true}),
+        isFalse,
+      );
+      expect(
+        shouldRenderGenericSection('system', {
+          'load': [1],
+        }),
+        isFalse,
+      );
     });
 
     test('未知可选节 available=false 不渲染（防假卡）', () {

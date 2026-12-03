@@ -65,12 +65,21 @@ class ConfigField {
 }
 
 class ConfigEdit {
-  const ConfigEdit(this.config, this.section, this.option, this.value);
+  const ConfigEdit(
+    this.config,
+    this.section,
+    this.option,
+    this.value, {
+    this.label = '',
+    this.sensitive = false,
+  });
 
   final String config;
   final String section;
   final String option;
   final dynamic value;
+  final String label;
+  final bool sensitive;
 }
 
 bool configBool(dynamic v) => v == true || v == 1 || v == '1' || v == 'true';
@@ -210,11 +219,29 @@ class ConfigDraft {
       if (!isDirty(f)) continue;
       final v = _normalized(f, _current[f.option]);
       if (v == null) continue;
-      out.add(ConfigEdit(config, section, f.option, v));
+      out.add(
+        ConfigEdit(
+          config,
+          section,
+          f.option,
+          v,
+          label: f.label,
+          sensitive: f.sensitive,
+        ),
+      );
     }
     return out;
   }
 }
+
+/// 保存前审阅行：字段标签 + 新值（敏感字段不显示值）。
+List<(String, String)> configReviewRows(List<ConfigEdit> edits) => [
+  for (final e in edits)
+    (
+      e.label.isEmpty ? e.option : e.label,
+      e.sensitive ? '•••' : configValueText(e.value),
+    ),
+];
 
 /// 错误码 → 本地化文案（配置面专用）。
 String configErrorText(AppL10n l10n, ApiError? err) {
@@ -477,8 +504,9 @@ class _ConfigGroupEditorState extends ConsumerState<ConfigGroupEditor> {
 
   Future<void> _save() async {
     final edits = _draft.edits();
+    final l10n = AppL10n.of(context);
     if (edits.isEmpty) {
-      showConfigSnack(context, AppL10n.of(context).configNoChanges);
+      showConfigSnack(context, l10n.configNoChanges);
       return;
     }
     setState(() => _busy = true);
@@ -619,6 +647,61 @@ Future<ApplyOutcome?> applyConfigEdits(
   final l10n = AppL10n.of(context);
   final client = ref.read(configClientProvider);
   if (client == null) return null;
+
+  // 保存前审阅：所有写面共用，避免页面各自实现。
+  final proceed = await showQzSheet<bool>(
+    context,
+    builder: (ctx) {
+      final t = QuartzTokens.of(ctx);
+      final rows = configReviewRows(edits);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.configReviewTitle,
+            textAlign: TextAlign.center,
+            style: QuartzType.heroTitle.copyWith(color: t.text),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.configReviewBody,
+            textAlign: TextAlign.center,
+            style: QuartzType.caption.copyWith(color: t.muted),
+          ),
+          const SizedBox(height: 10),
+          for (final (i, row) in rows.indexed)
+            QzListRow(
+              first: i == 0,
+              title: row.$1,
+              subtitle: row.$2,
+              showChevron: false,
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: QzButton(
+                  label: l10n.cancel,
+                  kind: QzButtonKind.plain,
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: QzButton(
+                  label: l10n.configReviewApply,
+                  onPressed: () => Navigator.of(ctx).pop(true),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+  if (proceed != true) return null;
+  if (!context.mounted) return null;
 
   if (danger) {
     final ok = await showConfirmSheet(

@@ -176,9 +176,32 @@ class _SystemPageState extends ConsumerState<SystemPage> {
   }
 
   Future<void> _save() async {
-    final edits = _edits();
+    final l10n = AppL10n.of(context);
+    final labels = <String, String>{
+      'hostname': l10n.systemHostname,
+      'description': l10n.systemDescription,
+      'log_size': l10n.systemLogSize,
+      'log_ip': l10n.systemLogIp,
+      'log_port': l10n.systemLogPort,
+      'log_proto': l10n.systemLogProto,
+      'conloglevel': l10n.systemConsoleLogLevel,
+      'cronloglevel': l10n.systemCronLogLevel,
+      'ttylogin': l10n.systemTtyLogin,
+      'zonename': l10n.systemTimezone,
+      'timezone': l10n.systemTimezone,
+    };
+    final edits = [
+      for (final e in _edits())
+        ConfigEdit(
+          e.config,
+          e.section,
+          e.option,
+          e.value,
+          label: labels[e.option] ?? e.option,
+        ),
+    ];
     if (edits.isEmpty) {
-      showConfigSnack(context, AppL10n.of(context).configNoChanges);
+      showConfigSnack(context, l10n.configNoChanges);
       return;
     }
     setState(() => _busy = true);

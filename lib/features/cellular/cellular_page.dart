@@ -1,4 +1,4 @@
-// 蜂窝 tab · 首页（W6.12；UI-DESIGN 定案：模组概览 + 信号块 + 拨号卡 + 入口宫格）。
+// 蜂窝 tab（IA v3）：概览 / 连接 / SIM 与短信 / 系统四个内部页签。
 //
 // 数据面 = 快照 `cellular`（契约 §3.9，与 Dashboard 卡同源）；动作面 = app-api
 // `qmodem.*` 转发条目（拨号/断开/重拨）。
@@ -8,12 +8,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../api/cellular.dart';
 import '../../core/theme.dart';
+import '../../format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
 import '../../widgets/sparkline.dart';
 import '../actions/actions.dart';
 import 'cellular_display.dart';
+
+/// 蜂窝内部页签（IA v3）：概览 / 连接 / SIM 与短信 / 系统。
+enum _CellularTab { overview, connection, simSms, system }
 
 class CellularPage extends ConsumerStatefulWidget {
   const CellularPage({super.key});
@@ -25,6 +29,7 @@ class CellularPage extends ConsumerStatefulWidget {
 class _CellularPageState extends ConsumerState<CellularPage> {
   /// 多模组切换（顶部 segmented；仅 1 个模组时不显示）。
   int _modemIndex = 0;
+  _CellularTab _tab = _CellularTab.overview;
 
   @override
   Widget build(BuildContext context) {
@@ -36,14 +41,81 @@ class _CellularPageState extends ConsumerState<CellularPage> {
     if (cellular == null || !cellular.shown) {
       return Scaffold(
         appBar: QzAppBar(titleText: l10n.navCellular),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Text(
-              l10n.cellularUnavailableBody,
-              textAlign: TextAlign.center,
-              style: QuartzType.sub.copyWith(color: t.faint),
-            ),
+        body: QzRefresh(
+          onRefresh: () => ref.read(snapshotProvider.notifier).refreshNow(),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              Center(
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: t.well,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: t.border),
+                  ),
+                  child: Center(
+                    child: QzIcon(
+                      QzIcons.navCellular,
+                      size: 30,
+                      color: t.faint,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.cellularUnavailableTitle,
+                textAlign: TextAlign.center,
+                style: QuartzType.heroTitle.copyWith(color: t.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.cellularUnavailableBody,
+                textAlign: TextAlign.center,
+                style: QuartzType.sub.copyWith(color: t.muted, height: 1.55),
+              ),
+              const SizedBox(height: 20),
+              QzListGroup(
+                children: [
+                  QzListRow(
+                    first: true,
+                    compact: true,
+                    icon: QzIcons.package,
+                    title: l10n.cellularUnavailableStep1,
+                    showChevron: false,
+                  ),
+                  QzListRow(
+                    compact: true,
+                    icon: QzIcons.sim,
+                    title: l10n.cellularUnavailableStep2,
+                    showChevron: false,
+                  ),
+                  QzListRow(
+                    compact: true,
+                    icon: QzIcons.globe,
+                    title: l10n.cellularUnavailableStep3,
+                    showChevron: false,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              QzButton(
+                label: l10n.retry,
+                onPressed: () {
+                  ref.read(snapshotProvider.notifier).refreshNow();
+                },
+                expand: true,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                l10n.cellularUnavailableHint,
+                textAlign: TextAlign.center,
+                style: QuartzType.caption.copyWith(color: t.faint),
+              ),
+            ],
           ),
         ),
       );
@@ -56,31 +128,58 @@ class _CellularPageState extends ConsumerState<CellularPage> {
       appBar: QzAppBar(
         titleText: l10n.navCellular,
         trailingText: modem.traffic?.available == true
-            ? l10n.cellularMonthUsage(fmtBytes(modem.traffic!.rxBytes))
+            ? l10n.cellularCumulativeUsage(fmtBytes(modem.traffic!.rxBytes))
             : null,
       ),
-      body: QzRefresh(
-        onRefresh: () => ref.read(snapshotProvider.notifier).refreshNow(),
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            if (cellular.modems.length > 1) ...[
-              _modemSwitcher(cellular, idx),
-              const SizedBox(height: 12),
-            ],
-            _dashboardCard(
-              context,
-              modem,
-              wanIp: (snap?.wan['ifname'] as String? ?? '').startsWith('wwan')
-                  ? (snap?.wan['ipv4'] as String? ?? '')
-                  : '',
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: QzTabs<_CellularTab>(
+              values: _CellularTab.values,
+              selected: _tab,
+              labelOf: (v) => switch (v) {
+                _CellularTab.overview => l10n.cellularTabOverview,
+                _CellularTab.connection => l10n.cellularTabConnection,
+                _CellularTab.simSms => l10n.cellularTabSimSms,
+                _CellularTab.system => l10n.cellularTabSystem,
+              },
+              onChanged: (v) => setState(() => _tab = v),
             ),
-            _dialActions(context, modem),
-            _entryGroups(context),
-            const SizedBox(height: 8),
-          ],
-        ),
+          ),
+          Expanded(
+            child: QzRefresh(
+              onRefresh: () => ref.read(snapshotProvider.notifier).refreshNow(),
+              child: ListView(
+                key: ValueKey(_tab),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  const SizedBox(height: 8),
+                  if (cellular.modems.length > 1) ...[
+                    _modemSwitcher(cellular, idx),
+                    const SizedBox(height: 12),
+                  ],
+                  _dashboardCard(
+                    context,
+                    modem,
+                    tab: _tab,
+                    wanIp:
+                        (snap?.wan['ifname'] as String? ?? '').startsWith(
+                          'wwan',
+                        )
+                        ? (snap?.wan['ipv4'] as String? ?? '')
+                        : '',
+                  ),
+                  if (_tab == _CellularTab.overview)
+                    _dialActions(context, modem),
+                  _entryGroups(context, _tab),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -103,6 +202,7 @@ class _CellularPageState extends ConsumerState<CellularPage> {
   Widget _dashboardCard(
     BuildContext context,
     CellularModem m, {
+    required _CellularTab tab,
     String wanIp = '',
   }) {
     final l10n = AppL10n.of(context);
@@ -165,7 +265,7 @@ class _CellularPageState extends ConsumerState<CellularPage> {
     final mccMnc = (ci?.mcc.isNotEmpty ?? false)
         ? '${ci!.mcc} / ${dash(ci.mnc)}'
         : '—';
-    final scs = pick(ci?.scs ?? '', cell?.scs ?? '');
+    final scs = pick(cell?.scs ?? '', ci?.scs ?? '');
     final ipv4 = dial?.ipv4.isNotEmpty == true ? dial!.ipv4 : wanIp;
 
     Widget kpi(String label, Widget value, {Widget? sub}) => Expanded(
@@ -255,179 +355,216 @@ class _CellularPageState extends ConsumerState<CellularPage> {
       ],
     );
 
-    return QuartzCard(
-      title: 'QModem · ${m.title}',
-      trailing: QzHeaderAction(
-        label: '${l10n.cellularAdvanced} →',
-        onTap: () => context.push('/cellular/advanced'),
+    final statusRow = Row(
+      children: [
+        StatusDot(m.registered ? DotKind.ok : DotKind.err),
+        Text(
+          m.registered ? l10n.cellularRegistered : l10n.cellularNotRegistered,
+          style: QuartzType.body.copyWith(color: t.text),
+        ),
+        if (m.networkMode.isNotEmpty) ...[
+          const SizedBox(width: 7),
+          QzChip(m.networkMode, kind: QzChipKind.muted),
+        ],
+        if (cellularOperatorText(l10n, m).isNotEmpty) ...[
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              cellularOperatorText(l10n, m),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: QuartzType.caption.copyWith(color: t.muted),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final radioSection = section(l10n.cellularRadioSection, [
+      kv(l10n.cellularBandLabel, dash(bandRaw)),
+      kv(l10n.cellularArfcnLabel, pick(cell?.channel ?? '', ci?.arfcn ?? '')),
+      kv(l10n.cellularPciLabel, pick(cell?.pci ?? '', ci?.pci ?? '')),
+      kv(l10n.cellularBwLabel, bwText),
+      kv(l10n.cellularScsLabel, scs.isEmpty ? '' : '$scs kHz'),
+      kv(l10n.cellularDuplexLabel, displayDuplex(ci?.duplex ?? '')),
+    ]);
+    final cellSection = section(l10n.cellularCellSection, [
+      kv(l10n.cellularMccMncLabel, mccMnc),
+      kv(l10n.cellularTacLabel, ci?.tac ?? ''),
+      kv(l10n.cellularCellIdLabel, ci?.cellId ?? ''),
+    ]);
+    final connectionSection = section(l10n.cellularConnectionSection, [
+      kv(
+        'IPv4',
+        ipv4,
+        valueWidget: QzIpValue(
+          value: ipv4,
+          showLabel: l10n.ipClickToReveal,
+          hideLabel: l10n.ipClickToHide,
+          style: monoSmall,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              StatusDot(m.registered ? DotKind.ok : DotKind.err),
-              Text(
-                m.registered
-                    ? l10n.cellularRegistered
-                    : l10n.cellularNotRegistered,
-                style: QuartzType.body.copyWith(color: t.text),
+      kv(l10n.cellularCqiLabel, cellularCqiText(m)),
+      kv(l10n.cellularAmbrLabel, cellularAmbrText(m)),
+      kv(l10n.cellularUsbMode, settings?.usbMode ?? ''),
+      kv(l10n.cellularUsbSpeed, cellularUsbSpeedText(m)),
+      kv(l10n.cellularPreferenceLabel, settings?.prefer ?? ''),
+    ]);
+    final simSection = section(l10n.cellularSimLabel, [
+      kv(l10n.cellularSimStatusLabel, simStatusValue(sim?.status ?? '')),
+      kv(
+        l10n.cellularSimSlotLabel,
+        displaySimSlot(
+          sim?.slot ?? '',
+          zeroBased: snapshotSimSlotZeroBased(m.vendor),
+        ),
+      ),
+      kv(l10n.cellularSwitchableLabel, yesNo(sim?.switchable == true)),
+    ]);
+    final hardwareSection = section(l10n.cellularHardwareSection, [
+      kv(l10n.cellularManufacturerLabel, _capitalize(m.vendor)),
+      kv(l10n.cellularRevisionLabel, m.firmware),
+      kv(l10n.cellularAtPort, m.atPort),
+      kv(
+        l10n.cellularVoltageLabel,
+        m.voltageMv == null ? '—' : '${m.voltageMv} mV',
+      ),
+      kv(
+        l10n.cellularTemp,
+        m.tempC == null ? '—' : '${m.tempC!.toStringAsFixed(1)} °C',
+      ),
+      kv(l10n.cellularConnectStatusLabel, connectStatusValue()),
+    ]);
+
+    final body = <Widget>[statusRow];
+    switch (tab) {
+      case _CellularTab.overview:
+        body
+          ..add(const SizedBox(height: 8))
+          ..add(
+            pair(
+              kpi(
+                l10n.cellularSignal,
+                Row(
+                  children: [
+                    Text(
+                      sig?.rsrp == null ? '—' : sig!.rsrp!.toStringAsFixed(0),
+                      style: mono.copyWith(fontSize: 19, color: tone),
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      'dBm',
+                      style: TextStyle(fontSize: 9.5, color: t.faint),
+                    ),
+                    const Spacer(),
+                    _bars(bars, tone),
+                  ],
+                ),
+                sub: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(cellularSignalText(sig)),
+                    if (sig?.series != null &&
+                        sig!.series!.rsrp.length > 1) ...[
+                      const SizedBox(height: 3),
+                      Sparkline(
+                        data: sig.series!.rsrp,
+                        color: tone,
+                        height: 26,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              if (m.networkMode.isNotEmpty) ...[
-                const SizedBox(width: 7),
-                QzChip(m.networkMode, kind: QzChipKind.muted),
-              ],
-              if (cellularOperatorText(l10n, m).isNotEmpty) ...[
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Text(
-                    cellularOperatorText(l10n, m),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: QuartzType.caption.copyWith(color: t.muted),
+              kpi(
+                l10n.cellularRate,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _rateCell(
+                        l10n.bandixDownload,
+                        dial?.running == true
+                            ? formatBitRate(dial!.rxBps)
+                            : '—',
+                        mono.copyWith(fontSize: 14, color: t.accent),
+                        t,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _rateCell(
+                        l10n.bandixUpload,
+                        dial?.running == true
+                            ? formatBitRate(dial!.txBps)
+                            : '—',
+                        mono.copyWith(fontSize: 14),
+                        t,
+                      ),
+                    ),
+                  ],
+                ),
+                sub: Text(
+                  dial?.running == true
+                      ? l10n.cellularDialConnected
+                      : l10n.cellularDialDisconnected,
+                ),
+              ),
+            ),
+          )
+          ..add(const SizedBox(height: 8))
+          ..add(
+            pair(
+              kpi(
+                l10n.cellularCumulative,
+                Text(
+                  traffic?.available == true ? fmtBytes(traffic!.rxBytes) : '—',
+                  style: mono.copyWith(fontSize: 17),
+                ),
+                sub: Text(
+                  traffic?.available == true
+                      ? '${fmtBytes(traffic!.txBytes)} ↑ · ${cellularResetText(l10n, traffic)}\n${l10n.cellularTrafficNote}'
+                      : l10n.unknownValue,
+                ),
+              ),
+              kpi(
+                l10n.cellularServingCell,
+                Text(
+                  band.isEmpty ? '—' : band,
+                  style: mono.copyWith(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          pair(
-            kpi(
-              l10n.cellularSignal,
-              Row(
-                children: [
-                  Text(
-                    sig?.rsrp == null ? '—' : sig!.rsrp!.toStringAsFixed(0),
-                    style: mono.copyWith(fontSize: 19, color: tone),
-                  ),
-                  const SizedBox(width: 3),
-                  Text('dBm', style: TextStyle(fontSize: 9.5, color: t.faint)),
-                  const Spacer(),
-                  _bars(bars, tone),
-                ],
-              ),
-              sub: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(cellularSignalText(sig)),
-                  if (sig?.series != null && sig!.series!.rsrp.length > 1) ...[
-                    const SizedBox(height: 3),
-                    Sparkline(data: sig.series!.rsrp, color: tone, height: 26),
-                  ],
-                ],
+                sub: Text(
+                  'PCI ${dash(pick(cell?.pci ?? '', ci?.pci ?? ''))} · '
+                  'ARFCN ${dash(pick(cell?.channel ?? '', ci?.arfcn ?? ''))}',
+                ),
               ),
             ),
-            kpi(
-              l10n.cellularRate,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _rateCell(
-                      l10n.bandixDownload,
-                      dial?.running == true ? fmtRate(dial!.rxBps) : '—',
-                      mono.copyWith(fontSize: 14, color: t.accent),
-                      t,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _rateCell(
-                      l10n.bandixUpload,
-                      dial?.running == true ? fmtRate(dial!.txBps) : '—',
-                      mono.copyWith(fontSize: 14),
-                      t,
-                    ),
-                  ),
-                ],
-              ),
-              sub: Text(
-                dial?.running == true
-                    ? l10n.cellularDialConnected
-                    : l10n.cellularDialDisconnected,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          pair(
-            kpi(
-              l10n.cellularThisMonth,
-              Text(
-                traffic?.available == true ? fmtBytes(traffic!.rxBytes) : '—',
-                style: mono.copyWith(fontSize: 17),
-              ),
-              sub: Text(
-                traffic?.available == true
-                    ? '${fmtBytes(traffic!.txBytes)} ↑ · ${cellularResetText(l10n, traffic)}'
-                    : l10n.unknownValue,
-              ),
-            ),
-            kpi(
-              l10n.cellularServingCell,
-              Text(
-                band.isEmpty ? '—' : band,
-                style: mono.copyWith(fontSize: 19, fontWeight: FontWeight.w500),
-              ),
-              sub: Text(
-                'PCI ${dash(pick(ci?.pci ?? '', cell?.pci ?? ''))} · '
-                'ARFCN ${dash(pick(ci?.arfcn ?? '', cell?.channel ?? ''))}',
-              ),
-            ),
-          ),
-          section(l10n.cellularRadioSection, [
-            kv(l10n.cellularBandLabel, dash(bandRaw)),
-            kv(
-              l10n.cellularArfcnLabel,
-              pick(ci?.arfcn ?? '', cell?.channel ?? ''),
-            ),
-            kv(l10n.cellularPciLabel, pick(ci?.pci ?? '', cell?.pci ?? '')),
-            kv(l10n.cellularBwLabel, bwText),
-            kv(l10n.cellularScsLabel, scs.isEmpty ? '' : '$scs kHz'),
-            kv(
-              l10n.cellularDuplexLabel,
-              pick(ci?.duplex ?? '', cell?.rat ?? ''),
-            ),
-          ]),
-          section(l10n.cellularCellSimSection, [
-            kv(l10n.cellularMccMncLabel, mccMnc),
-            kv(l10n.cellularTacLabel, ci?.tac ?? ''),
-            kv(l10n.cellularCellIdLabel, ci?.cellId ?? ''),
-            kv(l10n.cellularSimStatusLabel, simStatusValue(sim?.status ?? '')),
-            kv(l10n.cellularSimSlotLabel, sim?.slot ?? ''),
-            kv(l10n.cellularSwitchableLabel, yesNo(sim?.switchable == true)),
-          ]),
-          section(l10n.cellularConnectionSection, [
-            kv(
-              'IPv4',
-              ipv4,
-              valueWidget: QzIpValue(
-                value: ipv4,
-                showLabel: l10n.ipClickToReveal,
-                hideLabel: l10n.ipClickToHide,
-                style: monoSmall,
-              ),
-            ),
-            kv(l10n.cellularCqiLabel, cellularCqiText(m)),
-            kv(l10n.cellularAmbrLabel, cellularAmbrText(m)),
-            kv(l10n.cellularUsbMode, settings?.usbMode ?? ''),
-            kv(l10n.cellularUsbSpeed, cellularUsbSpeedText(m)),
-            kv(l10n.cellularPreferenceLabel, settings?.prefer ?? ''),
-          ]),
-          section(l10n.cellularHardwareSection, [
-            kv(l10n.cellularManufacturerLabel, _capitalize(m.vendor)),
-            kv(l10n.cellularRevisionLabel, m.firmware),
-            kv(l10n.cellularAtPort, m.atPort),
-            kv(
-              l10n.cellularVoltageLabel,
-              m.voltageMv == null ? '—' : '${m.voltageMv} mV',
-            ),
-            kv(
-              l10n.cellularTemp,
-              m.tempC == null ? '—' : '${m.tempC!.toStringAsFixed(1)} °C',
-            ),
-            kv(l10n.cellularConnectStatusLabel, connectStatusValue()),
-          ]),
-        ],
+          );
+      case _CellularTab.connection:
+        body
+          ..add(radioSection)
+          ..add(cellSection)
+          ..add(connectionSection);
+      case _CellularTab.simSms:
+        body.add(simSection);
+      case _CellularTab.system:
+        body.add(hardwareSection);
+    }
+
+    return QuartzCard(
+      title: 'QModem · ${m.title}',
+      trailing: (tab == _CellularTab.overview || tab == _CellularTab.system)
+          ? QzHeaderAction(
+              label: '${l10n.cellularAdvanced} →',
+              onTap: () => context.push('/cellular/advanced'),
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: body,
       ),
     );
   }
@@ -565,7 +702,7 @@ class _CellularPageState extends ConsumerState<CellularPage> {
 
   /// 入口层级对齐 qmodem 网页端：拨号 / 高级模组设置 / 短信与 SIM。
   /// 模组信息与拨号概览就是本页顶部，不再重复入口。
-  Widget _entryGroups(BuildContext context) {
+  Widget _entryGroups(BuildContext context, _CellularTab tab) {
     final l10n = AppL10n.of(context);
     QzListRow row({
       required String title,
@@ -579,68 +716,80 @@ class _CellularPageState extends ConsumerState<CellularPage> {
       subtitle: subtitle,
       onTap: () => context.push(route),
     );
+
+    final groups = <Widget>[];
+    void group(String label, List<QzListRow> rows) {
+      if (rows.isEmpty) return;
+      groups
+        ..add(QzSectionLabel(label))
+        ..add(
+          QzListGroup(
+            margin: const EdgeInsets.only(bottom: 14),
+            children: rows,
+          ),
+        );
+    }
+
+    switch (tab) {
+      case _CellularTab.overview:
+        group(l10n.cellularGroupDial, [
+          row(
+            title: l10n.cellularEntryLog,
+            subtitle: l10n.cellularEntryLogSub,
+            route: '/cellular/log',
+            first: true,
+          ),
+        ]);
+      case _CellularTab.connection:
+        group(l10n.cellularGroupAdvanced, [
+          row(
+            title: l10n.cellularEntryNetwork,
+            subtitle: l10n.cellularEntryNetworkSub,
+            route: '/cellular/network',
+            first: true,
+          ),
+          row(
+            title: l10n.cellularEntryNeighbor,
+            subtitle: l10n.cellularEntryNeighborSub,
+            route: '/cellular/neighbor',
+          ),
+        ]);
+      case _CellularTab.simSms:
+        group(l10n.cellularGroupMessages, [
+          row(
+            title: l10n.cellularEntrySms,
+            subtitle: l10n.cellularEntrySmsSub,
+            route: '/cellular/sms',
+            first: true,
+          ),
+          row(
+            title: l10n.cellularEntrySim,
+            subtitle: l10n.cellularEntrySimSub,
+            route: '/cellular/sim',
+          ),
+        ]);
+      case _CellularTab.system:
+        group(l10n.cellularGroupAdvanced, [
+          row(
+            title: l10n.cellularEntryAt,
+            subtitle: l10n.cellularEntryAtSub,
+            route: '/cellular/at',
+            first: true,
+          ),
+          row(
+            title: l10n.cellularEntryMaintenance,
+            subtitle: l10n.cellularEntryMaintenanceSub,
+            route: '/cellular/advanced',
+          ),
+        ]);
+    }
+
+    if (groups.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          QzSectionLabel(l10n.cellularGroupDial),
-          QzListGroup(
-            margin: const EdgeInsets.only(bottom: 14),
-            children: [
-              row(
-                title: l10n.cellularEntryLog,
-                subtitle: l10n.cellularEntryLogSub,
-                route: '/cellular/log',
-                first: true,
-              ),
-            ],
-          ),
-          QzSectionLabel(l10n.cellularGroupAdvanced),
-          QzListGroup(
-            margin: const EdgeInsets.only(bottom: 14),
-            children: [
-              row(
-                title: l10n.cellularEntryNetwork,
-                subtitle: l10n.cellularEntryNetworkSub,
-                route: '/cellular/network',
-                first: true,
-              ),
-              row(
-                title: l10n.cellularEntryNeighbor,
-                subtitle: l10n.cellularEntryNeighborSub,
-                route: '/cellular/neighbor',
-              ),
-              row(
-                title: l10n.cellularEntryAt,
-                subtitle: l10n.cellularEntryAtSub,
-                route: '/cellular/at',
-              ),
-              row(
-                title: l10n.cellularEntryMaintenance,
-                subtitle: l10n.cellularEntryMaintenanceSub,
-                route: '/cellular/advanced',
-              ),
-            ],
-          ),
-          QzSectionLabel(l10n.cellularGroupMessages),
-          QzListGroup(
-            margin: const EdgeInsets.only(bottom: 8),
-            children: [
-              row(
-                title: l10n.cellularEntrySms,
-                subtitle: l10n.cellularEntrySmsSub,
-                route: '/cellular/sms',
-                first: true,
-              ),
-              row(
-                title: l10n.cellularEntrySim,
-                subtitle: l10n.cellularEntrySimSub,
-                route: '/cellular/sim',
-              ),
-            ],
-          ),
-        ],
+        children: groups,
       ),
     );
   }

@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.7.5 — 2026-12-03
+
+- **空闲链路红屏修复（RangeError）**：`formatBitRate` 的单位下标从 `-1` 起算，
+  WAN/蜂窝速率低于 **1000 bit/s**（约 125 B/s，空闲时常见）时 `units[-1]` 抛出
+  `RangeError (length): Invalid value: Not in inclusive range 0..2: -1`，概览/蜂窝页
+  随机整页红屏。改为从 `bps` 起算，低于 1 Kbps 显示 `400 bps` 等；补全区间单测。
+- **SIM 槽位修正（真机体验轮）**：`get_sim_slot` 返回带前导换行的 0 基值（Fibocom
+  `"\n0"`），旧页面按字符串读取导致「槽位空白、1/2 都不选中」。现按能力表
+  `simSlots` 判定进制：0 基厂商显示 1/2、1 基厂商（Quectel）原样；当前槽正确高亮，
+  未取到槽位时禁用「应用切换」，并且**原样回传厂商槽位值**，避免把 SIM1 切到 SIM2。
+  概览/蜂窝首页的槽位显示按厂商判别（Fibocom 0 基，其余 1 基）。
+- **app-api 槽位白名单**：`qmodem.set_sim_slot` 允许 `0/1/2`（原仅 `1/2`，
+  Fibocom 0 基槽位无法切换）；单测补 0/1 正例。
+- **概览 Uptime 截断修复**：`1 days 2...` 改为紧凑 `1d 2:06` / `1天 2:06`，
+  三列布局下不再省略。
+- **体验轮小修**：高级页 USB 拨号模式读取失败时回退快照值（与概览卡一致）；
+  邻区锁频空值显示「—」；短信计数英文单复数（`1 message`）。
+- **IA v3 第一步（路由器/设置归位）**：路由器 tab 收敛为「网络 + 安全」两个域，
+  **上网设备提到网络组首位**；系统/管理权/启动项/挂载点/计划任务/LED 迁入
+  「设置 · 路由器系统」；移除「原生/通用表单」内部能力 chip。
+- **P2 网络域**：路由器 tab 顶部新增**实时拓扑卡**（Internet → WAN·wwan0 →
+  路由器 → LAN，按实际快照渲染）；显示运营商/网络制式/主上行、实时吞吐与
+  **2 分钟峰值**；概览在快照正常但 WAN 断开或有服务停止时补 Attention 横幅。
+- **P1 门禁**：CI 增加 `dart format --set-exit-if-changed lib test` 与
+  `flutter analyze --fatal-infos`；新增 4 张组件级 golden（卡片浅/深、列表组、
+  tab bar），固定 390 宽与 Linux 测试环境，不做整页 golden。
+- **P3 蜂窝内部页签（IA v3）**：蜂窝首页拆为**概览 / 连接 / SIM 与短信 / 系统**
+  四个内部页签；概览保留 KPI + 拨号卡，连接放 Radio/Cell/Connection 明细，
+  SIM 页签放槽位状态与短信/SIM 入口，系统页签放硬件与 AT/维护入口。
+- **模组温度哨兵修复**：qmodem 偶发返回 `-300 °C`，模型层将 < -50 / > 150
+  的越界值归一为 null，界面显示「—」，不再出现负绝对零度。
+- **P4 配置审阅**：所有配置写面在保存前统一弹出「审阅变更」，列出字段标签与
+  新值；敏感字段只显示 `•••`；取消即不写、不进入 90s 确认。System 页也接入，
+  不再各自实现。
+- **设置维护组**：重启路由器 / 重启服务 / 移除路由器从「连接」组迁入独立
+  「维护」组；连接组只保留已配对、远程访问、已配对设备、添加路由器。
+- **P5 性能小步**：壁纸 `Image.file` 按屏宽 × DPR 解码（上限 1920），
+  避免全分辨率照片常驻内存；无壁纸仍走噪点 asset。
+- 测试：`displaySimSlot` 进制/换行/厂商判别、app-api 白名单正例、设置页系统入口、
+  拓扑卡（上行/断网/峰值）、概览 WAN/服务 Attention、组件 golden；
+  `flutter analyze --fatal-infos` 0 告警、**129 测试全绿**；NL68K 模拟器逐页复验。
+
+## 0.7.4 — 2026-12-03
+
+- **速率单位对齐网页端**：WAN / 蜂窝拨号按 **bit/s**（Kbps/Mbps/Gbps）展示；
+  契约里的 `rx_bps`/`tx_bps` 是 Byte/s，App 侧 ×8 后显示。Bandix 设备流量仍按 Byte/s（KB/s）。
+- **流量口径修正**：蜂窝流量是 **模组累计**（qmodem `get_stats`），不再标成「本月用量」；
+  注明「来自模组统计，非运营商账单」。首页/蜂窝页同步。
+- **在线 / 活跃客户端**：新增 `clientsOnline`（`clients.total`）与 `clientsActive`（`bandix.online`）；
+  概览客户端卡、路由器入口、上网设备页显示「N 在线 · M 活跃」。
+- **蜂窝空态**：条件 tab 的 sticky 场景给完整空态（标题/说明/三步排查/重试），
+  明确「qmodem 未预装/未检测到模组」；从未见过蜂窝的固件不显示 tab。
+- **外壳加固**：`shell_tabs` 纯函数固定 5 branch，只隐藏蜂窝按钮；补 4/5 tab 映射单测。
+- 测试：`formatBitRate`、`clientsOnline/Active/Devices`、`shell_tabs` 单测；
+  analyze 零告警 + 全量测试；真机 NL68K 模拟器验收（见 docs/REFACTOR-DRAFT.md）。
+
 ## 0.7.3 — 2026-11-24
 
 - **概览电池卡（Photonicat 一代）**：`battery.available === true` 才显示，

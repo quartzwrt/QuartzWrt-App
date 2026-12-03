@@ -67,7 +67,7 @@
   "overviewTitle": "Overview",
   "connectedLan": "Connected · LAN",
   "connectedRemote": "Connected · Remote",
-  "runFor": "Up {d} days {h}:{m}",
+  "runFor": "Up {d}d {h}:{m}",
   "@runFor": {
     "placeholders": {
       "d": {
@@ -111,6 +111,24 @@
   "batteryStatusFull": "Full",
   "batteryStatusUnknown": "Unknown",
   "networkCardTitle": "Network · WAN",
+  "networkTopologyTitle": "Network topology",
+  "networkPrimaryUplink": "Primary uplink",
+  "networkTopoInternet": "Internet",
+  "networkTopoRouter": "Router",
+  "networkTopoLan": "LAN",
+  "networkTopoOnline": "Online",
+  "networkTopoNoUplink": "No uplink",
+  "networkPeak": "2 min peak ↓ {down} · ↑ {up}",
+  "@networkPeak": {
+    "placeholders": {
+      "down": {
+        "type": "String"
+      },
+      "up": {
+        "type": "String"
+      }
+    }
+  },
   "clientsCardTitle": "Clients",
   "appsCardTitle": "Apps",
   "dockerCardTitle": "Docker",
@@ -121,6 +139,17 @@
   "bannerCollectorDownBody": "Router data service unavailable (quartz-daemon not running or starting). It refreshes automatically.",
   "bannerConnectionLost": "Connection lost",
   "bannerConnectionLostBody": "Showing the last known data. Retrying automatically.",
+  "attentionWanOfflineTitle": "WAN is offline",
+  "attentionWanOfflineBody": "The router reports no active uplink. Check the modem, SIM, or WAN cable.",
+  "attentionServiceStoppedTitle": "Service stopped",
+  "attentionServiceStoppedBody": "{names} is not running.",
+  "@attentionServiceStoppedBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "bannerNeedRepair": "Pairing revoked or expired",
   "bannerNeedRepairBody": "Re-pair this router to continue.",
   "otherClientsCount": "+{n} more",
@@ -140,6 +169,17 @@
   "@clientsOnlineHeader": {
     "placeholders": {
       "n": {
+        "type": "int"
+      }
+    }
+  },
+  "clientsOnlineActive": "{online} online · {active} active",
+  "@clientsOnlineActive": {
+    "placeholders": {
+      "online": {
+        "type": "int"
+      },
+      "active": {
         "type": "int"
       }
     }
@@ -274,6 +314,7 @@
   "opResultPartial": "Partial",
   "settingsTitle": "Settings",
   "sysSettingsGroup": "System settings · Router",
+  "routerSystemGroup": "Router system",
   "appSettingsGroup": "App settings · This phone",
   "pairedLan": "Paired · LAN",
   "pairedRemote": "Paired · Remote",
@@ -281,6 +322,7 @@
   "pairedDevicesEntry": "Paired devices",
   "addRouterEntry": "Add a router",
   "deviceControlTitle": "Device control",
+  "maintenanceTitle": "Maintenance",
   "rebootRouter": "Reboot router",
   "restartService": "Restart service…",
   "appearanceTitle": "Appearance",
@@ -567,9 +609,14 @@
   "bandixTotalLabel": "Total",
   "navRouter": "Router",
   "navCellular": "Cellular",
-  "cellularUnavailableBody": "Cellular data unavailable: QModem is not installed or no modem is present.",
-  "cellularMonthUsage": "This month {size}",
-  "@cellularMonthUsage": {
+  "cellularUnavailableTitle": "Cellular management unavailable",
+  "cellularUnavailableBody": "qmodem / QuartzModem is not installed on this firmware, or no modem is detected. The uplink may still be 5G SA, but the app cannot show cellular details, SMS or AT.",
+  "cellularUnavailableHint": "The app only shows capabilities the router actually provides; missing packages have no entry.",
+  "cellularUnavailableStep1": "Check whether qmodem / QuartzModem is installed",
+  "cellularUnavailableStep2": "Check the USB / PCIe modem and its power",
+  "cellularUnavailableStep3": "Confirm the modem is visible in LuCI → 5G Modem",
+  "cellularCumulativeUsage": "Module total {size}",
+  "@cellularCumulativeUsage": {
     "placeholders": {
       "size": {
         "type": "String"
@@ -652,7 +699,7 @@
   "cellularNeighborIntra": "Intra-frequency",
   "cellularNeighborInter": "Inter-frequency",
   "cellularSimLabel": "SIM",
-  "cellularSimSlot": "slot",
+  "cellularSimSlot": "SIM slot",
   "cellularFirmware": "Firmware",
   "cellularDial": "Dial-up",
   "cellularDialConnected": "Connected",
@@ -668,6 +715,11 @@
   "cellularGroupDial": "Dial",
   "cellularGroupAdvanced": "Advanced modem settings",
   "cellularGroupMessages": "SMS & SIM",
+  "cellularTabOverview": "Overview",
+  "cellularTabConnection": "Connection",
+  "cellularTabSimSms": "SIM & SMS",
+  "cellularTabSystem": "System",
+  "cellularCellSection": "Cell",
   "cellularEntryNetworkSub": "Network preference and band lock",
   "cellularEntryNeighbor": "Neighbor cells",
   "cellularEntryNeighborSub": "LTE / NR measurements (read-only)",
@@ -764,14 +816,14 @@
   "cellularSmsPrivacyTitle": "Messages stay in device memory only",
   "cellularSmsPrivacyBody": "Not persisted or uploaded; cleared when you leave the page.",
   "cellularSmsEmpty": "(no messages)",
-  "cellularSmsCount": "{total} messages · {unread} unread",
+  "cellularSmsCount": "{total, plural, =1{1 message} other{{total} messages}} · {unread} unread",
   "@cellularSmsCount": {
     "placeholders": {
       "total": {
-        "type": "String"
+        "type": "int"
       },
       "unread": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -1015,7 +1067,8 @@
   "cellularRegistered": "Registered",
   "cellularNotRegistered": "Not registered",
   "cellularRate": "Rate",
-  "cellularThisMonth": "This month",
+  "cellularCumulative": "Module total",
+  "cellularTrafficNote": "From modem counters, not an operator bill.",
   "heroUptime": "Uptime",
   "heroCollected": "Collected",
   "networkOnline": "online",
@@ -1064,6 +1117,9 @@
   "configWebPending": "The web UI has unconfirmed changes. Confirm or roll them back there first.",
   "configNoChanges": "No changes to save.",
   "configDirtyChip": "Unsaved",
+  "configReviewTitle": "Review changes",
+  "configReviewBody": "These fields will be written to the router.",
+  "configReviewApply": "Continue",
   "configSaving": "Saving…",
   "configSheetHint": "Confirm within 90 seconds after saving, otherwise changes auto-rollback.",
   "configUnset": "Not set",

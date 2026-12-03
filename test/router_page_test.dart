@@ -51,14 +51,20 @@ void main() {
 
     expect(find.text('路由器'), findsWidgets);
     expect(find.text('router'), findsWidgets); // 顶栏右侧路由器名（设计稿：不再放身份卡）
+    expect(find.text('上网设备'), findsOneWidget); // 高频入口，网络组首位
     expect(find.text('接口'), findsOneWidget);
     expect(find.text('无线'), findsOneWidget);
     expect(find.text('DHCP 与 DNS'), findsOneWidget);
-    expect(find.text('启动项'), findsOneWidget);
+    expect(find.text('静态路由'), findsOneWidget);
+    // 拓扑卡把安全组推到首屏之外；列表懒构建，先滚动再断言。
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     expect(find.text('防火墙'), findsOneWidget);
-    expect(find.text('管理权'), findsOneWidget);
-    expect(find.text('待后续版本'), findsNothing);
-    expect(find.text('原生'), findsWidgets);
-    expect(find.text('通用表单'), findsWidgets);
+    // IA v3：系统类入口迁入设置；不再显示内部能力 chip。
+    expect(find.text('启动项'), findsNothing);
+    expect(find.text('管理权'), findsNothing);
+    expect(find.text('挂载点'), findsNothing);
+    expect(find.text('原生'), findsNothing);
+    expect(find.text('通用表单'), findsNothing);
   });
 }

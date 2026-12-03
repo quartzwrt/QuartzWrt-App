@@ -371,11 +371,11 @@ class QzChoiceChip extends StatelessWidget {
         duration: QuartzMotion.fast,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? t.accent.withValues(alpha: .12) : Colors.transparent,
+          color: selected
+              ? t.accent.withValues(alpha: .12)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? t.accent : t.borderStrong,
-          ),
+          border: Border.all(color: selected ? t.accent : t.borderStrong),
         ),
         child: Text(
           label,

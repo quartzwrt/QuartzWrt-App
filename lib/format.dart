@@ -18,8 +18,30 @@ String formatBytes(num bytes) {
   return '${_trim(v)} ${units[u]}';
 }
 
-/// 速率：字节/秒。
+/// 速率：字节/秒（Bandix 设备流量、限速值；与网页端 Bandix 列同口径）。
 String formatRate(num bps) => '${formatBytes(bps)}/s';
+
+/// 链路速率：字节/秒 → bit/s（WAN / 蜂窝拨号；与网页端 Kbps/Mbps 同口径）。
+///
+/// 契约里的 `rx_bps`/`tx_bps` 是 **Byte/s**；网页端展示时换算成 bit/s。
+String formatBitRate(num bytesPerSec) {
+  final bps = bytesPerSec * 8;
+  if (bps <= 0) return '0 Kbps';
+  const units = ['bps', 'Kbps', 'Mbps', 'Gbps'];
+  var v = bps.toDouble();
+  // 从 bps 起算：空闲链路可能低于 1000 bit/s，不能把下标留在 -1。
+  var i = 0;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i++;
+  }
+  final text = v >= 100
+      ? v.toStringAsFixed(0)
+      : (v >= 10
+            ? v.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '')
+            : v.toStringAsFixed(1));
+  return '$text ${units[i]}';
+}
 
 String _trim(double v) {
   if (v >= 100) return v.toStringAsFixed(0);

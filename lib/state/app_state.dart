@@ -51,6 +51,23 @@ final activeRouterProvider =
       ActiveRouterNotifier.new,
     );
 
+/// 蜂窝 tab 粘性标记（独立于 activeRouter 的元数据，避免刷新 router 触发
+/// SnapshotController 重置/传输重建）。
+class CellularSeenNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(activeRouterProvider)?.cellularSeen ?? false;
+
+  Future<void> mark(String routerId) async {
+    if (state) return;
+    state = true;
+    await ref.read(registryProvider).setCellularSeen(routerId);
+  }
+}
+
+final cellularSeenProvider = NotifierProvider<CellularSeenNotifier, bool>(
+  CellularSeenNotifier.new,
+);
+
 /// 路由器可用端点（局域网 + 可选远程；W6.5 远程链路，DESIGN §7）。
 final routerEndpointsProvider = Provider<List<Endpoint>>((ref) {
   final r = ref.watch(activeRouterProvider);
@@ -260,6 +277,14 @@ class SnapshotController extends Notifier<SnapshotState> {
             data: snap,
             lastOkAt: DateTime.now(),
           );
+          // 蜂窝 tab 粘性：首次看到 qmodem+模组后写盘，后续模组拔出也保留入口。
+          // 只更新独立标记，不 reload activeRouter（否则会重置本控制器/传输）。
+          if (snap.cellular?.shown == true) {
+            final router = ref.read(activeRouterProvider);
+            if (router != null && !ref.read(cellularSeenProvider)) {
+              await ref.read(cellularSeenProvider.notifier).mark(router.id);
+            }
+          }
         }
         return;
       }

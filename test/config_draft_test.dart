@@ -100,5 +100,26 @@ void main() {
       expect(configValueText(['a', 'b']), 'a b');
       expect(configValueText(1), '1');
     });
+
+    test('审阅摘要：标签 + 新值；敏感字段不泄露值', () {
+      const edits = [
+        ConfigEdit(
+          'system',
+          '@system[0]',
+          'hostname',
+          'new',
+          label: 'Hostname',
+        ),
+        ConfigEdit(
+          'system',
+          '@system[0]',
+          'key',
+          'secret',
+          label: 'Key',
+          sensitive: true,
+        ),
+      ];
+      expect(configReviewRows(edits), [('Hostname', 'new'), ('Key', '•••')]);
+    });
   });
 }
