@@ -575,6 +575,9 @@ class AppL10nEn extends AppL10n {
   String get deviceEnabled => 'Enabled';
 
   @override
+  String get deviceEdit => 'Edit';
+
+  @override
   String get deviceBrightness => 'Brightness';
 
   @override

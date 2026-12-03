@@ -10,6 +10,8 @@
 - **M1 真机验收**：app-api r19（补 rpcd ACL）部署 NL68K；设备页读到
   Screen 80%/dark/180°/8s、Fan 33.1°C/PWM 151/255/曲线 25→40°C、
   CPU schedutil/1992 MHz/min 816/max 1992。
+- **M2a 屏幕亮度写**：`device.screen.set`（10–100，UCI set/commit +
+  quartz-screen reload），App 设备页新增亮度滑块；NL68K 实测 80→89→80。
 
 ## 0.8.0 — 2026-12-03
 

@@ -190,6 +190,12 @@ class DeviceClient {
     return DeviceCpufreq.fromJson(r.data);
   }
 
+  /// 屏幕亮度写（10–100）；成功返回 null，失败返回错误文案。
+  Future<String?> setScreenBrightness(int brightness) async {
+    final r = await _tm.call('device.screen.set', {'brightness': brightness});
+    return r.ok ? null : (r.error?.message ?? 'failed');
+  }
+
   Future<DeviceStatus?> status() async {
     final c = await caps();
     if (c == null || !c.anySupported) return null;

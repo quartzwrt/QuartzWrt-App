@@ -558,6 +558,9 @@ class AppL10nZh extends AppL10n {
   String get deviceEnabled => '启用';
 
   @override
+  String get deviceEdit => '编辑';
+
+  @override
   String get deviceBrightness => '亮度';
 
   @override

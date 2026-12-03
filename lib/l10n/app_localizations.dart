@@ -1099,6 +1099,12 @@ abstract class AppL10n {
   /// **'Enabled'**
   String get deviceEnabled;
 
+  /// No description provided for @deviceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get deviceEdit;
+
   /// No description provided for @deviceBrightness.
   ///
   /// In en, this message translates to:

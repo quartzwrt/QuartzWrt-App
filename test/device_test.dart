@@ -107,4 +107,30 @@ void main() {
     expect(find.text('schedutil'), findsOneWidget);
     expect(find.text('1800 MHz'), findsOneWidget);
   });
+  testWidgets('brightness edit sheet opens', (tester) async {
+    final status = DeviceStatus(
+      caps: const DeviceCaps(screen: DeviceCap(supported: true)),
+      screen: const DeviceScreen(supported: true, brightness: 80),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [deviceStatusProvider.overrideWith((ref) async => status)],
+        child: MaterialApp(
+          theme: buildQuartzTheme(Brightness.light),
+          localizationsDelegates: AppL10n.localizationsDelegates,
+          supportedLocales: AppL10n.supportedLocales,
+          home: const DevicePage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Brightness'), findsWidgets);
+    expect(find.text('80%'), findsWidgets);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Brightness'), findsOneWidget);
+  });
 }

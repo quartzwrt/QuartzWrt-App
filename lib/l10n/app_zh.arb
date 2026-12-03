@@ -177,6 +177,7 @@
   "deviceNone": "当前路由器没有可用的设备控制项。",
   "deviceOff": "关闭",
   "deviceEnabled": "启用",
+  "deviceEdit": "编辑",
   "deviceBrightness": "亮度",
   "deviceTheme": "主题",
   "deviceRotate": "旋转",

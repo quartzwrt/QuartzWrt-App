@@ -42,7 +42,8 @@ class DevicePage extends ConsumerWidget {
             );
           }
           final cards = <Widget>[
-            if (s.screen?.supported == true) _screen(context, l10n, s.screen!),
+            if (s.screen?.supported == true)
+              _screen(context, ref, l10n, s.screen!),
             if (s.fan?.supported == true) _fan(context, l10n, s.fan!),
             if (s.cpufreq?.supported == true)
               _cpufreq(context, l10n, s.cpufreq!),
@@ -65,13 +66,22 @@ class DevicePage extends ConsumerWidget {
     );
   }
 
-  Widget _screen(BuildContext context, AppL10n l10n, DeviceScreen s) {
+  Widget _screen(
+    BuildContext context,
+    WidgetRef ref,
+    AppL10n l10n,
+    DeviceScreen s,
+  ) {
     final yes = s.enabled ? l10n.yesLabel : l10n.noLabel;
     final night = s.nightEnabled
         ? [s.nightStart, s.nightEnd].where((x) => x.isNotEmpty).join(' – ')
         : l10n.deviceOff;
     return QuartzCard(
       title: l10n.screenDisplay,
+      trailing: QzHeaderAction(
+        label: l10n.deviceEdit,
+        onTap: () => _editBrightness(context, ref, s),
+      ),
       child: Column(
         children: [
           KvRow(l10n.deviceEnabled, yes, first: true),
@@ -137,5 +147,79 @@ class DevicePage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _editBrightness(
+    BuildContext context,
+    WidgetRef ref,
+    DeviceScreen s,
+  ) async {
+    final l10n = AppL10n.of(context);
+    var value = s.brightness.clamp(10, 100).toDouble();
+    final picked = await showQzSheet<int>(
+      context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          final t = QuartzTokens.of(ctx);
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.deviceBrightness,
+                  textAlign: TextAlign.center,
+                  style: QuartzType.heroTitle.copyWith(color: t.text),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${value.round()}%',
+                  textAlign: TextAlign.center,
+                  style: QuartzType.metric.copyWith(color: t.accent),
+                ),
+                const SizedBox(height: 8),
+                QzSlider(
+                  value: value,
+                  min: 10,
+                  max: 100,
+                  onChanged: (v) => setSheet(() => value = v),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: QzButton(
+                        label: l10n.cancel,
+                        kind: QzButtonKind.plain,
+                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: QzButton(
+                        label: l10n.save,
+                        onPressed: () => Navigator.of(ctx).pop(value.round()),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (picked == null || picked == s.brightness || !context.mounted) return;
+    final client = ref.read(deviceClientProvider);
+    if (client == null) return;
+    final err = await client.setScreenBrightness(picked);
+    if (!context.mounted) return;
+    showQzToast(
+      context,
+      err == null ? l10n.actionDone : l10n.actionFailed(err),
+      kind: err == null ? QzToastKind.ok : QzToastKind.err,
+    );
+    if (err == null) ref.invalidate(deviceStatusProvider);
   }
 }

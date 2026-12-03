@@ -10,7 +10,8 @@
 - **M0 ✅ 代码完成**：app-api `device.*` 四个只读方法 + 单测（`phase2/device-api`）。
 - **M1 ✅ 代码完成 + 真机验收**：App 设置 · 设备只读页 + 能力门控；
   app-api r19 部署 NL68K 后三项读数正确（屏幕/风扇/CPU）。
-- 待办：M2 写操作（屏幕亮度/页面、风扇曲线、CPU governor）。
+- **M2a ✅ 真机验收**：屏幕亮度写 10–100（App 滑块 + `device.screen.set`），NL68K 80→89→80。
+- 待办：M2b 屏幕页面/旋转、风扇曲线、CPU governor。
 
 ## 1. 目标
 

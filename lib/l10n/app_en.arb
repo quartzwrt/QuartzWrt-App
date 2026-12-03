@@ -336,6 +336,7 @@
   "deviceNone": "No supported device controls found on this router.",
   "deviceOff": "Off",
   "deviceEnabled": "Enabled",
+  "deviceEdit": "Edit",
   "deviceBrightness": "Brightness",
   "deviceTheme": "Theme",
   "deviceRotate": "Rotation",
