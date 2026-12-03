@@ -147,6 +147,7 @@ ANDROID_NDK_HOME=<ndk> scripts/build-native.sh
 
 - [设计规范](docs/DESIGN.md)
 - [IA v3 重构草稿](docs/REFACTOR-DRAFT.md)
+- [Phase 2 立项（设备/诊断/固件）](docs/PHASE2-PLAN.md)
 - [开发交接](docs/HANDOFF.md)
 - [变更记录](CHANGELOG.md)
 
