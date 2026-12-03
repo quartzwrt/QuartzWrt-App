@@ -119,7 +119,7 @@
 
 > 补充观察：网页 5G 模组页首屏约 5 秒才出数据（qmodem 上游 10 秒缓存），App 侧继续用 daemon `cellular` 慢车道快照，不直连整页 qmodem。真机截图含个人壁纸，**未入库**；本文只保留脱敏后的字段与数值。
 >
-> **生产热修进度（2026-12-03，v0.7.5 / build 21）**：上表 **1/2/3/6 已落地**（速率 bit/s、模组累计口径、在线/活跃、固定 5 branch + sticky 蜂窝）；模拟器连 NL68K 复验又发现并修复：
+> **生产热修进度（2026-12-03，v0.8.0 / build 22）**：上表 **1/2/3/6 已落地**（速率 bit/s、模组累计口径、在线/活跃、固定 5 branch + sticky 蜂窝）；模拟器连 NL68K 复验又发现并修复：
 >
 > 7. **空闲链路红屏（P0）**：`formatBitRate` 单位下标从 -1 起算，速率 <1000 bit/s 时 `units[-1]` 抛 `RangeError 0..2: -1`（概览/蜂窝页随机整页红屏，真机复现两次）。改为从 bps 起算，<1 Kbps 显示 `400 bps`。
 > 8. **SIM 槽位空白/错切（P0）**：`get_sim_slot` 返回 `"\n0"` 的 0 基值，旧页按字符串读 → 槽位空白、SIM1/2 都不选中；且固定发 1/2 会把 Fibocom SIM1 切到 SIM2。现按能力表 `simSlots` 判进制、显示 1/2（Quectel 1 基原样）、原样回传；app-api 白名单补 `0`（需随固件重建）。
@@ -135,7 +135,7 @@
 > 18. **P5 发布基线**：release arm64 split APK **42.2 MB**（universal 65.7 MB，-36%）；修复 `abiFilters` 与 `--split-per-abi` 冲突，CI 改为只出 arm64 split。
 > 19. **Hero 主上行**：概览 Hero 在 `wan.ifname=wwan*` 时显示 `Uplink · 5G SA`，以太网 WAN 仍显示 `WAN`；补 2 例 widget 测试。
 >
-> 生产 Flutter 代码已改（0.7.5）；app-api 白名单改动在 `QuartzWrt-Packages`，本轮未构建/部署。真机只读访问，未保存任何配置。
+> 生产 Flutter 代码已改（0.8.0）；app-api 白名单改动在 `QuartzWrt-Packages`，本轮未构建/部署。真机只读访问，未保存任何配置。
 
 ---
 

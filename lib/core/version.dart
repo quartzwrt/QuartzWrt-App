@@ -1,5 +1,5 @@
 // 版本单一来源（DESIGN §9：lib/core/version.dart；与 pubspec.yaml `version` 同步）。
 library;
 
-const String kAppVersion = '0.7.5';
-const String kAppBuild = '21';
+const String kAppVersion = '0.8.0';
+const String kAppBuild = '22';
