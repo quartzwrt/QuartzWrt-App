@@ -379,6 +379,11 @@ class AppL10nZh extends AppL10n {
   String get appsControllableIntro => '已安装且支持 App 内控制的应用；点入详情操作。';
 
   @override
+  String appsCount(int n) {
+    return '$n 个应用';
+  }
+
+  @override
   String get appsNone => '暂无支持控制的应用。';
 
   @override

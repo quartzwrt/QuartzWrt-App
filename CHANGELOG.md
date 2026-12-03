@@ -44,6 +44,8 @@ IA v3 收口版本：网络域拓扑/主上行、蜂窝四页签、设置归位�
 - **P5 发布基线**：修复 release `abiFilters` 与 `--split-per-abi` 冲突；
   CI 改为 `--split-per-abi --target-platform android-arm64`，arm64 APK
   **42.2 MB**（原 universal 65.7 MB，约 -36%）。
+- **v0.8.0 文档收口**：README 重写为 0.8.0 IA（网络拓扑/蜂窝四页签/设置归位/
+  配置审阅），截图更新为脱敏后的 v0.8.0 深色实机；Apps 计数改为 `3 apps`。
 - 测试：`displaySimSlot` 进制/换行/厂商判别、app-api 白名单正例、设置页系统入口、
   拓扑卡（上行/断网/峰值）、概览 WAN/服务 Attention、组件 golden；
   `flutter analyze --fatal-infos` 0 告警、**131 测试全绿**；NL68K 模拟器逐页复验。

@@ -386,6 +386,17 @@ class AppL10nEn extends AppL10n {
       'Installed apps with in-app control; tap for details.';
 
   @override
+  String appsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appsNone => 'No controllable apps installed.';
 
   @override

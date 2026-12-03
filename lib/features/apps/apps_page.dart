@@ -33,7 +33,7 @@ class _AppsPageState extends ConsumerState<AppsPage> {
     return Scaffold(
       appBar: QzAppBar(
         titleText: l10n.appsTitle,
-        trailingText: _seg == _Seg.apps ? '${entries.length}' : null,
+        trailingText: _seg == _Seg.apps ? l10n.appsCount(entries.length) : null,
         actions: _seg == _Seg.packages
             ? [
                 QzHeaderAction(

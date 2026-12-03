@@ -123,6 +123,7 @@
   "segApps": "应用",
   "segPackages": "软件包",
   "appsControllableIntro": "已安装且支持 App 内控制的应用；点入详情操作。",
+  "appsCount": "{n} 个应用",
   "appsNone": "暂无支持控制的应用。",
   "appsNotInstalledTitle": "未安装的应用",
   "appsNotInstalledBody": "Docker / Tailscale 等安装后将自动出现在列表（探针机制）。",

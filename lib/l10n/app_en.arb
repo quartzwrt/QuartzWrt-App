@@ -226,6 +226,14 @@
   "segApps": "Apps",
   "segPackages": "Packages",
   "appsControllableIntro": "Installed apps with in-app control; tap for details.",
+  "appsCount": "{n, plural, =1{1 app} other{{n} apps}}",
+  "@appsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "appsNone": "No controllable apps installed.",
   "appsNotInstalledTitle": "Not installed",
   "appsNotInstalledBody": "Docker, Tailscale and others appear here automatically once installed.",

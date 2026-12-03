@@ -134,6 +134,7 @@
 > 17. **设置维护组**：重启/重启服务/移除迁入独立「维护」组；连接组只保留设备与远程入口（对齐 §4.2 页面移动表）。
 > 18. **P5 发布基线**：release arm64 split APK **42.2 MB**（universal 65.7 MB，-36%）；修复 `abiFilters` 与 `--split-per-abi` 冲突，CI 改为只出 arm64 split。
 > 19. **Hero 主上行**：概览 Hero 在 `wan.ifname=wwan*` 时显示 `Uplink · 5G SA`，以太网 WAN 仍显示 `WAN`；补 2 例 widget 测试。
+> 20. **v0.8.0 文档收口**：README 重写为 0.8.0 IA（拓扑/蜂窝页签/设置归位/审阅），截图更新为脱敏 v0.8.0 深色实机；Apps 计数 `3 apps`。
 >
 > 生产 Flutter 代码已改（0.8.0）；app-api 白名单改动在 `QuartzWrt-Packages`，本轮未构建/部署。真机只读访问，未保存任何配置。
 

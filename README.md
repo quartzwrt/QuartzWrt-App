@@ -1,51 +1,161 @@
 # QuartzWrt App
 
-QuartzWrt 专属移动端（Flutter）：局域网 mDNS 自动发现、安全配对、状态展示与白名单设备控制，经 Tailscale/ZeroTier 远程管理。
+<p align="center">
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="QuartzWrt App">
+</p>
 
-**当前状态**: **v0.7.3（构建 19）** —— 发现/配对/令牌（**局域网扫描真机修复：Android MulticastLock**） · 内嵌直连（tsnet）· **路由器 tab W6.9–W6.11**（系统/接口/无线/DHCP/防火墙/管理权/挂载/计划任务/LED/静态租约/静态路由）· **蜂窝 qmodem**（信号/拨号/SIM/短信/AT/邻区/流量重置）· Dashboard 卡面与本机外观 · **概览电池卡（Photonicat，无电池设备自动隐藏）** · bandix · IPv6。W6.7 远程链路真机验收待做。设计规范 [`docs/DESIGN.md`](docs/DESIGN.md) v1.1 / UI 设计 [`docs/UI-DESIGN.md`](docs/UI-DESIGN.md) **v3.2（IA v2）**；交接见 [`docs/HANDOFF.md`](docs/HANDOFF.md)。
+<h3 align="center">QuartzWrt 路由器的 Android 伴侣应用</h3>
 
-- **远程链路（W6.5）**：路由器端 Tailscale 状态/tailnet 地址直读快照真数据（设置 →「远程访问」引导页）；手动添加 tailnet 地址（严格 pin 实测连通才保存）；概览/设置显示「局域网｜远程」识别徽标；连接传输级失败自动切换端点、回前台探测切回。
-- **内嵌直连（实验）**：`native/tailnet/` 引擎（tsnet userspace + 本地 CONNECT 代理，c-shared `libtailnet.so`，Dart FFI）——手机不装 Tailscale 客户端也能经 tailnet 远程访问路由器；无 VPN 权限/不改系统网络。开关在设置→远程访问。本地构建：`scripts/build-native.sh`（Go + NDK，产物入 `android/app/src/main/jniLibs/`）；spike 依据与选型见 `dev/spike/tailscale/RESULTS.md`，许可声明见 `THIRD_PARTY_NOTICES.md`。
+<p align="center">
+  局域网自动发现 · 安全配对 · 实时状态 · 路由器配置 · 蜂窝 / 5G · 远程访问
+</p>
 
-## 依赖与边界
+<p align="center">
+  <a href="https://github.com/quartzwrt/QuartzWrt-App/releases/latest"><img src="https://img.shields.io/github/v/release/quartzwrt/QuartzWrt-App?label=APK&color=007AFF" alt="最新版本"></a>
+  <img src="https://img.shields.io/badge/platform-Android%20arm64--v8-3DDC84" alt="Android arm64-v8a">
+  <img src="https://img.shields.io/badge/language-zh%20%7C%20en-6E6E73" alt="语言">
+</p>
 
-- 路由器侧 `quartz-app-api`（[WP-5](https://github.com/quartzwrt/QuartzWrt-Packages)）+ `quartz-daemon`；数据契约 `AGGREGATE-API v1`（与 Dashboard 同源）。
-- 接口面：ubus 对象 `quartz-app-api`（info/login/refresh/logout/status/action/devices/revoke/packages + `config.*`），HTTPS 443 `/ubus` JSON-RPC；配置面 `config.apply` + 90s 确认条（`config.rollback` 立即回滚）。
+QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt 固件使用同一套数据契约，概览卡、应用状态和蜂窝信息都与网页端 Dashboard 保持一致；不在局域网时，也可以通过 Tailscale 远程访问。
 
-## 开发（DESIGN §9-D10：WSL 内构建，与 CI 一致）
+> 当前版本 **v0.8.0（构建 22）**，仅提供 Android arm64-v8a APK，适配 QuartzWrt 固件。
+
+<p align="center">
+  <img src="docs/shots/readme/overview-dark.png" width="230" alt="概览">
+  <img src="docs/shots/readme/router-dark.png" width="230" alt="路由器">
+  <img src="docs/shots/readme/cellular-dark.png" width="230" alt="蜂窝">
+</p>
+<p align="center"><sub>概览 · 路由器 · 蜂窝（v0.8.0 截图，NLnet XiGuaPi V3；数据已脱敏）</sub></p>
+
+## 功能
+
+### 打开就能连上
+
+- **局域网自动发现**：通过 mDNS 找到同网段内运行 QuartzWrt 的路由器；也可以手动输入地址。
+- **一次配对，长期免密**：首次输入路由器 root 管理密码，之后手机使用独立令牌登录；令牌可随时在路由器上吊销。
+- **连接前可验证**：配对页展示证书指纹（SHA-256），采用 TOFU 信任模型；固件重刷导致指纹变化时会要求重新配对。
+- **远程访问**：路由器开启 Tailscale 后，在 App 里添加 tailnet 地址即可远程管理；连接失败会自动在局域网与远程端点之间切换。
+- **内嵌直连（实验）**：内置 tsnet 引擎，手机不安装 Tailscale 客户端也能经 tailnet 访问路由器，不创建系统 VPN。
+
+### 一眼看清状态
+
+- 概览与网页端 Dashboard 同源：系统负载、CPU、内存、存储、温度、网络吞吐曲线、WAN IPv4 / IPv6。
+- 蜂窝、Docker、Bandix 流量、服务与核心等卡片按设备实际安装情况显示，没有数据时也不会白屏。
+- 前台每 5 秒刷新，支持下拉刷新；切到后台停止取数，回到前台自动补取。
+
+### 手机上完成常用配置
+
+路由器 tab 收敛为网络与安全域：
+
+- **网络**：上网设备（置顶）、接口、无线、DHCP 与 DNS、静态路由
+- **安全**：防火墙区域、规则、端口转发
+- **系统类配置**：主机名 / 时区 / 日志、root 密码与 SSH、启动项、挂载点、计划任务、LED 统一在「设置 · 路由器系统」
+
+配置修改统一走「审阅变更 → 应用 → 90 秒确认」流程：保存前列出将写入的字段（敏感值打码），应用后如果无法再连上路由器，等待倒计时结束会自动回滚，也可以立即手动回滚。
+
+### 应用与软件包
+
+- 查看已安装服务状态，启动 / 停止 / 重启；Bandix 支持查看流量与限速。
+- 软件包子段支持可升级列表、一键全部升级、已安装列表、搜索与卸载，并保留最近的操作记录。
+
+<p align="center">
+  <img src="docs/shots/readme/apps-dark.png" width="300" alt="应用与软件包">
+</p>
+
+### 蜂窝 / 5G
+
+搭配 qmodem，在手机上查看和操作；蜂窝首页分为四个内部页签：
+
+- **概览**：信号质量、RSRP / RSRQ / SINR、拨号速率、模组累计流量、服务小区
+- **连接**：Radio / Cell / Connection 明细，网络偏好与邻区入口
+- **SIM 与短信**：SIM 状态与槽位、短信、SIM 切换
+- **系统**：硬件信息、AT 调试、模组维护、流量统计
+
+### 外观与语言
+
+- 深色 / 浅色 / 跟随系统；界面不透明度与模糊强度可调。
+- 支持本机壁纸，只保存在手机上，不上传路由器。
+- 简体中文 / English 切换。
+
+<p align="center">
+  <img src="docs/shots/readme/settings-dark.png" width="300" alt="设置与路由器系统">
+</p>
+<p align="center"><sub>设置 · 路由器系统与维护分组</sub></p>
+
+## 下载与安装
+
+1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `QuartzWrt-App-vX.Y.Z.apk`。
+2. 在 Android 手机上允许「安装未知来源应用」后安装。
+3. 可选：下载 `sha256sums.txt` 并校验文件完整性。
 
 ```sh
-# Flutter SDK: stable 3.47.7（与 .github/workflows/build.yml 的 FLUTTER_VERSION 对齐）
+sha256sum -c sha256sums.txt
+```
+
+**路由器侧要求**
+
+- 运行 QuartzWrt 固件，并内置 `quartz-app-api`。
+- 局域网自动发现建议使用 **QuartzWrt v0.2.2 或更新版本**（app-api r16 起修复了 mDNS 宣告）。
+- 旧固件仍可在 App 中通过「按地址添加」手动连接。
+
+## 快速开始
+
+1. 手机连接到路由器的 Wi-Fi，或与路由器在同一局域网。
+2. 打开浏览器访问 `http://192.168.1.1`，在 LuCI 中设置 root 管理密码（首次使用必须设置）。
+3. 打开 App，等待自动发现路由器；如果列表为空，点「按地址添加」输入 `192.168.1.1`。
+4. 点「配对」，输入刚才设置的 root 密码。配对成功后即可进入概览。
+5. 需要远程管理时：在路由器上启用 Tailscale，再在 App 的「设置 → 远程访问」中添加 tailnet 地址。
+
+> 配对后手机使用独立令牌，不依赖路由器密码长期登录；可在路由器或 App 的已配对设备列表中吊销令牌。
+
+## 常见问题
+
+**扫描不到路由器？**
+
+- 确认手机与路由器在同一网段，且路由器没有开启 AP 隔离 / 客户端隔离。
+- 确认固件包含 app-api r16 或更新版本；旧固件请手动添加地址。
+- 部分 Android 系统会限制组播。v0.7.2 已处理 Wi-Fi 组播锁；若仍失败，可以尝试关闭再打开 Wi-Fi 后重新扫描。
+
+**配对失败？**
+
+- 确认路由器已设置 root 密码，且 `https://192.168.1.1` 可以打开。
+- 如果最近重刷过固件，证书指纹会变化，需要在 App 中删除旧设备后重新配对。
+
+**远程访问连不上？**
+
+- 确认路由器上的 Tailscale 在线，且手机与路由器在同一个 tailnet。
+- 在「设置 → 远程访问」中确认地址已保存并通过连通性测试。
+
+## 开发
+
+技术栈：Flutter + Riverpod + go_router + dio；凭据存储在 `flutter_secure_storage`，mDNS 使用 `multicast_dns`。
+
+```sh
 flutter pub get
 flutter analyze
 flutter test
-flutter build apk --release        # 需要本机 Android SDK/JDK；CI 亦有此步
+flutter build apk --release --split-per-abi --target-platform android-arm64
 ```
 
-- 真机/模拟器调试：Windows 侧 Android Studio 或真机安装 `build/app/outputs/flutter-apk/` 产物（WSL 内 AVD 走查记录见 `design/shots/emu-w65/`）。
-- VM 联调：`QuartzWrt-Builder/scripts/test-in-vm.sh --detach`（宿主 8443→VM:443 即 API）。
-- 内嵌引擎构建：`ANDROID_NDK_HOME=<ndk> scripts/build-native.sh`（缺省 arm64-v8a + x86_64）；本地 E2E 工具见 `native/tailnet/e2e/`（headscale + mock 路由器）。
+内嵌 tsnet 引擎需要 Go 与 Android NDK：
 
-## 目录
-
-```
-lib/
-├── main.dart        # 应用入口
-├── core/            # 主题 token（与 WP-2 同源）/ 版本单一来源
-├── api/             # transport（dio+信封解析）/ 端点与故障切换 / 模型 / config.* / luci.*
-├── auth/            # 配对（TOFU+pin）/ 令牌（单飞刷新）
-├── discovery/       # mDNS 发现
-├── storage/         # 路由器注册表 + 令牌安全存储
-├── state/           # Riverpod providers（端点/令牌/快照轮询/外观）
-├── features/        # tab：overview / router / apps / cellular（条件）/ settings（含远程访问 ⑬）/ shell
-├── widgets/         # Quartz 通用组件（卡片/状态点/Segment/确认层）
-└── l10n/            # arb（en/zh）+ 生成物
-design/              # 设计预览 + 截图脚本（shot.py / gen_icons.py）
-dev/spike/tailscale/ # 内嵌 tailscale spike（probe / androidlib / cmdlib / RESULTS.md）
-tool/e2e_vm.dart     # 对 VM 真固件的端到端链路验证
+```sh
+ANDROID_NDK_HOME=<ndk> scripts/build-native.sh
 ```
 
-## 发布
+更多文档：
 
-- CI：push/PR → analyze + test；tag `v*` 或手动 → release APK 附件到 GitHub Release。
-- 签名：仓库 Secrets（`KEYSTORE_BASE64/KEY_ALIAS/KEY_PASSWORD/STORE_PASSWORD`）存在即用；缺席回落 debug 签名（仅内部验证）。
+- [设计规范](docs/DESIGN.md)
+- [IA v3 重构草稿](docs/REFACTOR-DRAFT.md)
+- [开发交接](docs/HANDOFF.md)
+- [变更记录](CHANGELOG.md)
+
+## 相关仓库
+
+| 仓库 | 说明 |
+| :--- | :--- |
+| [QuartzWrt-Builder](https://github.com/quartzwrt/QuartzWrt-Builder) | 固件构建、设备适配与发布 |
+| [QuartzWrt-Packages](https://github.com/quartzwrt/QuartzWrt-Packages) | 主题、Dashboard、daemon 与 app-api |
+| [QuartzWrt-ThirdParty](https://github.com/quartzwrt/QuartzWrt-ThirdParty) | 第三方插件收集与适配 |
+
+第三方组件与许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

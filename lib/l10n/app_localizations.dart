@@ -775,6 +775,12 @@ abstract class AppL10n {
   /// **'Installed apps with in-app control; tap for details.'**
   String get appsControllableIntro;
 
+  /// No description provided for @appsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 app} other{{n} apps}}'**
+  String appsCount(int n);
+
   /// No description provided for @appsNone.
   ///
   /// In en, this message translates to:
