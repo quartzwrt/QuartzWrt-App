@@ -110,6 +110,16 @@
   "batteryStatusDischarging": "Discharging",
   "batteryStatusFull": "Full",
   "batteryStatusUnknown": "Unknown",
+  "processesTitle": "Processes",
+  "processesEmpty": "No processes returned.",
+  "processesCount": "{n} processes",
+  "@processesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "wifiScanEntry": "Channel analysis",
   "wifiScanTitle": "Channel analysis",
   "wifiScanHint": "Scanning briefly interrupts Wi-Fi; run only when needed.",

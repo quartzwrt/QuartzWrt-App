@@ -219,6 +219,17 @@ class AppL10nZh extends AppL10n {
   String get batteryStatusUnknown => '未知';
 
   @override
+  String get processesTitle => '进程';
+
+  @override
+  String get processesEmpty => '未返回进程。';
+
+  @override
+  String processesCount(int n) {
+    return '$n 个进程';
+  }
+
+  @override
   String get wifiScanEntry => '信道分析';
 
   @override

@@ -223,6 +223,17 @@ class AppL10nEn extends AppL10n {
   String get batteryStatusUnknown => 'Unknown';
 
   @override
+  String get processesTitle => 'Processes';
+
+  @override
+  String get processesEmpty => 'No processes returned.';
+
+  @override
+  String processesCount(int n) {
+    return '$n processes';
+  }
+
+  @override
   String get wifiScanEntry => 'Channel analysis';
 
   @override

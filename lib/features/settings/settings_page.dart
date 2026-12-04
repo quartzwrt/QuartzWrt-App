@@ -126,6 +126,10 @@ class SettingsPage extends ConsumerWidget {
                   subtitle: l10n.routerEntryLedSub,
                   onTap: () => context.push('/router/led'),
                 ),
+                QzListRow(
+                  title: l10n.processesTitle,
+                  onTap: () => context.push('/settings/processes'),
+                ),
               ],
             ),
             if (deviceBits.isNotEmpty) ...[

@@ -16,7 +16,8 @@
 - **M2d ✅ 真机验收**：风扇曲线 start_temp 25→30→25（PWM 111→恢复 159）；CPU governor schedutil→ondemand→schedutil（温度 31.9–32.5°C）。
 - **M3 ✅ 真机验收**：Ping / Traceroute / Nslookup 均返回；注入/范围校验单测覆盖。
 - **M4 ✅ 真机验收**：信道分析页扫描到 10 个邻区；2.4/5/6 GHz 按 mhz 判定。
-- 待办：M5 进程列表 + 固件状态/备份。
+- **M5a ✅ 真机验收**：进程表 148 条（ps w，只读，无 kill）。
+- 待办：M5b 固件状态/备份（接 WP-9 OTA）。
 
 ## 1. 目标
 

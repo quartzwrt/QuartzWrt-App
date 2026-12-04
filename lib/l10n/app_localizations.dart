@@ -493,6 +493,24 @@ abstract class AppL10n {
   /// **'Unknown'**
   String get batteryStatusUnknown;
 
+  /// No description provided for @processesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processes'**
+  String get processesTitle;
+
+  /// No description provided for @processesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No processes returned.'**
+  String get processesEmpty;
+
+  /// No description provided for @processesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} processes'**
+  String processesCount(int n);
+
   /// No description provided for @wifiScanEntry.
   ///
   /// In en, this message translates to:

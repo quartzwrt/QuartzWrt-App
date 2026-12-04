@@ -26,6 +26,8 @@
 - **M4 无线信道扫描**：app-api `wifi.scan`（iwinfo ubus、设备名白名单、
   15s/100 条上限、按信号排序）；App 无线 · 信道分析页（需用户点按）。
   NL68K 实测 10 个邻区；按中心频率修正 2.4/5/6 GHz 标签。
+- **M5a 进程列表**：app-api `system.processes`（`ps w` 只读，最多 500 行，
+  无 kill）；App 设置 · 路由器系统 · Processes。NL68K 实测 148 个进程。
 
 ## 0.8.0 — 2026-12-03
 
