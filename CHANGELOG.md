@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased — Phase 2
+## 0.9.0 — 2026-12-05
+
+Phase 2 设备/诊断版本：屏幕/风扇/CPU 读写、Ping/Traceroute/Nslookup、
+无线信道分析、进程列表、固件状态。配套 app-api **r30**。
 
 - **M0 后端**：app-api 新增 `device.caps` / `device.screen.get` /
   `device.fan.get` / `device.cpufreq.get`（UCI + sysfs 只读，能力缺失

@@ -18,14 +18,14 @@
 
 QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt 固件使用同一套数据契约，概览卡、应用状态和蜂窝信息都与网页端 Dashboard 保持一致；不在局域网时，也可以通过 Tailscale 远程访问。
 
-> 当前版本 **v0.8.0（构建 22）**，仅提供 Android arm64-v8a APK，适配 QuartzWrt 固件。
+> 当前版本 **v0.9.0（构建 23）**，仅提供 Android arm64-v8a APK，适配 QuartzWrt 固件。
 
 <p align="center">
   <img src="docs/shots/readme/overview-dark.png" width="230" alt="概览">
   <img src="docs/shots/readme/router-dark.png" width="230" alt="路由器">
   <img src="docs/shots/readme/cellular-dark.png" width="230" alt="蜂窝">
 </p>
-<p align="center"><sub>概览 · 路由器 · 蜂窝（v0.8.0 截图，NLnet XiGuaPi V3；数据已脱敏）</sub></p>
+<p align="center"><sub>概览 · 路由器 · 蜂窝（界面截图，NLnet XiGuaPi V3；数据已脱敏）</sub></p>
 
 ## 功能
 
@@ -70,6 +70,24 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 - **连接**：Radio / Cell / Connection 明细，网络偏好与邻区入口
 - **SIM 与短信**：SIM 状态与槽位、短信、SIM 切换
 - **系统**：硬件信息、AT 调试、模组维护、流量统计
+
+### 设备控制（Phase 2）
+
+- **屏幕显示**：亮度、主题、旋转、显示页面与夜间模式（按机型能力显示）。
+- **风扇控制**：起始/全速温度、起始/最大转速；写入失败自动回退最大 PWM。
+- **CPU 频率**：governor 选择，显示当前/最低/最高频率与可用策略。
+- 无对应硬件的设备整组隐藏。
+
+### 网络诊断与信道分析
+
+- **Ping / Traceroute / Nslookup**：路由器侧执行，带超时与输出上限。
+- **信道分析**：扫描周边 2.4/5/6 GHz 网络，显示信道、宽度、加密与信号强度
+  （需手动触发，扫描会短暂影响无线）。
+
+### 进程与固件状态
+
+- **进程列表**：只读 PID/用户/状态/内存/命令，不提供 kill。
+- **固件状态**：发行版、版本、修订、target 与 OTA 源（只读，不含刷机）。
 
 ### 外观与语言
 
