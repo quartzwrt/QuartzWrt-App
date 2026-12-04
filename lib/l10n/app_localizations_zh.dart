@@ -219,6 +219,47 @@ class AppL10nZh extends AppL10n {
   String get batteryStatusUnknown => '未知';
 
   @override
+  String get networkDiagnostics => '网络诊断';
+
+  @override
+  String get routerGroupTools => '工具';
+
+  @override
+  String get diagnosticsPing => 'Ping';
+
+  @override
+  String get diagnosticsTraceroute => '路由追踪';
+
+  @override
+  String get diagnosticsNslookup => '域名解析';
+
+  @override
+  String get diagnosticsHost => '主机';
+
+  @override
+  String get diagnosticsHostHint => 'IP 地址或域名';
+
+  @override
+  String get diagnosticsRun => '运行';
+
+  @override
+  String get diagnosticsRunning => '运行中…';
+
+  @override
+  String get diagnosticsOutput => '输出';
+
+  @override
+  String get diagnosticsEmpty => '运行一次诊断以查看输出。';
+
+  @override
+  String get diagnosticsTruncated => '输出已截断。';
+
+  @override
+  String diagnosticsExit(int code, int ms) {
+    return '退出码 $code · $ms ms';
+  }
+
+  @override
   String get networkCardTitle => '网络 · WAN';
 
   @override

@@ -27,6 +27,7 @@ import 'features/overview/overview_page.dart';
 import 'features/router/admin_page.dart';
 import 'features/router/cron_page.dart';
 import 'features/router/dhcp_page.dart';
+import 'features/router/diagnostics_page.dart';
 import 'features/router/firewall_page.dart';
 import 'features/router/init_page.dart';
 import 'features/router/interfaces_page.dart';
@@ -162,6 +163,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/router/admin',
         pageBuilder: (_, s) => _fadeUpPage(s, const AdminPage()),
+      ),
+      GoRoute(
+        path: '/router/diagnostics',
+        pageBuilder: (_, s) => _fadeUpPage(s, const DiagnosticsPage()),
       ),
       GoRoute(
         path: '/router/firewall',

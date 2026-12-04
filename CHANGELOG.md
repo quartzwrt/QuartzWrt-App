@@ -20,6 +20,9 @@
 - **M2d 风扇/CPU 写**：`device.fan.set`（曲线/转速，失败 PWM=255 兜底）与
   `device.cpufreq.set`（governor/min/max，UCI+sysfs，失败回滚）；App 加风扇
   曲线与 governor 编辑。NL68K 实测 start_temp 25→30→25、schedutil→ondemand→schedutil。
+- **M3 网络诊断**：app-api `diagnostics.ping/traceroute/nslookup`（host/server
+  白名单、argv 执行、15s/64KiB 上限、/bin 绝对路径兜底）；App 路由器 · 工具 ·
+  网络诊断页。NL68K 实测 ping/traceroute/本机解析全部返回。
 
 ## 0.8.0 — 2026-12-03
 

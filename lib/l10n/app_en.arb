@@ -110,6 +110,29 @@
   "batteryStatusDischarging": "Discharging",
   "batteryStatusFull": "Full",
   "batteryStatusUnknown": "Unknown",
+  "networkDiagnostics": "Network diagnostics",
+  "routerGroupTools": "Tools",
+  "diagnosticsPing": "Ping",
+  "diagnosticsTraceroute": "Traceroute",
+  "diagnosticsNslookup": "Nslookup",
+  "diagnosticsHost": "Host",
+  "diagnosticsHostHint": "IP address or hostname",
+  "diagnosticsRun": "Run",
+  "diagnosticsRunning": "Running…",
+  "diagnosticsOutput": "Output",
+  "diagnosticsEmpty": "Run a diagnostic to see output.",
+  "diagnosticsTruncated": "Output truncated.",
+  "diagnosticsExit": "Exit {code} · {ms} ms",
+  "@diagnosticsExit": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
   "networkCardTitle": "Network · WAN",
   "networkTopologyTitle": "Network topology",
   "networkPrimaryUplink": "Primary uplink",

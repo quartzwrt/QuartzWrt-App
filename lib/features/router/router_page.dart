@@ -82,6 +82,14 @@ class RouterPage extends ConsumerWidget {
         route: '/router/firewall',
       ),
     ];
+    final tools = <_Entry>[
+      _Entry(
+        icon: QzIcons.networkConfig,
+        title: l10n.networkDiagnostics,
+        subtitle: l10n.diagnosticsHostHint,
+        route: '/router/diagnostics',
+      ),
+    ];
 
     return Scaffold(
       appBar: QzAppBar(
@@ -106,6 +114,8 @@ class RouterPage extends ConsumerWidget {
             _group(context, network),
             QzSectionLabel(l10n.routerGroupSecurity),
             _group(context, security),
+            QzSectionLabel(l10n.routerGroupTools),
+            _group(context, tools),
             const SizedBox(height: 8),
           ],
         ),

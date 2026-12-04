@@ -493,6 +493,84 @@ abstract class AppL10n {
   /// **'Unknown'**
   String get batteryStatusUnknown;
 
+  /// No description provided for @networkDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Network diagnostics'**
+  String get networkDiagnostics;
+
+  /// No description provided for @routerGroupTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get routerGroupTools;
+
+  /// No description provided for @diagnosticsPing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping'**
+  String get diagnosticsPing;
+
+  /// No description provided for @diagnosticsTraceroute.
+  ///
+  /// In en, this message translates to:
+  /// **'Traceroute'**
+  String get diagnosticsTraceroute;
+
+  /// No description provided for @diagnosticsNslookup.
+  ///
+  /// In en, this message translates to:
+  /// **'Nslookup'**
+  String get diagnosticsNslookup;
+
+  /// No description provided for @diagnosticsHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get diagnosticsHost;
+
+  /// No description provided for @diagnosticsHostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'IP address or hostname'**
+  String get diagnosticsHostHint;
+
+  /// No description provided for @diagnosticsRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get diagnosticsRun;
+
+  /// No description provided for @diagnosticsRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running…'**
+  String get diagnosticsRunning;
+
+  /// No description provided for @diagnosticsOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get diagnosticsOutput;
+
+  /// No description provided for @diagnosticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a diagnostic to see output.'**
+  String get diagnosticsEmpty;
+
+  /// No description provided for @diagnosticsTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Output truncated.'**
+  String get diagnosticsTruncated;
+
+  /// No description provided for @diagnosticsExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit {code} · {ms} ms'**
+  String diagnosticsExit(int code, int ms);
+
   /// No description provided for @networkCardTitle.
   ///
   /// In en, this message translates to:

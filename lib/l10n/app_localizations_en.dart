@@ -223,6 +223,47 @@ class AppL10nEn extends AppL10n {
   String get batteryStatusUnknown => 'Unknown';
 
   @override
+  String get networkDiagnostics => 'Network diagnostics';
+
+  @override
+  String get routerGroupTools => 'Tools';
+
+  @override
+  String get diagnosticsPing => 'Ping';
+
+  @override
+  String get diagnosticsTraceroute => 'Traceroute';
+
+  @override
+  String get diagnosticsNslookup => 'Nslookup';
+
+  @override
+  String get diagnosticsHost => 'Host';
+
+  @override
+  String get diagnosticsHostHint => 'IP address or hostname';
+
+  @override
+  String get diagnosticsRun => 'Run';
+
+  @override
+  String get diagnosticsRunning => 'Running…';
+
+  @override
+  String get diagnosticsOutput => 'Output';
+
+  @override
+  String get diagnosticsEmpty => 'Run a diagnostic to see output.';
+
+  @override
+  String get diagnosticsTruncated => 'Output truncated.';
+
+  @override
+  String diagnosticsExit(int code, int ms) {
+    return 'Exit $code · $ms ms';
+  }
+
+  @override
   String get networkCardTitle => 'Network · WAN';
 
   @override
