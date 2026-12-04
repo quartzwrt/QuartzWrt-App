@@ -219,6 +219,30 @@ class AppL10nZh extends AppL10n {
   String get batteryStatusUnknown => '未知';
 
   @override
+  String get firmwareTitle => '固件';
+
+  @override
+  String get firmwareDescription => '描述';
+
+  @override
+  String get firmwareDistribution => '发行版';
+
+  @override
+  String get firmwareRelease => '版本';
+
+  @override
+  String get firmwareRevision => '修订';
+
+  @override
+  String get firmwareTarget => '目标平台';
+
+  @override
+  String get firmwareOtaUrl => 'OTA 源';
+
+  @override
+  String get firmwareNoData => '固件信息不可用。';
+
+  @override
   String get processesTitle => '进程';
 
   @override

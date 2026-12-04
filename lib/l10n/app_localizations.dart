@@ -493,6 +493,54 @@ abstract class AppL10n {
   /// **'Unknown'**
   String get batteryStatusUnknown;
 
+  /// No description provided for @firmwareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware'**
+  String get firmwareTitle;
+
+  /// No description provided for @firmwareDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get firmwareDescription;
+
+  /// No description provided for @firmwareDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution'**
+  String get firmwareDistribution;
+
+  /// No description provided for @firmwareRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Release'**
+  String get firmwareRelease;
+
+  /// No description provided for @firmwareRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision'**
+  String get firmwareRevision;
+
+  /// No description provided for @firmwareTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get firmwareTarget;
+
+  /// No description provided for @firmwareOtaUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'OTA source'**
+  String get firmwareOtaUrl;
+
+  /// No description provided for @firmwareNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware information is unavailable.'**
+  String get firmwareNoData;
+
   /// No description provided for @processesTitle.
   ///
   /// In en, this message translates to:

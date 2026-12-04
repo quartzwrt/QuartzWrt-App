@@ -223,6 +223,30 @@ class AppL10nEn extends AppL10n {
   String get batteryStatusUnknown => 'Unknown';
 
   @override
+  String get firmwareTitle => 'Firmware';
+
+  @override
+  String get firmwareDescription => 'Description';
+
+  @override
+  String get firmwareDistribution => 'Distribution';
+
+  @override
+  String get firmwareRelease => 'Release';
+
+  @override
+  String get firmwareRevision => 'Revision';
+
+  @override
+  String get firmwareTarget => 'Target';
+
+  @override
+  String get firmwareOtaUrl => 'OTA source';
+
+  @override
+  String get firmwareNoData => 'Firmware information is unavailable.';
+
+  @override
   String get processesTitle => 'Processes';
 
   @override

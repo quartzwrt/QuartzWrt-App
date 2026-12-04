@@ -159,6 +159,10 @@ class SettingsPage extends ConsumerWidget {
                   onTap: () => _restartService(context, ref, snap),
                 ),
                 QzListRow(
+                  title: l10n.firmwareTitle,
+                  onTap: () => context.push('/settings/firmware'),
+                ),
+                QzListRow(
                   title: l10n.removeRouterBtn,
                   danger: true,
                   onTap: () =>

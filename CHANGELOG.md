@@ -28,6 +28,9 @@
   NL68K 实测 10 个邻区；按中心频率修正 2.4/5/6 GHz 标签。
 - **M5a 进程列表**：app-api `system.processes`（`ps w` 只读，最多 500 行，
   无 kill）；App 设置 · 路由器系统 · Processes。NL68K 实测 148 个进程。
+- **M5b 固件状态（只读）**：app-api `firmware.status`（quartz-release /
+  openwrt_release / OTA 源）；App 设置 · 维护 · Firmware，长描述与 OTA URL
+  换行展示。备份/刷机仍留 WP-9 高危流程。
 
 ## 0.8.0 — 2026-12-03
 
