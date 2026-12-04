@@ -19,7 +19,8 @@
 - **M5a ✅ 真机验收**：进程表 148 条（ps w，只读，无 kill）。
 - **M5b ✅ 固件状态只读**：描述/发行版/版本/修订/target/OTA 源；备份与刷机未做（高危，接 WP-9）。
 - **Phase 2 只读回归 20/20 PASS**（NL68K，2026-12-04）：`dev/accept-phase2.sh`，覆盖 device.* / diagnostics.* / wifi.scan / system.processes / firmware.status，不调用写方法。
-- 剩余：固件备份/刷机（WP-9 高危专项）与 r29 正式 feed/镜像发布。
+- 包：**r30**（含 device/诊断/扫描/进程/固件状态 + 0 基 SIM 槽位修复），已热装 NL68K 并回归 20/20。
+- 剩余：固件备份/刷机（WP-9 高危专项）与 r30 正式 feed/镜像发布。
 
 ## 1. 目标
 
