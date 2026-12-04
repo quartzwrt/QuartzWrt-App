@@ -578,6 +578,22 @@ class AppL10nEn extends AppL10n {
   String get deviceEdit => 'Edit';
 
   @override
+  String get deviceInvalidRange =>
+      'Full-speed temperature must exceed start; start speed cannot exceed max.';
+
+  @override
+  String get deviceStartTemp => 'Start temperature';
+
+  @override
+  String get deviceFullSpeedTemp => 'Full-speed temperature';
+
+  @override
+  String get deviceStartSpeed => 'Start speed';
+
+  @override
+  String get deviceMaxSpeed => 'Max speed';
+
+  @override
   String get deviceBrightness => 'Brightness';
 
   @override

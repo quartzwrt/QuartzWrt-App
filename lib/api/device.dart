@@ -210,6 +210,42 @@ class DeviceClient {
   Future<String?> setScreenBrightness(int brightness) =>
       setScreen(brightness: brightness);
 
+  Future<String?> setFan({
+    bool? enabled,
+    int? startTemp,
+    int? fullSpeedTemp,
+    int? startSpeed,
+    int? maxSpeed,
+    int? hysteresis,
+    int? interval,
+  }) async {
+    final args = <String, dynamic>{};
+    if (enabled != null) args['enabled'] = enabled;
+    if (startTemp != null) args['start_temp'] = startTemp;
+    if (fullSpeedTemp != null) args['full_speed_temp'] = fullSpeedTemp;
+    if (startSpeed != null) args['start_speed'] = startSpeed;
+    if (maxSpeed != null) args['max_speed'] = maxSpeed;
+    if (hysteresis != null) args['hysteresis'] = hysteresis;
+    if (interval != null) args['interval'] = interval;
+    if (args.isEmpty) return null;
+    final r = await _tm.call('device.fan.set', args);
+    return r.ok ? null : (r.error?.message ?? 'failed');
+  }
+
+  Future<String?> setCpufreq({
+    String? governor,
+    int? minKHz,
+    int? maxKHz,
+  }) async {
+    final args = <String, dynamic>{};
+    if (governor != null) args['governor'] = governor;
+    if (minKHz != null) args['min_khz'] = minKHz;
+    if (maxKHz != null) args['max_khz'] = maxKHz;
+    if (args.isEmpty) return null;
+    final r = await _tm.call('device.cpufreq.set', args);
+    return r.ok ? null : (r.error?.message ?? 'failed');
+  }
+
   Future<DeviceStatus?> status() async {
     final c = await caps();
     if (c == null || !c.anySupported) return null;

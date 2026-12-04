@@ -1105,6 +1105,36 @@ abstract class AppL10n {
   /// **'Edit'**
   String get deviceEdit;
 
+  /// No description provided for @deviceInvalidRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-speed temperature must exceed start; start speed cannot exceed max.'**
+  String get deviceInvalidRange;
+
+  /// No description provided for @deviceStartTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Start temperature'**
+  String get deviceStartTemp;
+
+  /// No description provided for @deviceFullSpeedTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-speed temperature'**
+  String get deviceFullSpeedTemp;
+
+  /// No description provided for @deviceStartSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Start speed'**
+  String get deviceStartSpeed;
+
+  /// No description provided for @deviceMaxSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Max speed'**
+  String get deviceMaxSpeed;
+
   /// No description provided for @deviceBrightness.
   ///
   /// In en, this message translates to:

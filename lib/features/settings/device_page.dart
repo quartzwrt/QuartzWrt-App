@@ -44,9 +44,9 @@ class DevicePage extends ConsumerWidget {
           final cards = <Widget>[
             if (s.screen?.supported == true)
               _screen(context, ref, l10n, s.screen!),
-            if (s.fan?.supported == true) _fan(context, l10n, s.fan!),
+            if (s.fan?.supported == true) _fan(context, ref, l10n, s.fan!),
             if (s.cpufreq?.supported == true)
-              _cpufreq(context, l10n, s.cpufreq!),
+              _cpufreq(context, ref, l10n, s.cpufreq!),
           ];
           return ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -96,7 +96,7 @@ class DevicePage extends ConsumerWidget {
     );
   }
 
-  Widget _fan(BuildContext context, AppL10n l10n, DeviceFan f) {
+  Widget _fan(BuildContext context, WidgetRef ref, AppL10n l10n, DeviceFan f) {
     final temp = f.tempC > 0 ? '${f.tempC.toStringAsFixed(1)} °C' : '—';
     final pwm = f.pwmMax > 0 ? '${f.pwm} / ${f.pwmMax}' : '${f.pwm}';
     final curve = (f.startTemp > 0 || f.fullSpeedTemp > 0)
@@ -107,6 +107,10 @@ class DevicePage extends ConsumerWidget {
         : '—';
     return QuartzCard(
       title: l10n.fanControl,
+      trailing: QzHeaderAction(
+        label: l10n.deviceEdit,
+        onTap: () => _editFan(context, ref, f),
+      ),
       child: Column(
         children: [
           KvRow(
@@ -125,11 +129,20 @@ class DevicePage extends ConsumerWidget {
     );
   }
 
-  Widget _cpufreq(BuildContext context, AppL10n l10n, DeviceCpufreq c) {
+  Widget _cpufreq(
+    BuildContext context,
+    WidgetRef ref,
+    AppL10n l10n,
+    DeviceCpufreq c,
+  ) {
     String mhz(int khz) =>
         khz > 0 ? '${(khz / 1000).toStringAsFixed(0)} MHz' : '—';
     return QuartzCard(
       title: l10n.cpuFrequency,
+      trailing: QzHeaderAction(
+        label: l10n.deviceEdit,
+        onTap: () => _editCpufreq(context, ref, c),
+      ),
       child: Column(
         children: [
           KvRow(
@@ -303,6 +316,246 @@ class DevicePage extends ConsumerWidget {
         picked.pages.join(',') == s.pages.join(',')) {
       return;
     }
+    showQzToast(
+      context,
+      err == null ? l10n.actionDone : l10n.actionFailed(err),
+      kind: err == null ? QzToastKind.ok : QzToastKind.err,
+    );
+    if (err == null) ref.invalidate(deviceStatusProvider);
+  }
+
+  Future<void> _editFan(
+    BuildContext context,
+    WidgetRef ref,
+    DeviceFan f,
+  ) async {
+    final l10n = AppL10n.of(context);
+    var startTemp = f.startTemp.clamp(0, 100).toDouble();
+    var fullTemp = f.fullSpeedTemp.clamp(1, 120).toDouble();
+    var startSpeed = f.startSpeed.clamp(0, 255).toDouble();
+    var maxSpeed = f.maxSpeed.clamp(0, 255).toDouble();
+    final picked =
+        await showQzSheet<
+          ({int startTemp, int fullSpeedTemp, int startSpeed, int maxSpeed})
+        >(
+          context,
+          builder: (ctx) => StatefulBuilder(
+            builder: (ctx, setSheet) {
+              final t = QuartzTokens.of(ctx);
+              final valid = fullTemp > startTemp && startSpeed <= maxSpeed;
+              Widget slider(
+                String label,
+                double value,
+                double min,
+                double max,
+                ValueChanged<double> onChanged, {
+                String unit = '',
+              }) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: QuartzType.label.copyWith(color: t.muted),
+                        ),
+                      ),
+                      Text(
+                        '${value.round()}$unit',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          color: t.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                  QzSlider(
+                    value: value,
+                    min: min,
+                    max: max,
+                    onChanged: onChanged,
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              );
+              return SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.fanControl,
+                        textAlign: TextAlign.center,
+                        style: QuartzType.heroTitle.copyWith(color: t.text),
+                      ),
+                      const SizedBox(height: 10),
+                      slider(
+                        l10n.deviceStartTemp,
+                        startTemp,
+                        0,
+                        60,
+                        (v) => setSheet(() => startTemp = v),
+                        unit: ' °C',
+                      ),
+                      slider(
+                        l10n.deviceFullSpeedTemp,
+                        fullTemp,
+                        20,
+                        100,
+                        (v) => setSheet(() => fullTemp = v),
+                        unit: ' °C',
+                      ),
+                      slider(
+                        l10n.deviceStartSpeed,
+                        startSpeed,
+                        0,
+                        255,
+                        (v) => setSheet(() => startSpeed = v),
+                      ),
+                      slider(
+                        l10n.deviceMaxSpeed,
+                        maxSpeed,
+                        0,
+                        255,
+                        (v) => setSheet(() => maxSpeed = v),
+                      ),
+                      if (!valid)
+                        Text(
+                          l10n.deviceInvalidRange,
+                          style: QuartzType.caption.copyWith(color: t.err),
+                        ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: QzButton(
+                              label: l10n.cancel,
+                              kind: QzButtonKind.plain,
+                              onPressed: () => Navigator.of(ctx).pop(),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: QzButton(
+                              label: l10n.save,
+                              onPressed: valid
+                                  ? () => Navigator.of(ctx).pop((
+                                      startTemp: startTemp.round(),
+                                      fullSpeedTemp: fullTemp.round(),
+                                      startSpeed: startSpeed.round(),
+                                      maxSpeed: maxSpeed.round(),
+                                    ))
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+    if (picked == null || !context.mounted) return;
+    final client = ref.read(deviceClientProvider);
+    if (client == null) return;
+    final err = await client.setFan(
+      startTemp: picked.startTemp != f.startTemp ? picked.startTemp : null,
+      fullSpeedTemp: picked.fullSpeedTemp != f.fullSpeedTemp
+          ? picked.fullSpeedTemp
+          : null,
+      startSpeed: picked.startSpeed != f.startSpeed ? picked.startSpeed : null,
+      maxSpeed: picked.maxSpeed != f.maxSpeed ? picked.maxSpeed : null,
+    );
+    if (!context.mounted) return;
+    showQzToast(
+      context,
+      err == null ? l10n.actionDone : l10n.actionFailed(err),
+      kind: err == null ? QzToastKind.ok : QzToastKind.err,
+    );
+    if (err == null) ref.invalidate(deviceStatusProvider);
+  }
+
+  Future<void> _editCpufreq(
+    BuildContext context,
+    WidgetRef ref,
+    DeviceCpufreq c,
+  ) async {
+    final l10n = AppL10n.of(context);
+    final values = c.available.isEmpty
+        ? [if (c.governor.isNotEmpty) c.governor]
+        : c.available;
+    var governor = values.contains(c.governor)
+        ? c.governor
+        : (values.isEmpty ? c.governor : values.first);
+    final picked = await showQzSheet<String>(
+      context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          final t = QuartzTokens.of(ctx);
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.cpuFrequency,
+                  textAlign: TextAlign.center,
+                  style: QuartzType.heroTitle.copyWith(color: t.text),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.deviceGovernor,
+                  style: QuartzType.label.copyWith(color: t.muted),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final g in values)
+                      QzChoiceChip(
+                        label: g,
+                        selected: governor == g,
+                        onTap: () => setSheet(() => governor = g),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: QzButton(
+                        label: l10n.cancel,
+                        kind: QzButtonKind.plain,
+                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: QzButton(
+                        label: l10n.save,
+                        onPressed: () => Navigator.of(ctx).pop(governor),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (picked == null || picked == c.governor || !context.mounted) return;
+    final client = ref.read(deviceClientProvider);
+    if (client == null) return;
+    final err = await client.setCpufreq(governor: picked);
+    if (!context.mounted) return;
     showQzToast(
       context,
       err == null ? l10n.actionDone : l10n.actionFailed(err),

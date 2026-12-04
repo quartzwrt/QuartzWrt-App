@@ -561,6 +561,21 @@ class AppL10nZh extends AppL10n {
   String get deviceEdit => '编辑';
 
   @override
+  String get deviceInvalidRange => '全速温度必须高于起始温度；起始转速不能超过最大转速。';
+
+  @override
+  String get deviceStartTemp => '起始温度';
+
+  @override
+  String get deviceFullSpeedTemp => '全速温度';
+
+  @override
+  String get deviceStartSpeed => '起始转速';
+
+  @override
+  String get deviceMaxSpeed => '最大转速';
+
+  @override
   String get deviceBrightness => '亮度';
 
   @override

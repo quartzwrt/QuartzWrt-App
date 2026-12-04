@@ -17,6 +17,9 @@
   dark→light→dark，旋转保持 180°。
 - **M2c 屏幕页面**：`device.screen.set` 支持 pages(overview/network/cellular/
   system，非空/去重/白名单)；App 多选页签；NL68K 实测 4→3→4 页面恢复。
+- **M2d 风扇/CPU 写**：`device.fan.set`（曲线/转速，失败 PWM=255 兜底）与
+  `device.cpufreq.set`（governor/min/max，UCI+sysfs，失败回滚）；App 加风扇
+  曲线与 governor 编辑。NL68K 实测 start_temp 25→30→25、schedutil→ondemand→schedutil。
 
 ## 0.8.0 — 2026-12-03
 

@@ -13,7 +13,8 @@
 - **M2a ✅ 真机验收**：屏幕亮度写 10–100（App 滑块 + `device.screen.set`），NL68K 80→89→80。
 - **M2b ✅ 真机验收**：主题 light/dark 写入；旋转参数已实现并单测（真机保持 180°）。
 - **M2c ✅ 屏幕页面**：pages 多选写入，NL68K 4→3→4 恢复。
-- 待办：风扇曲线、CPU governor（M2d，高风险）。
+- **M2d ✅ 真机验收**：风扇曲线 start_temp 25→30→25（PWM 111→恢复 159）；CPU governor schedutil→ondemand→schedutil（温度 31.9–32.5°C）。
+- 待办：M3 网络诊断（Ping/Traceroute/Nslookup）。
 
 ## 1. 目标
 
