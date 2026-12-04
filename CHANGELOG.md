@@ -15,6 +15,8 @@
 - **M2b 屏幕主题/旋转**：`device.screen.set` 扩展 theme(auto/light/dark)/
   rotate(0/90/180/270)；App 编辑层加主题与旋转分段；NL68K 实测主题
   dark→light→dark，旋转保持 180°。
+- **M2c 屏幕页面**：`device.screen.set` 支持 pages(overview/network/cellular/
+  system，非空/去重/白名单)；App 多选页签；NL68K 实测 4→3→4 页面恢复。
 
 ## 0.8.0 — 2026-12-03
 

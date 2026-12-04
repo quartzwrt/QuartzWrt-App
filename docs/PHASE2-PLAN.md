@@ -12,7 +12,8 @@
   app-api r19 部署 NL68K 后三项读数正确（屏幕/风扇/CPU）。
 - **M2a ✅ 真机验收**：屏幕亮度写 10–100（App 滑块 + `device.screen.set`），NL68K 80→89→80。
 - **M2b ✅ 真机验收**：主题 light/dark 写入；旋转参数已实现并单测（真机保持 180°）。
-- 待办：M2c 屏幕页面编辑、风扇曲线、CPU governor。
+- **M2c ✅ 屏幕页面**：pages 多选写入，NL68K 4→3→4 恢复。
+- 待办：风扇曲线、CPU governor（M2d，高风险）。
 
 ## 1. 目标
 

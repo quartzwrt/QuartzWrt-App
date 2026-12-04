@@ -160,8 +160,12 @@ class DevicePage extends ConsumerWidget {
         ? s.theme
         : 'auto';
     var rotate = const [0, 90, 180, 270].contains(s.rotate) ? s.rotate : 0;
+    final pages = s.pages.toSet();
+    final pageOrder = const ['overview', 'network', 'cellular', 'system'];
     final picked =
-        await showQzSheet<({int brightness, String theme, int rotate})>(
+        await showQzSheet<
+          ({int brightness, String theme, int rotate, List<String> pages})
+        >(
           context,
           builder: (ctx) => StatefulBuilder(
             builder: (ctx, setSheet) {
@@ -219,6 +223,35 @@ class DevicePage extends ConsumerWidget {
                         labelOf: (v) => '$v°',
                         onChanged: (v) => setSheet(() => rotate = v),
                       ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.devicePages,
+                        style: QuartzType.label.copyWith(color: t.muted),
+                      ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final p in pageOrder)
+                            QzChoiceChip(
+                              label: switch (p) {
+                                'overview' => l10n.navOverview,
+                                'network' => l10n.routerGroupNetwork,
+                                'cellular' => l10n.navCellular,
+                                _ => l10n.cellularTabSystem,
+                              },
+                              selected: pages.contains(p),
+                              onTap: () => setSheet(() {
+                                if (pages.contains(p)) {
+                                  if (pages.length > 1) pages.remove(p);
+                                } else {
+                                  pages.add(p);
+                                }
+                              }),
+                            ),
+                        ],
+                      ),
                       const SizedBox(height: 14),
                       Row(
                         children: [
@@ -237,6 +270,10 @@ class DevicePage extends ConsumerWidget {
                                 brightness: brightness.round(),
                                 theme: theme,
                                 rotate: rotate,
+                                pages: [
+                                  for (final p in pageOrder)
+                                    if (pages.contains(p)) p,
+                                ],
                               )),
                             ),
                           ),
@@ -256,12 +293,14 @@ class DevicePage extends ConsumerWidget {
       brightness: picked.brightness != s.brightness ? picked.brightness : null,
       theme: picked.theme != s.theme ? picked.theme : null,
       rotate: picked.rotate != s.rotate ? picked.rotate : null,
+      pages: picked.pages.join(',') != s.pages.join(',') ? picked.pages : null,
     );
     if (!context.mounted) return;
     if (err == null &&
         picked.brightness == s.brightness &&
         picked.theme == s.theme &&
-        picked.rotate == s.rotate) {
+        picked.rotate == s.rotate &&
+        picked.pages.join(',') == s.pages.join(',')) {
       return;
     }
     showQzToast(

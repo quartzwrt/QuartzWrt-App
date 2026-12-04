@@ -195,11 +195,13 @@ class DeviceClient {
     int? brightness,
     String? theme,
     int? rotate,
+    List<String>? pages,
   }) async {
     final args = <String, dynamic>{};
     if (brightness != null) args['brightness'] = brightness;
     if (theme != null) args['theme'] = theme;
     if (rotate != null) args['rotate'] = rotate;
+    if (pages != null) args['pages'] = pages;
     if (args.isEmpty) return null;
     final r = await _tm.call('device.screen.set', args);
     return r.ok ? null : (r.error?.message ?? 'failed');
