@@ -102,13 +102,9 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 
 ## 下载与安装
 
-1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `QuartzWrt-App-vX.Y.Z.apk`。
+1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `app-arm64-v8a-release.apk`（arm64-v8a，约 42 MB）。
 2. 在 Android 手机上允许「安装未知来源应用」后安装。
-3. 可选：下载 `sha256sums.txt` 并校验文件完整性。
-
-```sh
-sha256sum -c sha256sums.txt
-```
+3. 固件侧需带 `quartz-app-api`；设备控制/诊断/进程/固件页会按 `device.caps` 与 API 版本自动显示或隐藏。
 
 **路由器侧要求**
 
