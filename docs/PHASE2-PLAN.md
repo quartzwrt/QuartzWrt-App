@@ -1,7 +1,8 @@
 # Phase 2 立项：设备控制、诊断与固件维护
 
-> 状态：立项草案（2026-12-03）
+> 状态：**v0.9.0 已发布（2026-12-05）**；M0–M5 完成，备份/刷机转入 WP-9。
 > 前置版本：App v0.8.0（build 22，IA v3 收口）
+> 发布版本：App v0.9.0（build 23）+ `quartz-app-api` r30
 > 范围：App + `quartz-app-api`（必要时含 LuCI 插件/设备层）
 > 原则：**没有 API 不放入口；不做 WebView 兜底；root shell 永不进 App。**
 
@@ -20,7 +21,10 @@
 - **M5b ✅ 固件状态只读**：描述/发行版/版本/修订/target/OTA 源；备份与刷机未做（高危，接 WP-9）。
 - **Phase 2 只读回归 20/20 PASS**（NL68K，2026-12-04）：`dev/accept-phase2.sh`，覆盖 device.* / diagnostics.* / wifi.scan / system.processes / firmware.status，不调用写方法。
 - 包：**r30**（含 device/诊断/扫描/进程/固件状态 + 0 基 SIM 槽位修复），已热装 NL68K 并回归 20/20。
-- 剩余：固件备份/刷机（WP-9 高危专项）与 r30 正式 feed/镜像发布。
+- **发布收口（2026-12-05）**：App v0.9.0（build 23）已 tag/Release（CI 构建 arm64 split APK 42.3 MB）；
+  `phase2/device-api` 已合入 Packages `main`（`f4f5146`），Builder feed 锁定同 SHA；
+  r30 已补齐 **x86_64 / aarch64_generic / aarch64_cortex-a53** 三架构包并更新本地 feed 快照。
+- 剩余：固件备份/刷机（WP-9 高危专项）；r30 公共 feed/镜像发布按固件版本窗口执行。
 
 ## 1. 目标
 
