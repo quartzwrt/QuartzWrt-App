@@ -219,6 +219,42 @@ class AppL10nZh extends AppL10n {
   String get batteryStatusUnknown => '未知';
 
   @override
+  String get wifiScanEntry => '信道分析';
+
+  @override
+  String get wifiScanTitle => '信道分析';
+
+  @override
+  String get wifiScanHint => '扫描会短暂影响无线连接，仅在需要时运行。';
+
+  @override
+  String get wifiScanRun => '扫描';
+
+  @override
+  String get wifiScanRunning => '扫描中…';
+
+  @override
+  String get wifiScanEmpty => '未发现网络。';
+
+  @override
+  String get wifiScanError => '扫描失败';
+
+  @override
+  String get wifiOpen => '开放';
+
+  @override
+  String get wifiHidden => '（隐藏）';
+
+  @override
+  String get wifiBand24 => '2.4 GHz';
+
+  @override
+  String get wifiBand5 => '5 GHz';
+
+  @override
+  String get wifiBand6 => '6 GHz';
+
+  @override
   String get networkDiagnostics => '网络诊断';
 
   @override

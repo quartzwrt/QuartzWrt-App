@@ -36,6 +36,7 @@ import 'features/router/mounts_page.dart';
 import 'features/router/router_page.dart';
 import 'features/router/routes_page.dart';
 import 'features/router/system_page.dart';
+import 'features/router/wifi_scan_page.dart';
 import 'features/router/wireless_page.dart';
 import 'features/settings/appearance_page.dart';
 import 'features/settings/device_page.dart';
@@ -147,6 +148,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/router/wireless',
         pageBuilder: (_, s) => _fadeUpPage(s, const WirelessPage()),
+      ),
+      GoRoute(
+        path: '/router/wireless/scan',
+        pageBuilder: (_, s) => _fadeUpPage(s, const WifiScanPage()),
       ),
       GoRoute(
         path: '/router/dhcp',

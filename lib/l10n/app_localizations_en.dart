@@ -223,6 +223,43 @@ class AppL10nEn extends AppL10n {
   String get batteryStatusUnknown => 'Unknown';
 
   @override
+  String get wifiScanEntry => 'Channel analysis';
+
+  @override
+  String get wifiScanTitle => 'Channel analysis';
+
+  @override
+  String get wifiScanHint =>
+      'Scanning briefly interrupts Wi-Fi; run only when needed.';
+
+  @override
+  String get wifiScanRun => 'Scan';
+
+  @override
+  String get wifiScanRunning => 'Scanning…';
+
+  @override
+  String get wifiScanEmpty => 'No networks found.';
+
+  @override
+  String get wifiScanError => 'Scan failed';
+
+  @override
+  String get wifiOpen => 'Open';
+
+  @override
+  String get wifiHidden => '(hidden)';
+
+  @override
+  String get wifiBand24 => '2.4 GHz';
+
+  @override
+  String get wifiBand5 => '5 GHz';
+
+  @override
+  String get wifiBand6 => '6 GHz';
+
+  @override
   String get networkDiagnostics => 'Network diagnostics';
 
   @override

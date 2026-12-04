@@ -15,7 +15,8 @@
 - **M2c ✅ 屏幕页面**：pages 多选写入，NL68K 4→3→4 恢复。
 - **M2d ✅ 真机验收**：风扇曲线 start_temp 25→30→25（PWM 111→恢复 159）；CPU governor schedutil→ondemand→schedutil（温度 31.9–32.5°C）。
 - **M3 ✅ 真机验收**：Ping / Traceroute / Nslookup 均返回；注入/范围校验单测覆盖。
-- 待办：M4 无线信道扫描。
+- **M4 ✅ 真机验收**：信道分析页扫描到 10 个邻区；2.4/5/6 GHz 按 mhz 判定。
+- 待办：M5 进程列表 + 固件状态/备份。
 
 ## 1. 目标
 

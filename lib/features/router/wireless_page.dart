@@ -5,6 +5,7 @@
 // 未修改时绝不回写（回写掩码会被后端拒绝——这是有意的安全语义）。
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../api/config.dart';
 import '../../l10n/app_localizations.dart';
@@ -104,6 +105,18 @@ class _WirelessPageState extends ConsumerState<WirelessPage> {
                     InfoBanner(title: l10n.configLoadFailedTitle, body: _error),
                     const SizedBox(height: 4),
                   ],
+                  QzListGroup(
+                    children: [
+                      QzListRow(
+                        first: true,
+                        icon: QzIcons.wifi,
+                        title: l10n.wifiScanEntry,
+                        subtitle: l10n.wifiScanHint,
+                        onTap: () => context.push('/router/wireless/scan'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   if (!_loading && _error.isEmpty && _sections.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(32),

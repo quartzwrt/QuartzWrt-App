@@ -23,6 +23,9 @@
 - **M3 网络诊断**：app-api `diagnostics.ping/traceroute/nslookup`（host/server
   白名单、argv 执行、15s/64KiB 上限、/bin 绝对路径兜底）；App 路由器 · 工具 ·
   网络诊断页。NL68K 实测 ping/traceroute/本机解析全部返回。
+- **M4 无线信道扫描**：app-api `wifi.scan`（iwinfo ubus、设备名白名单、
+  15s/100 条上限、按信号排序）；App 无线 · 信道分析页（需用户点按）。
+  NL68K 实测 10 个邻区；按中心频率修正 2.4/5/6 GHz 标签。
 
 ## 0.8.0 — 2026-12-03
 

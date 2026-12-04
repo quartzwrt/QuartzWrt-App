@@ -493,6 +493,78 @@ abstract class AppL10n {
   /// **'Unknown'**
   String get batteryStatusUnknown;
 
+  /// No description provided for @wifiScanEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel analysis'**
+  String get wifiScanEntry;
+
+  /// No description provided for @wifiScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel analysis'**
+  String get wifiScanTitle;
+
+  /// No description provided for @wifiScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning briefly interrupts Wi-Fi; run only when needed.'**
+  String get wifiScanHint;
+
+  /// No description provided for @wifiScanRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get wifiScanRun;
+
+  /// No description provided for @wifiScanRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get wifiScanRunning;
+
+  /// No description provided for @wifiScanEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No networks found.'**
+  String get wifiScanEmpty;
+
+  /// No description provided for @wifiScanError.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan failed'**
+  String get wifiScanError;
+
+  /// No description provided for @wifiOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get wifiOpen;
+
+  /// No description provided for @wifiHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'(hidden)'**
+  String get wifiHidden;
+
+  /// No description provided for @wifiBand24.
+  ///
+  /// In en, this message translates to:
+  /// **'2.4 GHz'**
+  String get wifiBand24;
+
+  /// No description provided for @wifiBand5.
+  ///
+  /// In en, this message translates to:
+  /// **'5 GHz'**
+  String get wifiBand5;
+
+  /// No description provided for @wifiBand6.
+  ///
+  /// In en, this message translates to:
+  /// **'6 GHz'**
+  String get wifiBand6;
+
   /// No description provided for @networkDiagnostics.
   ///
   /// In en, this message translates to:
