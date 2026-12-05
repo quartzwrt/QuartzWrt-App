@@ -378,17 +378,26 @@ void main() {
   });
 
   group('展示助手', () {
-    test('质量档位与段数', () {
-      expect(qualityTier(null), isNull);
-      expect(qualityTier(70), 'good');
-      expect(qualityTier(69.9), 'fair');
-      expect(qualityTier(40), 'fair');
-      expect(qualityTier(39.9), 'poor');
-      expect(qualityBars(null), 0);
-      expect(qualityBars(0), 0);
-      expect(qualityBars(50), 3); // 四舍五入
-      expect(qualityBars(100), 5);
-      expect(qualityBars(120), 5);
+    test('RSRP 五档评级（与 Dashboard/QuartzModem frontend-shared 同阈值）', () {
+      expect(rsrpQuality(null).grade, 0);
+      expect(rsrpQuality(null).bars, 0);
+      expect(rsrpQuality(null).key, 'err');
+      expect(rsrpQuality(-79).grade, 1);
+      expect(rsrpQuality(-80).grade, 1);
+      expect(rsrpQuality(-80).bars, 5);
+      expect(rsrpQuality(-80).key, 'ok');
+      expect(rsrpQuality(-80.1).grade, 2);
+      expect(rsrpQuality(-90).grade, 2);
+      expect(rsrpQuality(-90).bars, 4);
+      expect(rsrpQuality(-90.1).grade, 3);
+      expect(rsrpQuality(-100).grade, 3);
+      expect(rsrpQuality(-100).key, 'warn');
+      expect(rsrpQuality(-100.1).grade, 4);
+      expect(rsrpQuality(-110).grade, 4);
+      expect(rsrpQuality(-110).bars, 2);
+      expect(rsrpQuality(-110.1).grade, 5);
+      expect(rsrpQuality(-110.1).bars, 1);
+      expect(rsrpQuality(-110.1).key, 'err');
     });
 
     test('地址打码与 Dashboard 一致：IPv4 前两段；IPv6 前两组', () {

@@ -190,7 +190,7 @@ class Snapshot {
 
   int get version => (raw['v'] as int?) ?? 0;
   int get ts => (raw['ts'] as int?) ?? 0;
-  int get interval => (raw['interval'] as int?) ?? 5;
+  int get interval => (raw['interval'] as int?) ?? 1;
   List<String> get errors =>
       List<String>.from(raw['errors'] as List? ?? const []);
 
@@ -249,15 +249,6 @@ class Snapshot {
   /// 在线客户端数（契约 §3.5 的 `clients.total`）。
   int get clientsOnline => (clients?['total'] as int?) ?? clientItems.length;
 
-  /// 活跃客户端数（Bandix `online`：最近有流量的设备；未装/未开 Bandix 时 0）。
-  int get clientsActive => (bandix?['online'] as int?) ?? 0;
-
-  /// Bandix 设备表总数（含离线；未装/未开 Bandix 时回退在线数）。
-  int get clientsDevices => (bandix?['devices'] as int?) ?? clientsOnline;
-
-  /// 兼容旧调用：历史语义是 `clients.total`（在线）。
-  int get clientsTotal => clientsOnline;
-
   /// bandix 节（契约 §3.7；WP-8 bridge 链路，慢刷 10s——与 Dashboard 同字节）。
   /// 整节缺失 = 上游暂不可用；`available != true` = 未装/未开流量监控。
   Map<String, dynamic>? get bandix => _sec('bandix');
@@ -270,6 +261,61 @@ class Snapshot {
     if (t is! List) return const [];
     return t.whereType<Map<String, dynamic>>().toList();
   }
+
+  /// 客户端 MAC → 主机名（Bandix 行 host 为空/带 `.lan` 时补齐/归一）。
+  Map<String, String> get clientHostByMac {
+    final out = <String, String>{};
+    for (final it in clientItems) {
+      final mac = (it['mac'] as String? ?? '').trim().toLowerCase();
+      final h = (it['host'] as String? ?? '').trim();
+      if (mac.isNotEmpty && h.isNotEmpty) out[mac] = h;
+    }
+    return out;
+  }
+
+  /// bandix top 行是否路由器自身（契约 12-05 注：top/devices/online 含路由器）。
+  /// 判定与 Dashboard 同口径：host 首段 = host.hostname（如 quartzwrt.lan → quartzwrt）。
+  bool _isRouterBandixRow(Map<String, dynamic> it) {
+    final hn = (host['hostname'] as String? ?? '').trim().toLowerCase();
+    if (hn.isEmpty) return false;
+    final h = (it['host'] as String? ?? '').trim().toLowerCase();
+    if (h.isEmpty) return false;
+    return h == hn || h.split('.').first == hn;
+  }
+
+  /// 仅客户端口径的 bandix top（剔除路由器自身行）。
+  List<Map<String, dynamic>> get bandixTopClients =>
+      bandixTop.where((it) => !_isRouterBandixRow(it)).toList();
+
+  /// Bandix 展示名：clients MAC 映射 → 去 `.lan` → IP → MAC。
+  String bandixDisplayName(Map<String, dynamic> it) {
+    final mac = (it['mac'] as String? ?? '').trim().toLowerCase();
+    final mapped = clientHostByMac[mac] ?? '';
+    final raw = mapped.isNotEmpty ? mapped : (it['host'] as String? ?? '');
+    var h = raw.trim();
+    if (h.toLowerCase().endsWith('.lan')) h = h.substring(0, h.length - 4);
+    if (h.isNotEmpty) return h;
+    final ip = (it['ip'] as String? ?? '').trim();
+    if (ip.isNotEmpty) return ip;
+    return (it['mac'] as String? ?? '—');
+  }
+
+  /// 活跃客户端数（Bandix `online` 含路由器自身 → 客户端口径减 1）。
+  int get clientsActive {
+    if (!bandixAvailable) return 0;
+    final online = (bandix?['online'] as num?)?.toInt() ?? 0;
+    return online > 0 ? online - 1 : 0;
+  }
+
+  /// Bandix 设备表总数（含离线；同样剔除路由器自身）。
+  int get clientsDevices {
+    if (!bandixAvailable) return clientsOnline;
+    final devices = (bandix?['devices'] as num?)?.toInt() ?? 0;
+    return devices > 0 ? devices - 1 : 0;
+  }
+
+  /// 兼容旧调用：历史语义是 `clients.total`（在线）。
+  int get clientsTotal => clientsOnline;
 
   /// WAN 摘要（net.wan；缺失 → 空 map）。
   Map<String, dynamic> get wan {

@@ -91,4 +91,26 @@ void main() {
     expect(find.text('Service stopped'), findsOneWidget);
     expect(find.textContaining('OpenClash'), findsWidgets);
   });
+
+  testWidgets('manually disabled service does not show attention banner', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        true,
+        services: {
+          'openclash': {
+            'title': 'OpenClash',
+            'running': false,
+            'enabled': false,
+          },
+        },
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Service stopped'), findsNothing);
+    // 服务卡在概览下方，滚动到可见再断言「已停用」灰点文案。
+    await tester.scrollUntilVisible(find.text('Disabled'), 300);
+    expect(find.text('Disabled'), findsOneWidget);
+  });
 }

@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../api/models.dart';
 import '../../format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
@@ -49,9 +50,14 @@ class BandixPage extends ConsumerWidget {
                 ),
               )
             else ...[
-              _summaryCard(context, b!),
-              if (snap!.bandixTop.isNotEmpty)
-                _topCard(context, l10n, snap.bandixTop),
+              _summaryCard(
+                context,
+                b!,
+                snap!.clientsActive,
+                snap.clientsDevices,
+              ),
+              if (snap.bandixTopClients.isNotEmpty)
+                _topCard(context, l10n, snap, snap.bandixTopClients),
               _actionsCard(context, ref),
             ],
           ],
@@ -60,10 +66,13 @@ class BandixPage extends ConsumerWidget {
     );
   }
 
-  Widget _summaryCard(BuildContext context, Map<String, dynamic> b) {
+  Widget _summaryCard(
+    BuildContext context,
+    Map<String, dynamic> b,
+    int online,
+    int devices,
+  ) {
     final l10n = AppL10n.of(context);
-    final online = (b['online'] as num?)?.toInt() ?? 0;
-    final devices = (b['devices'] as num?)?.toInt() ?? 0;
     final lim = b['limits'] as Map<String, dynamic>?;
     final conn = b['conn'] as Map<String, dynamic>?;
     final dns = b['dns'] as Map<String, dynamic>?;
@@ -121,6 +130,7 @@ class BandixPage extends ConsumerWidget {
   Widget _topCard(
     BuildContext context,
     AppL10n l10n,
+    Snapshot snap,
     List<Map<String, dynamic>> top,
   ) {
     final theme = Theme.of(context);
@@ -139,11 +149,7 @@ class BandixPage extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          (it['host'] as String?)?.isNotEmpty == true
-                              ? it['host'] as String
-                              : ((it['ip'] as String?)?.isNotEmpty == true
-                                    ? it['ip'] as String
-                                    : (it['mac'] as String? ?? '—')),
+                          snap.bandixDisplayName(it),
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 13.5,

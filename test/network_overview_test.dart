@@ -64,7 +64,10 @@ void main() {
     expect(find.textContaining('5G SA'), findsWidgets);
     expect(find.text('quartzwrt'), findsOneWidget);
     expect(find.text('LAN'), findsOneWidget);
-    expect(find.text('2 online · 3 active'), findsOneWidget);
+    expect(
+      find.text('2 online · 2 active'),
+      findsOneWidget,
+    ); // bandix 含路由器自身 → 客户端口径 -1
     expect(find.textContaining('Primary uplink'), findsOneWidget);
     // current 1000 B/s → 8 Kbps；peak 2000 B/s → 16 Kbps
     expect(find.text('8.0 Kbps'), findsOneWidget);

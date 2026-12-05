@@ -131,7 +131,7 @@ void main() {
     final l10n = AppL10nZh();
     expect(
       spec!.enrich!(l10n, const {'running': true}, _snapFull()),
-      '在线 9/12',
+      '在线 8/11',
     );
     expect(
       spec.enrich!(l10n, const {'running': true}, Snapshot({'v': 1})),
@@ -148,7 +148,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('在线设备'), findsOneWidget);
-    expect(find.text('9 / 12'), findsOneWidget);
+    expect(find.text('8 / 11'), findsOneWidget);
     expect(find.text('流量明细'), findsOneWidget);
     expect(find.text('默认限速'), findsWidgets); // 总体限速行 + 动作入口同名
     expect(find.text('限速白名单'), findsOneWidget);
@@ -181,7 +181,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('流量明细'), findsWidgets);
-    expect(find.text('9 / 12'), findsOneWidget);
+    expect(find.text('8 / 11'), findsOneWidget);
     expect(find.text('NAS'), findsOneWidget);
     expect(find.text('laptop'), findsOneWidget);
     expect(find.text('设备流量 Top'), findsOneWidget);

@@ -37,11 +37,12 @@ class BandixPanel extends ConsumerWidget {
       );
     }
 
-    final online = (b!['online'] as num?)?.toInt() ?? 0;
-    final devices = (b['devices'] as num?)?.toInt() ?? 0;
-    final lim = b['limits'] as Map<String, dynamic>?;
-    final conn = b['conn'] as Map<String, dynamic>?;
-    final dns = b['dns'] as Map<String, dynamic>?;
+    final online = snap!.clientsActive;
+    final devices = snap.clientsDevices;
+    final bb = b!;
+    final lim = bb['limits'] as Map<String, dynamic>?;
+    final conn = bb['conn'] as Map<String, dynamic>?;
+    final dns = bb['dns'] as Map<String, dynamic>?;
 
     return QuartzCard(
       title: l10n.bandixTitle,

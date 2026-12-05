@@ -69,7 +69,7 @@ class CellularModemCaps {
       );
 }
 
-/// RSRP 历史序列（daemon 侧累积，≤60 点，step 秒/点）。
+/// RSRP 历史序列（daemon 侧累积，≤120 点；1s 采样 = 2 分钟窗口）。
 class CellularSeries {
   const CellularSeries({required this.step, required this.rsrp});
 
@@ -516,20 +516,24 @@ class CellularSmsMessage {
 
 // ---------------- 展示助手（纯函数，单测覆盖） ----------------
 
-/// 信号质量档位（用 daemon 归一后的 quality_pct；缺失 → null）。
-/// 阈值与设计稿一致：≥70 良（绿）/ ≥40 中（橙）/ 其余弱（红）。
-String? qualityTier(double? pct) {
-  if (pct == null) return null;
-  if (pct >= 70) return 'good';
-  if (pct >= 40) return 'fair';
-  return 'poor';
+/// RSRP 五档评级（与 Dashboard/QuartzModem frontend-shared `rsrpQuality()` 同阈值）。
+/// grade: 0=无信号，1=优秀，2=良好，3=一般，4=较弱，5=差；bars: 0 / 5..1；key: ok/warn/err。
+class RsrpQuality {
+  const RsrpQuality(this.grade, this.bars, this.key);
+
+  final int grade;
+  final int bars;
+  final String key;
 }
 
-/// 质量段数（5 段条；pct 缺失 → 0）。
-int qualityBars(double? pct) {
-  if (pct == null) return 0;
-  final n = (pct / 20).round();
-  return n < 0 ? 0 : (n > 5 ? 5 : n);
+RsrpQuality rsrpQuality(num? rsrp) {
+  if (rsrp == null || !rsrp.isFinite) return const RsrpQuality(0, 0, 'err');
+  final v = rsrp.toDouble();
+  if (v >= -80) return const RsrpQuality(1, 5, 'ok');
+  if (v >= -90) return const RsrpQuality(2, 4, 'ok');
+  if (v >= -100) return const RsrpQuality(3, 3, 'warn');
+  if (v >= -110) return const RsrpQuality(4, 2, 'warn');
+  return const RsrpQuality(5, 1, 'err');
 }
 
 /// 地址打码（Dashboard `maskIp` 同口径）：IPv4 保留前两段，IPv6 保留前两组。

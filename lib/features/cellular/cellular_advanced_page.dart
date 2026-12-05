@@ -23,6 +23,8 @@ class CellularAdvancedPage extends ConsumerStatefulWidget {
 class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
   bool _loaded = false;
   bool _busy = false;
+  bool _rebooting = false;
+  String _rebootStatus = '';
   bool _softReboot = true;
   bool _hardReboot = false;
   List<String> _disabled = const [];
@@ -285,6 +287,27 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
                             onTap: () => _reboot(hard: true),
                           ),
                         ],
+                        if (_rebooting) ...[
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              const QzSpinner(size: 16),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _rebootStatus,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ] else if (_rebootStatus.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            _rebootStatus,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
                       ],
                     ],
                   ),
@@ -422,10 +445,58 @@ class _CellularAdvancedPageState extends ConsumerState<CellularAdvancedPage> {
     )) {
       return;
     }
-    await _call(
+    final client = ref.read(qmodemClientProvider);
+    if (client == null) return;
+    setState(() {
+      _busy = true;
+      _rebooting = true;
+      _rebootStatus = hard
+          ? l10n.cellularRebootingHard
+          : l10n.cellularRebooting;
+    });
+    // QuartzModem 0.2.1：软重启等待 USB 重枚举约 45s；qmodem ubus 响应可能丢失，
+    // 不能把 call 失败当成"未执行"。
+    final r = await client.call(
       'qmodem.reboot',
+      section: widget.section,
       args: {'params': '{"method":"${hard ? 'hard' : 'soft'}"}'},
     );
+    final deadline = DateTime.now().add(Duration(seconds: hard ? 60 : 45));
+    var back = false;
+    while (mounted && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      if (!mounted) return;
+      ref.read(snapshotProvider.notifier).refreshNow();
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      back =
+          ref
+              .read(snapshotProvider)
+              .data
+              ?.cellular
+              ?.modems
+              .any((m) => m.id == widget.section) ==
+          true;
+      if (back) break;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _rebooting = false;
+      _rebootStatus = back
+          ? l10n.cellularRebootRecovered
+          : l10n.cellularRebootTimeout;
+    });
+    if (back) {
+      ref.read(snapshotProvider.notifier).refreshNow();
+      await _load();
+    } else if (!r.ok) {
+      // 超时且调用也失败：保留可读错误，便于用户判断（不是静默）。
+      if (mounted) {
+        setState(() {
+          _rebootStatus = l10n.actionFailed(r.message);
+        });
+      }
+    }
   }
 
   Future<void> _setImei() async {

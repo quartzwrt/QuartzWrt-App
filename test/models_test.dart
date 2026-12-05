@@ -98,10 +98,49 @@ void main() {
         },
       })!;
       expect(s.clientsOnline, 12);
-      expect(s.clientsActive, 9);
-      expect(s.clientsDevices, 15);
+      expect(s.clientsActive, 8); // bandix online 含路由器自身 → 客户端口径 -1
+      expect(s.clientsDevices, 14); // 同上
     },
   );
+
+  test('bandix 客户端口径：剔除路由器行、名称归一（与 Dashboard 一致）', () {
+    final s = Snapshot.parse(<String, dynamic>{
+      ..._sample,
+      'bandix': {
+        'available': true,
+        'devices': 4,
+        'online': 3,
+        'top': <dynamic>[
+          {
+            'mac': '00:11:32:7d:55:60',
+            'host': 'NAS.lan',
+            'ip': '192.168.1.10',
+            'rx_b': 10,
+            'tx_b': 5,
+            'pct': 80.0,
+          },
+          {
+            'mac': 'aa:bb:cc:dd:ee:ff',
+            'host': 'QuartzWrt-R4S.lan',
+            'ip': '192.168.1.1',
+            'rx_b': 1,
+            'tx_b': 1,
+            'pct': 20.0,
+          },
+        ],
+      },
+    })!;
+    expect(s.clientsActive, 2);
+    expect(s.clientsDevices, 3);
+    expect(s.bandixTop, hasLength(2));
+    expect(s.bandixTopClients, hasLength(1));
+    expect(s.bandixTopClients.single['host'], 'NAS.lan');
+    expect(
+      s.bandixDisplayName(s.bandixTopClients.single),
+      'NAS',
+    ); // clients MAC 映射
+    expect(s.bandixDisplayName(s.bandixTop[1]), 'QuartzWrt-R4S'); // 去 .lan
+  });
 
   test('malformed snapshot → null (degrade to 数据损坏)', () {
     expect(Snapshot.parse(null), isNull);

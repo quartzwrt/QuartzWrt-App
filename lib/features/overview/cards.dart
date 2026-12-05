@@ -486,12 +486,12 @@ Widget cellularCard(BuildContext context, Snapshot s) {
   final traffic = m.traffic;
   final cell = m.primaryCell;
   final ci = m.cellInfo;
-  final tier = qualityTier(sig?.qualityPct);
-  final bars = qualityBars(sig?.qualityPct);
-  final tone = switch (tier) {
-    'good' => t.ok,
-    'fair' => t.warn,
-    'poor' => t.err,
+  final q = rsrpQuality(sig?.rsrp);
+  final bars = q.bars;
+  final tone = switch (q.key) {
+    'ok' => t.ok,
+    'warn' => t.warn,
+    'err' => t.err,
     _ => t.muted,
   };
   final bandRaw = (cell?.band.isNotEmpty ?? false)
@@ -577,7 +577,7 @@ Widget cellularCard(BuildContext context, Snapshot s) {
   return QuartzCard(
     title: l10n.navCellular,
     trailing: QzHeaderAction(
-      label: 'QModem →',
+      label: 'QuartzModem →',
       onTap: () => context.push('/cellular'),
     ),
     child: Column(
@@ -828,7 +828,7 @@ String _seenText(AppL10n l10n, int lastSeen) {
 String _prettyService(String id) {
   const names = {
     'openclash': 'OpenClash',
-    'qmodem': 'QModem',
+    'qmodem': 'QuartzModem',
     'bandix': 'Bandix',
     'dockerd': 'Docker',
     'tailscale': 'Tailscale',
@@ -851,22 +851,31 @@ Widget appsCard(
   final shown = entries.take(4).toList();
   Widget item((String, Map<String, dynamic>) e) {
     final running = e.$2['running'] == true;
+    final enabled = e.$2['enabled'] != false;
+    final disabled = !running && !enabled;
+    final stateText = running
+        ? l10n.running
+        : disabled
+        ? l10n.serviceDisabled
+        : l10n.stopped2;
+    final dot = running
+        ? DotKind.ok
+        : disabled
+        ? DotKind.off
+        : DotKind.err;
     final core = (e.$2['core'] as String?) ?? '';
     final version = (e.$2['version'] as String?) ?? '';
     final sub = [
       core,
       version,
-      running ? l10n.running : l10n.stopped2,
+      stateText,
     ].where((x) => x.isNotEmpty).join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            StatusDot(
-              running ? DotKind.ok : DotKind.off,
-              margin: const EdgeInsets.only(right: 7),
-            ),
+            StatusDot(dot, margin: const EdgeInsets.only(right: 7)),
             Expanded(
               child: Text(
                 _prettyService(e.$1),
@@ -1164,12 +1173,12 @@ Widget bandixCard(BuildContext context, Snapshot s) {
   final l10n = AppL10n.of(context);
   final t = QuartzTokens.of(context);
   final b = s.bandix!;
-  final top = s.bandixTop;
+  final top = s.bandixTopClients;
   final lim = b['limits'] as Map<String, dynamic>?;
   final conn = b['conn'] as Map<String, dynamic>?;
   final dns = b['dns'] as Map<String, dynamic>?;
-  final online = (b['online'] as num?)?.toInt() ?? 0;
-  final devices = (b['devices'] as num?)?.toInt() ?? 0;
+  final online = s.clientsActive;
+  final devices = s.clientsDevices;
   final connText = conn == null
       ? l10n.notEnabled
       : [
@@ -1268,11 +1277,7 @@ Widget bandixCard(BuildContext context, Snapshot s) {
                     children: [
                       Expanded(
                         child: Text(
-                          (it['host'] as String?)?.isNotEmpty == true
-                              ? it['host'] as String
-                              : ((it['ip'] as String?)?.isNotEmpty == true
-                                    ? it['ip'] as String
-                                    : (it['mac'] as String? ?? '—')),
+                          s.bandixDisplayName(it),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: QuartzType.bodyStrong.copyWith(

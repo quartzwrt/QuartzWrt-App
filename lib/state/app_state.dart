@@ -1,6 +1,7 @@
 // 应用状态（Riverpod）：路由器注册表 / 活动路由器 / 客户端与令牌 / 快照轮询 / 外观。
 //
-// 轮询策略（DESIGN §3）：前台可见 5s；应用退后台停取；回前台立即补一次。
+// 轮询策略（DESIGN §3）：前台本地 1s（跟随 daemon interval，clamp 1–5s）/远程 5s；
+// 应用退后台停取；回前台立即补一次。
 // 降级语义（契约 §5 + WP-5 信封）：连接失败/采集器未运行/需重新配对 → 明确状态，
 // 不白屏；有旧数据时保留展示 + 横幅。
 import 'dart:async';
@@ -206,7 +207,9 @@ class SnapshotState {
   );
 }
 
-const kPollInterval = Duration(seconds: 5);
+const kPollIntervalRemote = Duration(seconds: 5);
+const kPollIntervalMin = Duration(seconds: 1);
+const kPollIntervalMax = Duration(seconds: 5);
 
 class SnapshotController extends Notifier<SnapshotState> {
   Timer? _timer;
@@ -238,10 +241,22 @@ class SnapshotController extends Notifier<SnapshotState> {
     _scheduleNext();
   }
 
+  /// 本地端点跟随 daemon `interval`（默认 1s，clamp 1–5s）；远程端点固定 5s（省流量/电量）。
+  Duration _pollDelay() {
+    if (ref.read(endpointProvider)?.kind == EndpointKind.remote) {
+      return kPollIntervalRemote;
+    }
+    final sec = (state.data?.interval ?? 1).clamp(
+      kPollIntervalMin.inSeconds,
+      kPollIntervalMax.inSeconds,
+    );
+    return Duration(seconds: sec);
+  }
+
   void _scheduleNext() {
     _timer?.cancel();
     if (!ref.read(appVisibleProvider)) return;
-    _timer = Timer(kPollInterval, () {
+    _timer = Timer(_pollDelay(), () {
       _pollNow();
       _scheduleNext();
     });

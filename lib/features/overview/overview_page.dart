@@ -22,7 +22,7 @@ class OverviewPage extends ConsumerWidget {
     final wanDown = snap != null && snap.wan['up'] != true;
     final stopped =
         snap?.serviceEntries
-            .where((e) => e.$2['running'] != true)
+            .where((e) => e.$2['running'] != true && e.$2['enabled'] != false)
             .map(
               (e) => (e.$2['title'] as String?)?.isNotEmpty == true
                   ? e.$2['title'] as String

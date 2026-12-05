@@ -214,13 +214,21 @@ class _CellularPageState extends ConsumerState<CellularPage> {
     final traffic = m.traffic;
     final sim = m.sim;
     final settings = m.settings;
-    final tier = qualityTier(sig?.qualityPct);
-    final bars = qualityBars(sig?.qualityPct);
-    final tone = switch (tier) {
-      'good' => t.ok,
-      'fair' => t.warn,
-      'poor' => t.err,
+    final q = rsrpQuality(sig?.rsrp);
+    final bars = q.bars;
+    final tone = switch (q.key) {
+      'ok' => t.ok,
+      'warn' => t.warn,
+      'err' => t.err,
       _ => t.muted,
+    };
+    final gradeText = switch (q.grade) {
+      1 => l10n.rsrpExcellent,
+      2 => l10n.rsrpGood,
+      3 => l10n.rsrpFair,
+      4 => l10n.rsrpWeak,
+      5 => l10n.rsrpPoor,
+      _ => l10n.rsrpNoSignal,
     };
     final bandRaw = (cell?.band.isNotEmpty ?? false)
         ? cell!.band
@@ -456,6 +464,15 @@ class _CellularPageState extends ConsumerState<CellularPage> {
                       'dBm',
                       style: TextStyle(fontSize: 9.5, color: t.faint),
                     ),
+                    const SizedBox(width: 6),
+                    Text(
+                      gradeText,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: tone,
+                      ),
+                    ),
                     const Spacer(),
                     _bars(bars, tone),
                   ],
@@ -555,7 +572,7 @@ class _CellularPageState extends ConsumerState<CellularPage> {
     }
 
     return QuartzCard(
-      title: 'QModem · ${m.title}',
+      title: 'QuartzModem · ${m.title}',
       trailing: (tab == _CellularTab.overview || tab == _CellularTab.system)
           ? QzHeaderAction(
               label: '${l10n.cellularAdvanced} →',
