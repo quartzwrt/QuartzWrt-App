@@ -1,6 +1,8 @@
 # Phase 2 立项：设备控制、诊断与固件维护
 
 > 状态：**v0.9.0 已发布（2026-12-05）**；M0–M5 完成，备份/刷机转入 WP-9。
+> **WP-19（2026-12-05）**：App 自更新（GitHub Release → 下载 → 签名校验 → 系统安装器）
+> + 固件更新检测（只读，引导到 LuCI 签名 OTA）；App 源码版本 0.10.0（构建 25）。
 > 前置版本：App v0.8.0（build 22，IA v3 收口）
 > 发布版本：App v0.9.0（build 23）+ `quartz-app-api` r30
 > 范围：App + `quartz-app-api`（必要时含 LuCI 插件/设备层）
@@ -25,6 +27,11 @@
   `phase2/device-api` 已合入 Packages `main`（`f4f5146`），Builder feed 锁定同 SHA；
   r30 已补齐 **x86_64 / aarch64_generic / aarch64_cortex-a53** 三架构包并更新本地 feed 快照。
 - 剩余：固件备份/刷机（WP-9 高危专项）；r30 公共 feed/镜像发布按固件版本窗口执行。
+- **WP-19 已落地（2026-12-05）**：App 自更新 + 固件更新检测；新增 `lib/api/github.dart`、
+  `lib/features/update/`、`lib/native/updater.dart`，Android 侧 FileProvider +
+  `REQUEST_INSTALL_PACKAGES` + `quartz/updater` MethodChannel；CI 增加 version
+  consistency、tag 构建 release keystore 硬门禁、`.apk.sha256` 资产。真机自更新
+  安装链路待发布 v0.10.0 后验收；固件刷机仍不在 App 内执行。
 
 ## 1. 目标
 

@@ -45,6 +45,7 @@ import 'features/settings/firmware_page.dart';
 import 'features/settings/processes_page.dart';
 import 'features/settings/remote_page.dart';
 import 'features/settings/settings_page.dart';
+import 'features/update/update_page.dart';
 import 'features/shell/shell.dart';
 import 'l10n/app_localizations.dart';
 import 'state/app_state.dart';
@@ -94,7 +95,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/network') return '/router';
       if (path == '/network/clients') return '/router/clients';
       if (path == '/') return hasRouter ? '/overview' : '/discover';
-      if (!hasRouter && path != '/discover') return '/discover';
+      if (!hasRouter && path != '/discover' && path != '/settings/update') {
+        return '/discover';
+      }
       return null;
     },
     routes: [
@@ -250,6 +253,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings/appearance',
         pageBuilder: (_, s) => _fadeUpPage(s, const AppearancePage()),
+      ),
+      GoRoute(
+        path: '/settings/update',
+        pageBuilder: (_, s) => _fadeUpPage(s, const UpdatePage()),
       ),
       GoRoute(
         path: '/settings/firmware',

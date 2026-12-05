@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.10.0 — 2026-12-05
+
+WP-19：App 自更新 + 固件更新检测。
+
+- **App 自更新**：设置 →「应用更新」从 GitHub Release（`quartzwrt/QuartzWrt-App`）
+  检测最新版本，展示更新说明；应用内下载 arm64 APK，校验 `.sha256`（发布附带）
+  与原生包名/签名证书后，经 FileProvider 拉起系统安装器。
+- **权限与安全**：新增 `REQUEST_INSTALL_PACKAGES` 与 app 自有 FileProvider；
+  安装前校验签名与已安装应用一致；tag 构建强制 release keystore（CI 硬门禁）。
+- **固件更新检测**：固件页新增「检查固件更新」，从 GitHub 检测
+  `quartzwrt/QuartzWrt-Builder` 最新 Release，展示版本/说明/开发构建状态；
+  升级按钮只引导到路由器 LuCI「系统 → QuartzWrt 更新」（签名 OTA），不在
+  App 内触发高危刷机。
+- **未配对入口**：发现页底部增加 App 版本与「检查更新」；`/settings/update`
+  豁免未配对重定向。
+- **镜像与缓存**：默认直连 `api.github.com`；设置页可填 GitHub API/下载镜像前缀；
+  检测结果缓存 6 小时，降低未认证 API 限额消耗。
+- 测试：154 全绿；`flutter analyze --fatal-infos` 0 告警；release APK
+  `app-arm64-v8a-release.apk` 签名证书与已发布版本一致。
+
+## 0.9.1 — 2026-12-05
+
+对齐 2026-12-05 daemon r16 / Dashboard v2.5 / QuartzModem 0.2.1 的展示口径。
+
+- **服务 `enabled` 语义**：daemon r16 的 `services.<id>.enabled` 接入；手动停用
+  （`running=false, enabled=false`）不再触发「服务停止」Attention；服务卡显示
+  「已停用」灰点，异常停止仍为红点。
+- **Bandix 客户端口径**：契约 12-05 注（`top/devices/online` 含路由器自身）；
+  概览/路由器/设备页/流量页统一剔除路由器行与计数，名称去 `.lan`、空 host 用
+  clients MAC 映射补齐；修复「1 在线 · 2 活跃」与把 `quartzwrt.lan` 当设备。
+- **RSRP 五档评级**：与 Dashboard/QuartzModem `frontend-shared` 同阈值
+  （≥-80 优秀5格 / ≥-90 良好4格 / ≥-100 一般3格 / ≥-110 较弱2格 / 其余差1格）；
+  蜂窝卡/概览卡改用 RSRP，不再用 `quality_pct` 三档。
+- **软重启 45s**：软重启后进入「重启中，约 45 秒」并轮询模组恢复（硬重启约
+  1 分钟）；不再立即 `_load` 导致「action failed/模组消失」；容忍 qmodem ubus
+  响应丢失。
+- **QuartzModem 文案**：蜂窝页/服务卡可见名由 QModem 改为 QuartzModem；
+  `qmodem.*` API/app-api 不变。
+- **刷新**：本地端点跟随 daemon `interval`（默认 1s，clamp 1–5s），远程端点
+  仍 5s；`CellularSeries` 上限注释更新为 120 点（2 分钟窗口）。
+- 测试：141 全绿；`flutter analyze --fatal-infos` 0 告警。
+
 ## 0.9.0 — 2026-12-05
 
 Phase 2 设备/诊断版本：屏幕/风扇/CPU 读写、Ping/Traceroute/Nslookup、

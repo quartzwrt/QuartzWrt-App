@@ -32,6 +32,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # WP-19：版本单一来源校验（pubspec.yaml vs lib/core/version.dart），
+      # 自更新比较依赖版本号，二者漂移会导致误判。
+      - name: Version consistency
+        run: |
+          V=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
+          NAME=${V%%+*}; BUILD=${V##*+}
+          grep -q "kAppVersion = '$NAME'" lib/core/version.dart
+          grep -q "kAppBuild = '$BUILD'" lib/core/version.dart
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze --fatal-infos
       - run: dart run tool/ui_lint.dart
@@ -80,6 +88,15 @@ jobs:
         run: ./scripts/build-native.sh arm64-v8a
 
       # 签名：仓库 Secrets 存在则用之；缺席则回落 debug 签名（仅用于内部验证，勿分发）。
+      # WP-19：tag 构建是自更新分发的 APK——必须用 release keystore，否则已安装的
+      # release 版会因签名不一致拒绝更新；secrets 不能用于 step if，故在脚本里硬门禁。
+      - name: Require release keystore for tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "FAIL: tag 构建缺少 release keystore Secrets——debug 签名 APK 无法用于自更新" >&2
+            exit 1
+          fi
       - name: Configure signing
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         run: |
@@ -92,13 +109,23 @@ jobs:
           EOF
 
       - run: flutter build apk --release --split-per-abi --target-platform android-arm64
+      - name: Generate checksums
+        run: |
+          cd build/app/outputs/flutter-apk
+          APK=$(ls app-*-release.apk | head -n 1)
+          sha256sum "$APK" > "$APK.sha256"
+          cat "$APK.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: quartzwrt-app-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: |
+            build/app/outputs/flutter-apk/*.apk
+            build/app/outputs/flutter-apk/*.apk.sha256
 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/*.apk
+          files: |
+            build/app/outputs/flutter-apk/*.apk
+            build/app/outputs/flutter-apk/*.apk.sha256

@@ -1761,7 +1761,7 @@ class AppL10nZh extends AppL10n {
   String get cellularRebootUnsupported => '本模组未声明重启能力。';
 
   @override
-  String get cellularRebootWarning => '重启会中断数据连接数十秒。';
+  String get cellularRebootWarning => '重启会中断数据连接；软重启约 45 秒（USB 重新枚举）。';
 
   @override
   String get cellularImeiSection => 'IMEI（敏感）';
@@ -2906,4 +2906,215 @@ class AppL10nZh extends AppL10n {
   String routesRequiredField(String field) {
     return '$field 不能为空';
   }
+
+  @override
+  String get serviceDisabled => '已停用';
+
+  @override
+  String get rsrpExcellent => '优秀';
+
+  @override
+  String get rsrpGood => '良好';
+
+  @override
+  String get rsrpFair => '一般';
+
+  @override
+  String get rsrpWeak => '较弱';
+
+  @override
+  String get rsrpPoor => '差';
+
+  @override
+  String get rsrpNoSignal => '无信号';
+
+  @override
+  String get cellularRebooting => '正在重启模组，等待 USB 重新枚举（约 45 秒）…';
+
+  @override
+  String get cellularRebootingHard => '正在重启模组，等待恢复（约 1 分钟）…';
+
+  @override
+  String get cellularRebootRecovered => '模组已恢复';
+
+  @override
+  String get cellularRebootTimeout => '等待模组恢复超时，请检查模组状态。';
+
+  @override
+  String get copy => '复制';
+
+  @override
+  String get appUpdateTitle => '应用更新';
+
+  @override
+  String get appUpdateVersionTitle => '版本';
+
+  @override
+  String get appUpdateCurrent => '当前版本';
+
+  @override
+  String get appUpdateLatest => '最新版本';
+
+  @override
+  String get appUpdatePublished => '发布时间';
+
+  @override
+  String get appUpdateSize => '安装包大小';
+
+  @override
+  String get appUpdateCheck => '检查更新';
+
+  @override
+  String get appUpdateOpenGithub => '在 GitHub 查看';
+
+  @override
+  String get appUpdateAvailable => '有新版本';
+
+  @override
+  String get appUpdateUpToDate => '已是最新';
+
+  @override
+  String get appUpdateAheadShort => '本地版本较新';
+
+  @override
+  String get appUpdateAheadBody => '当前安装的版本比 GitHub 最新 Release 更新（开发版或预发布构建）。';
+
+  @override
+  String get appUpdateCachedTitle => '缓存结果';
+
+  @override
+  String get appUpdateCachedBody => 'GitHub 暂不可达，显示上次检测缓存。';
+
+  @override
+  String get appUpdateNotes => '更新说明';
+
+  @override
+  String get appUpdateNoAssetTitle => '无适用安装包';
+
+  @override
+  String get appUpdatePermissionTitle => '需要允许安装未知应用';
+
+  @override
+  String get appUpdatePermissionBody =>
+      'Android 要求允许 QuartzWrt 安装更新包。请在系统设置中开启后重试。';
+
+  @override
+  String get appUpdateOpenSettings => '打开系统设置';
+
+  @override
+  String get appUpdateDownload => '下载并安装';
+
+  @override
+  String get appUpdateInstallAgain => '安装已下载的更新';
+
+  @override
+  String get appUpdateDownloadingTitle => '正在下载更新';
+
+  @override
+  String get appUpdateInstalling => '正在打开系统安装器…';
+
+  @override
+  String get appUpdateFailed => '更新失败';
+
+  @override
+  String get appUpdateAdvanced => '高级设置';
+
+  @override
+  String get appUpdateAdvancedHint =>
+      'GitHub 未认证接口有速率限制；检测结果会缓存 6 小时。受限网络可填写镜像前缀。';
+
+  @override
+  String get appUpdateApiBase => 'GitHub API 地址';
+
+  @override
+  String get appUpdateMirror => '下载镜像前缀（可选）';
+
+  @override
+  String get appUpdateSave => '保存设置';
+
+  @override
+  String get appUpdateSaved => '设置已保存。';
+
+  @override
+  String get appUpdateSubtitleUpToDate => '已是最新';
+
+  @override
+  String appUpdateSubtitleAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get appUpdateSubtitleChecking => '正在检查…';
+
+  @override
+  String get appUpdateSubtitleFailed => '检查失败';
+
+  @override
+  String get updateErrRateLimited => 'GitHub API 已达速率限制，请稍后重试或配置镜像。';
+
+  @override
+  String get updateErrNetwork => '无法连接 GitHub，请检查网络或配置镜像。';
+
+  @override
+  String get updateErrNotFound => 'GitHub 上未找到 Release。';
+
+  @override
+  String get updateErrNoAsset => '该 Release 没有适用于当前设备架构的安装包。';
+
+  @override
+  String get updateErrSha => '下载的安装包 SHA-256 校验失败。';
+
+  @override
+  String get updateErrSignature => '安装包签名与已安装应用不一致，已拒绝安装。';
+
+  @override
+  String get updateErrDownload => '下载失败，请检查网络后重试。';
+
+  @override
+  String get updateErrCancelled => '下载已取消。';
+
+  @override
+  String get updateErrInstall => '无法打开系统安装器。';
+
+  @override
+  String get fwUpdateTitle => '固件更新';
+
+  @override
+  String get fwUpdateCheck => '检查固件更新';
+
+  @override
+  String get fwUpdateChecking => '正在检查…';
+
+  @override
+  String get fwUpdateCurrent => '当前固件';
+
+  @override
+  String get fwUpdateLatest => '最新固件';
+
+  @override
+  String get fwUpdateAvailable => '有新固件';
+
+  @override
+  String get fwUpdateUpToDate => '已是最新';
+
+  @override
+  String get fwUpdateAheadShort => '本地固件较新';
+
+  @override
+  String get fwUpdateDevShort => '开发构建';
+
+  @override
+  String get fwUpdateOpenLuci => '打开路由器更新页';
+
+  @override
+  String get fwUpdateGuide => '固件升级在 LuCI → 系统 → QuartzWrt 更新 中完成（签名 OTA）。';
+
+  @override
+  String get fwUpdateHint => '从 GitHub 检测 QuartzWrt 最新固件 Release。';
+
+  @override
+  String get fwUpdateFailed => '固件更新检查失败';
+
+  @override
+  String get fwUpdateUrlCopied => '地址已复制。';
 }

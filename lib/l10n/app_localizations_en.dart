@@ -1831,7 +1831,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get cellularRebootWarning =>
-      'Rebooting interrupts the data link for tens of seconds.';
+      'Rebooting interrupts the data link; a soft reboot takes about 45 seconds (USB re-enumeration).';
 
   @override
   String get cellularImeiSection => 'IMEI (sensitive)';
@@ -3013,4 +3013,227 @@ class AppL10nEn extends AppL10n {
   String routesRequiredField(String field) {
     return '$field is required';
   }
+
+  @override
+  String get serviceDisabled => 'Disabled';
+
+  @override
+  String get rsrpExcellent => 'Excellent';
+
+  @override
+  String get rsrpGood => 'Good';
+
+  @override
+  String get rsrpFair => 'Fair';
+
+  @override
+  String get rsrpWeak => 'Weak';
+
+  @override
+  String get rsrpPoor => 'Poor';
+
+  @override
+  String get rsrpNoSignal => 'No signal';
+
+  @override
+  String get cellularRebooting =>
+      'Rebooting modem; waiting for USB re-enumeration (about 45 seconds)…';
+
+  @override
+  String get cellularRebootingHard =>
+      'Rebooting modem; waiting for recovery (about 1 minute)…';
+
+  @override
+  String get cellularRebootRecovered => 'Modem recovered';
+
+  @override
+  String get cellularRebootTimeout =>
+      'Timed out waiting for the modem; check its state.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get appUpdateTitle => 'App Update';
+
+  @override
+  String get appUpdateVersionTitle => 'Version';
+
+  @override
+  String get appUpdateCurrent => 'Current version';
+
+  @override
+  String get appUpdateLatest => 'Latest version';
+
+  @override
+  String get appUpdatePublished => 'Published';
+
+  @override
+  String get appUpdateSize => 'APK size';
+
+  @override
+  String get appUpdateCheck => 'Check for updates';
+
+  @override
+  String get appUpdateOpenGithub => 'Open on GitHub';
+
+  @override
+  String get appUpdateAvailable => 'New version';
+
+  @override
+  String get appUpdateUpToDate => 'Up to date';
+
+  @override
+  String get appUpdateAheadShort => 'Local build is newer';
+
+  @override
+  String get appUpdateAheadBody =>
+      'The installed build is newer than the latest GitHub Release (development or prerelease build).';
+
+  @override
+  String get appUpdateCachedTitle => 'Cached result';
+
+  @override
+  String get appUpdateCachedBody =>
+      'GitHub is unreachable; showing the last cached check.';
+
+  @override
+  String get appUpdateNotes => 'Release notes';
+
+  @override
+  String get appUpdateNoAssetTitle => 'No APK for this device';
+
+  @override
+  String get appUpdatePermissionTitle => 'Allow installing unknown apps';
+
+  @override
+  String get appUpdatePermissionBody =>
+      'Android requires permission for QuartzWrt to install the update APK. Enable it in system settings, then try again.';
+
+  @override
+  String get appUpdateOpenSettings => 'Open system settings';
+
+  @override
+  String get appUpdateDownload => 'Download and install';
+
+  @override
+  String get appUpdateInstallAgain => 'Install downloaded update';
+
+  @override
+  String get appUpdateDownloadingTitle => 'Downloading update';
+
+  @override
+  String get appUpdateInstalling => 'Opening the system installer…';
+
+  @override
+  String get appUpdateFailed => 'Update failed';
+
+  @override
+  String get appUpdateAdvanced => 'Advanced settings';
+
+  @override
+  String get appUpdateAdvancedHint =>
+      'GitHub\'s unauthenticated API is rate-limited; check results are cached for 6 hours. A mirror prefix can be used in restricted networks.';
+
+  @override
+  String get appUpdateApiBase => 'GitHub API base';
+
+  @override
+  String get appUpdateMirror => 'Download mirror prefix (optional)';
+
+  @override
+  String get appUpdateSave => 'Save settings';
+
+  @override
+  String get appUpdateSaved => 'Settings saved.';
+
+  @override
+  String get appUpdateSubtitleUpToDate => 'Up to date';
+
+  @override
+  String appUpdateSubtitleAvailable(String version) {
+    return 'New version $version';
+  }
+
+  @override
+  String get appUpdateSubtitleChecking => 'Checking…';
+
+  @override
+  String get appUpdateSubtitleFailed => 'Check failed';
+
+  @override
+  String get updateErrRateLimited =>
+      'GitHub API rate limit reached. Try again later or configure a mirror.';
+
+  @override
+  String get updateErrNetwork =>
+      'Cannot reach GitHub. Check the network or configure a mirror.';
+
+  @override
+  String get updateErrNotFound => 'No release was found on GitHub.';
+
+  @override
+  String get updateErrNoAsset =>
+      'This release has no APK for the device architecture.';
+
+  @override
+  String get updateErrSha => 'The downloaded APK failed the SHA-256 check.';
+
+  @override
+  String get updateErrSignature =>
+      'The downloaded APK signature does not match the installed app. Installation refused.';
+
+  @override
+  String get updateErrDownload =>
+      'Download failed. Check the network and try again.';
+
+  @override
+  String get updateErrCancelled => 'Download cancelled.';
+
+  @override
+  String get updateErrInstall => 'Unable to open the system installer.';
+
+  @override
+  String get fwUpdateTitle => 'Firmware update';
+
+  @override
+  String get fwUpdateCheck => 'Check firmware update';
+
+  @override
+  String get fwUpdateChecking => 'Checking…';
+
+  @override
+  String get fwUpdateCurrent => 'Current firmware';
+
+  @override
+  String get fwUpdateLatest => 'Latest firmware';
+
+  @override
+  String get fwUpdateAvailable => 'Firmware update available';
+
+  @override
+  String get fwUpdateUpToDate => 'Up to date';
+
+  @override
+  String get fwUpdateAheadShort => 'Local firmware is newer';
+
+  @override
+  String get fwUpdateDevShort => 'Development build';
+
+  @override
+  String get fwUpdateOpenLuci => 'Open router update page';
+
+  @override
+  String get fwUpdateGuide =>
+      'Firmware upgrades run in LuCI → System → QuartzWrt Update, using the signed OTA source.';
+
+  @override
+  String get fwUpdateHint =>
+      'Check GitHub for the latest QuartzWrt firmware release.';
+
+  @override
+  String get fwUpdateFailed => 'Firmware update check failed';
+
+  @override
+  String get fwUpdateUrlCopied => 'URL copied.';
 }

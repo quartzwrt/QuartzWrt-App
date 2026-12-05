@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quartzwrt_app/api/device.dart';
+import 'package:quartzwrt_app/api/github.dart';
 import 'package:quartzwrt_app/api/models.dart';
 import 'package:quartzwrt_app/features/settings/settings_page.dart';
+import 'package:quartzwrt_app/features/update/update_service.dart';
 import 'package:quartzwrt_app/l10n/app_localizations.dart';
 import 'package:quartzwrt_app/state/app_state.dart' as st;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +38,27 @@ class _Router extends st.ActiveRouterNotifier {
   );
 }
 
+class _FakeUpdateController extends AppUpdateController {
+  @override
+  Future<AppUpdateCheck> build() async {
+    return AppUpdateCheck(
+      currentVersion: '0.10.0',
+      currentBuild: '25',
+      fetch: ReleaseFetch(
+        release: GithubRelease.fromJson({
+          'tag_name': 'v0.10.0',
+          'name': 'QuartzWrt App v0.10.0',
+          'published_at': '2026-12-05T00:00:00Z',
+          'html_url': 'https://github.com/quartzwrt/QuartzWrt-App/releases',
+          'assets': [],
+        }),
+        stale: false,
+      ),
+      comparison: 0,
+    );
+  }
+}
+
 void main() {
   testWidgets('settings hosts router-system entries', (tester) async {
     final router = _Router().build()!;
@@ -54,6 +77,7 @@ void main() {
           st.snapshotProvider.overrideWith(_FakeSnapshot.new),
           st.activeRouterProvider.overrideWith(_Router.new),
           deviceCapsProvider.overrideWith((ref) async => null),
+          appUpdateControllerProvider.overrideWith(_FakeUpdateController.new),
         ],
         child: MaterialApp(
           locale: const Locale('zh'),

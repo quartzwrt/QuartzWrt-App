@@ -34,9 +34,7 @@ final List<ServiceRowSpec> serviceRowSpecs = <ServiceRowSpec>[
     id: 'bandix',
     enrich: (l10n, entry, snap) {
       if (snap?.bandixAvailable != true) return null;
-      final online = (snap!.bandix!['online'] as num?)?.toInt() ?? 0;
-      final devices = (snap.bandix!['devices'] as num?)?.toInt() ?? 0;
-      return l10n.bandixRowOnline(online, devices);
+      return l10n.bandixRowOnline(snap!.clientsActive, snap.clientsDevices);
     },
     detailCard: (context, ref) => const BandixPanel(),
   ),

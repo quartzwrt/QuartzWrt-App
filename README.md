@@ -18,7 +18,7 @@
 
 QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt 固件使用同一套数据契约，概览卡、应用状态和蜂窝信息都与网页端 Dashboard 保持一致；不在局域网时，也可以通过 Tailscale 远程访问。
 
-> 当前版本 **v0.9.0（构建 23）**，仅提供 Android arm64-v8a APK，适配 QuartzWrt 固件。
+> 当前版本 **v0.10.0（构建 25）**，仅提供 Android arm64-v8a APK，适配 QuartzWrt 固件。
 
 <p align="center">
   <img src="docs/shots/readme/overview-dark.png" width="230" alt="概览">
@@ -36,6 +36,8 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 - **连接前可验证**：配对页展示证书指纹（SHA-256），采用 TOFU 信任模型；固件重刷导致指纹变化时会要求重新配对。
 - **远程访问**：路由器开启 Tailscale 后，在 App 里添加 tailnet 地址即可远程管理；连接失败会自动在局域网与远程端点之间切换。
 - **内嵌直连（实验）**：内置 tsnet 引擎，手机不安装 Tailscale 客户端也能经 tailnet 访问路由器，不创建系统 VPN。
+- **App 自更新**：设置 →「应用更新」从 GitHub Release 检查新版本、显示更新说明、下载 APK 并校验签名后拉起系统安装器；未配对路由器时也可从发现页进入。
+- **固件更新检测**：固件页从 GitHub 检测 QuartzWrt 最新 Release；实际升级引导到路由器 LuCI「系统 → QuartzWrt 更新」，走签名 OTA 通道。
 
 ### 一眼看清状态
 

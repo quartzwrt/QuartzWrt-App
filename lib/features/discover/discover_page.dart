@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/pairing.dart';
 import '../../core/theme.dart';
+import '../../core/version.dart';
 import '../../discovery/mdns.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/error_text.dart';
@@ -331,6 +332,24 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
               kind: QzButtonKind.ghost,
               icon: QzIcons.refresh,
               onPressed: _scan,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Center(
+            child: Column(
+              children: [
+                Text(
+                  'QuartzWrt App v$kAppVersion ($kAppBuild)',
+                  style: QuartzType.caption.copyWith(color: t.faint),
+                ),
+                const SizedBox(height: 4),
+                QzButton(
+                  label: l10n.appUpdateCheck,
+                  kind: QzButtonKind.ghost,
+                  size: QzButtonSize.small,
+                  onPressed: () => context.push('/settings/update'),
+                ),
+              ],
             ),
           ),
         ],

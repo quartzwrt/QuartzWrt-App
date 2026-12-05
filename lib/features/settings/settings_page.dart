@@ -12,6 +12,7 @@ import '../../state/app_state.dart';
 import '../../state/appearance.dart';
 import '../../widgets/quartz.dart';
 import '../actions/actions.dart';
+import '../update/update_service.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -28,6 +29,15 @@ class SettingsPage extends ConsumerWidget {
     final remoteActive =
         ref.watch(endpointProvider)?.kind == EndpointKind.remote;
     final caps = ref.watch(deviceCapsProvider).value;
+    final appUpdate = ref.watch(appUpdateControllerProvider);
+    final updateAvailable = appUpdate.value?.updateAvailable == true;
+    final updateSubtitle = appUpdate.when(
+      data: (c) => c.updateAvailable
+          ? l10n.appUpdateSubtitleAvailable(c.release.tag)
+          : l10n.appUpdateSubtitleUpToDate,
+      loading: () => l10n.appUpdateSubtitleChecking,
+      error: (_, _) => l10n.appUpdateSubtitleFailed,
+    );
     final deviceBits = [
       if (caps?.screen.supported == true) l10n.screenDisplay,
       if (caps?.fan.supported == true) l10n.fanControl,
@@ -176,6 +186,19 @@ class SettingsPage extends ConsumerWidget {
             children: [
               QzListRow(
                 first: true,
+                title: l10n.appUpdateTitle,
+                subtitle: updateSubtitle,
+                chip: updateAvailable ? l10n.appUpdateAvailable : null,
+                chipKind: QzChipKind.warn,
+                trailing: updateAvailable
+                    ? null
+                    : Text(
+                        'v$kAppVersion',
+                        style: QuartzType.caption.copyWith(color: t.faint),
+                      ),
+                onTap: () => context.push('/settings/update'),
+              ),
+              QzListRow(
                 title: l10n.appearanceTitle,
                 subtitle:
                     '${switch (themeMode) {

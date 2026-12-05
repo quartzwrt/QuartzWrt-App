@@ -3364,7 +3364,7 @@ abstract class AppL10n {
   /// No description provided for @cellularRebootWarning.
   ///
   /// In en, this message translates to:
-  /// **'Rebooting interrupts the data link for tens of seconds.'**
+  /// **'Rebooting interrupts the data link; a soft reboot takes about 45 seconds (USB re-enumeration).'**
   String get cellularRebootWarning;
 
   /// No description provided for @cellularImeiSection.
@@ -5586,6 +5586,420 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'{field} is required'**
   String routesRequiredField(String field);
+
+  /// No description provided for @serviceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get serviceDisabled;
+
+  /// No description provided for @rsrpExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get rsrpExcellent;
+
+  /// No description provided for @rsrpGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get rsrpGood;
+
+  /// No description provided for @rsrpFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get rsrpFair;
+
+  /// No description provided for @rsrpWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get rsrpWeak;
+
+  /// No description provided for @rsrpPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get rsrpPoor;
+
+  /// No description provided for @rsrpNoSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal'**
+  String get rsrpNoSignal;
+
+  /// No description provided for @cellularRebooting.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebooting modem; waiting for USB re-enumeration (about 45 seconds)…'**
+  String get cellularRebooting;
+
+  /// No description provided for @cellularRebootingHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebooting modem; waiting for recovery (about 1 minute)…'**
+  String get cellularRebootingHard;
+
+  /// No description provided for @cellularRebootRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem recovered'**
+  String get cellularRebootRecovered;
+
+  /// No description provided for @cellularRebootTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out waiting for the modem; check its state.'**
+  String get cellularRebootTimeout;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @appUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Update'**
+  String get appUpdateTitle;
+
+  /// No description provided for @appUpdateVersionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get appUpdateVersionTitle;
+
+  /// No description provided for @appUpdateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version'**
+  String get appUpdateCurrent;
+
+  /// No description provided for @appUpdateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version'**
+  String get appUpdateLatest;
+
+  /// No description provided for @appUpdatePublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get appUpdatePublished;
+
+  /// No description provided for @appUpdateSize.
+  ///
+  /// In en, this message translates to:
+  /// **'APK size'**
+  String get appUpdateSize;
+
+  /// No description provided for @appUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get appUpdateCheck;
+
+  /// No description provided for @appUpdateOpenGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get appUpdateOpenGithub;
+
+  /// No description provided for @appUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get appUpdateAvailable;
+
+  /// No description provided for @appUpdateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get appUpdateUpToDate;
+
+  /// No description provided for @appUpdateAheadShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Local build is newer'**
+  String get appUpdateAheadShort;
+
+  /// No description provided for @appUpdateAheadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The installed build is newer than the latest GitHub Release (development or prerelease build).'**
+  String get appUpdateAheadBody;
+
+  /// No description provided for @appUpdateCachedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached result'**
+  String get appUpdateCachedTitle;
+
+  /// No description provided for @appUpdateCachedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub is unreachable; showing the last cached check.'**
+  String get appUpdateCachedBody;
+
+  /// No description provided for @appUpdateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get appUpdateNotes;
+
+  /// No description provided for @appUpdateNoAssetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No APK for this device'**
+  String get appUpdateNoAssetTitle;
+
+  /// No description provided for @appUpdatePermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow installing unknown apps'**
+  String get appUpdatePermissionTitle;
+
+  /// No description provided for @appUpdatePermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android requires permission for QuartzWrt to install the update APK. Enable it in system settings, then try again.'**
+  String get appUpdatePermissionBody;
+
+  /// No description provided for @appUpdateOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get appUpdateOpenSettings;
+
+  /// No description provided for @appUpdateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get appUpdateDownload;
+
+  /// No description provided for @appUpdateInstallAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Install downloaded update'**
+  String get appUpdateInstallAgain;
+
+  /// No description provided for @appUpdateDownloadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update'**
+  String get appUpdateDownloadingTitle;
+
+  /// No description provided for @appUpdateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the system installer…'**
+  String get appUpdateInstalling;
+
+  /// No description provided for @appUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed'**
+  String get appUpdateFailed;
+
+  /// No description provided for @appUpdateAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced settings'**
+  String get appUpdateAdvanced;
+
+  /// No description provided for @appUpdateAdvancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub\'s unauthenticated API is rate-limited; check results are cached for 6 hours. A mirror prefix can be used in restricted networks.'**
+  String get appUpdateAdvancedHint;
+
+  /// No description provided for @appUpdateApiBase.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub API base'**
+  String get appUpdateApiBase;
+
+  /// No description provided for @appUpdateMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Download mirror prefix (optional)'**
+  String get appUpdateMirror;
+
+  /// No description provided for @appUpdateSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get appUpdateSave;
+
+  /// No description provided for @appUpdateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get appUpdateSaved;
+
+  /// No description provided for @appUpdateSubtitleUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get appUpdateSubtitleUpToDate;
+
+  /// No description provided for @appUpdateSubtitleAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New version {version}'**
+  String appUpdateSubtitleAvailable(String version);
+
+  /// No description provided for @appUpdateSubtitleChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get appUpdateSubtitleChecking;
+
+  /// No description provided for @appUpdateSubtitleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get appUpdateSubtitleFailed;
+
+  /// No description provided for @updateErrRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub API rate limit reached. Try again later or configure a mirror.'**
+  String get updateErrRateLimited;
+
+  /// No description provided for @updateErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach GitHub. Check the network or configure a mirror.'**
+  String get updateErrNetwork;
+
+  /// No description provided for @updateErrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No release was found on GitHub.'**
+  String get updateErrNotFound;
+
+  /// No description provided for @updateErrNoAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'This release has no APK for the device architecture.'**
+  String get updateErrNoAsset;
+
+  /// No description provided for @updateErrSha.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded APK failed the SHA-256 check.'**
+  String get updateErrSha;
+
+  /// No description provided for @updateErrSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded APK signature does not match the installed app. Installation refused.'**
+  String get updateErrSignature;
+
+  /// No description provided for @updateErrDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check the network and try again.'**
+  String get updateErrDownload;
+
+  /// No description provided for @updateErrCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Download cancelled.'**
+  String get updateErrCancelled;
+
+  /// No description provided for @updateErrInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the system installer.'**
+  String get updateErrInstall;
+
+  /// No description provided for @fwUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update'**
+  String get fwUpdateTitle;
+
+  /// No description provided for @fwUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check firmware update'**
+  String get fwUpdateCheck;
+
+  /// No description provided for @fwUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get fwUpdateChecking;
+
+  /// No description provided for @fwUpdateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current firmware'**
+  String get fwUpdateCurrent;
+
+  /// No description provided for @fwUpdateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest firmware'**
+  String get fwUpdateLatest;
+
+  /// No description provided for @fwUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update available'**
+  String get fwUpdateAvailable;
+
+  /// No description provided for @fwUpdateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get fwUpdateUpToDate;
+
+  /// No description provided for @fwUpdateAheadShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Local firmware is newer'**
+  String get fwUpdateAheadShort;
+
+  /// No description provided for @fwUpdateDevShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Development build'**
+  String get fwUpdateDevShort;
+
+  /// No description provided for @fwUpdateOpenLuci.
+  ///
+  /// In en, this message translates to:
+  /// **'Open router update page'**
+  String get fwUpdateOpenLuci;
+
+  /// No description provided for @fwUpdateGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware upgrades run in LuCI → System → QuartzWrt Update, using the signed OTA source.'**
+  String get fwUpdateGuide;
+
+  /// No description provided for @fwUpdateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check GitHub for the latest QuartzWrt firmware release.'**
+  String get fwUpdateHint;
+
+  /// No description provided for @fwUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update check failed'**
+  String get fwUpdateFailed;
+
+  /// No description provided for @fwUpdateUrlCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'URL copied.'**
+  String get fwUpdateUrlCopied;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
