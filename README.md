@@ -4,7 +4,7 @@
   <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="QuartzWrt App">
 </p>
 
-<h3 align="center">QuartzWrt 路由器的 Android 伴侣应用</h3>
+<h3 align="center">QuartzWrt 固件的 Android 客户端</h3>
 
 <p align="center">
   局域网自动发现 · 安全配对 · 实时状态 · 路由器配置 · 蜂窝 / 5G · 远程访问
@@ -16,20 +16,27 @@
   <img src="https://img.shields.io/badge/language-zh%20%7C%20en-6E6E73" alt="语言">
 </p>
 
-QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt 固件使用同一套数据契约，概览卡、应用状态和蜂窝信息都与网页端 Dashboard 保持一致；不在局域网时，也可以通过 Tailscale 远程访问。
+QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 读取 quartz-daemon 快照；概览、应用状态与蜂窝信息与网页端 Dashboard 使用同一套数据契约。不在局域网时，可经 Tailscale 远程访问。
 
-> 当前版本 **v0.10.0（构建 25）**，仅提供 Android arm64-v8a APK，适配 QuartzWrt 固件。
+> 当前版本 **v0.10.0（构建 25）**，仅提供 Android arm64-v8a APK，需搭配 QuartzWrt 固件（app-api r30 或更新版本）。
 
 <p align="center">
-  <img src="docs/shots/readme/overview-dark.png" width="230" alt="概览">
-  <img src="docs/shots/readme/router-dark.png" width="230" alt="路由器">
-  <img src="docs/shots/readme/cellular-dark.png" width="230" alt="蜂窝">
+  <img src="docs/shots/readme-v2/app-overview-zh-dark.webp" width="230" alt="概览">
+  <img src="docs/shots/readme-v2/app-router-zh-dark.webp" width="230" alt="路由器">
+  <img src="docs/shots/readme-v2/app-cellular-zh-dark.webp" width="230" alt="蜂窝">
 </p>
-<p align="center"><sub>概览 · 路由器 · 蜂窝（界面截图，NLnet XiGuaPi V3；数据已脱敏）</sub></p>
+<p align="center"><sub>概览 · 路由器 · 蜂窝（Android 模拟器截图，数据已脱敏）</sub></p>
+
+<p align="center">
+  <img src="docs/shots/readme-v2/app-overview-zh-light.webp" width="230" alt="概览浅色">
+  <img src="docs/shots/readme-v2/app-router-zh-light.webp" width="230" alt="路由器浅色">
+  <img src="docs/shots/readme-v2/app-cellular-zh-light.webp" width="230" alt="蜂窝浅色">
+</p>
+<p align="center"><sub>同一组页面 · 浅色模式</sub></p>
 
 ## 功能
 
-### 打开就能连上
+### 连接与配对
 
 - **局域网自动发现**：通过 mDNS 找到同网段内运行 QuartzWrt 的路由器；也可以手动输入地址。
 - **一次配对，长期免密**：首次输入路由器 root 管理密码，之后手机使用独立令牌登录；令牌可随时在路由器上吊销。
@@ -39,13 +46,13 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 - **App 自更新**：设置 →「应用更新」从 GitHub Release 检查新版本、显示更新说明、下载 APK 并校验签名后拉起系统安装器；未配对路由器时也可从发现页进入。
 - **固件更新检测**：固件页从 GitHub 检测 QuartzWrt 最新 Release；实际升级引导到路由器 LuCI「系统 → QuartzWrt 更新」，走签名 OTA 通道。
 
-### 一眼看清状态
+### 状态与数据
 
 - 概览与网页端 Dashboard 同源：系统负载、CPU、内存、存储、温度、网络吞吐曲线、WAN IPv4 / IPv6。
 - 蜂窝、Docker、Bandix 流量、服务与核心等卡片按设备实际安装情况显示，没有数据时也不会白屏。
-- 前台每 5 秒刷新，支持下拉刷新；切到后台停止取数，回到前台自动补取。
+- 前台按快照间隔刷新，支持下拉刷新；切到后台停止取数，回到前台自动补取。
 
-### 手机上完成常用配置
+### 路由器配置
 
 路由器 tab 收敛为网络与安全域：
 
@@ -58,11 +65,7 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 ### 应用与软件包
 
 - 查看已安装服务状态，启动 / 停止 / 重启；Bandix 支持查看流量与限速。
-- 软件包子段支持可升级列表、一键全部升级、已安装列表、搜索与卸载，并保留最近的操作记录。
-
-<p align="center">
-  <img src="docs/shots/readme/apps-dark.png" width="300" alt="应用与软件包">
-</p>
+- 软件包子段支持可升级列表、全部升级、已安装列表、搜索与卸载，并保留最近的操作记录。
 
 ### 蜂窝 / 5G
 
@@ -83,8 +86,7 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 ### 网络诊断与信道分析
 
 - **Ping / Traceroute / Nslookup**：路由器侧执行，带超时与输出上限。
-- **信道分析**：扫描周边 2.4/5/6 GHz 网络，显示信道、宽度、加密与信号强度
-  （需手动触发，扫描会短暂影响无线）。
+- **信道分析**：扫描周边 2.4/5/6 GHz 网络，显示信道、宽度、加密与信号强度（需手动触发，扫描会短暂影响无线）。
 
 ### 进程与固件状态
 
@@ -97,22 +99,24 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 - 支持本机壁纸，只保存在手机上，不上传路由器。
 - 简体中文 / English 切换。
 
-<p align="center">
-  <img src="docs/shots/readme/settings-dark.png" width="300" alt="设置与路由器系统">
-</p>
-<p align="center"><sub>设置 · 路由器系统与维护分组</sub></p>
-
 ## 下载与安装
 
-1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `app-arm64-v8a-release.apk`（arm64-v8a，约 42 MB）。
+1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `app-arm64-v8a-release.apk`（arm64-v8a，**40.4 MiB**）。
 2. 在 Android 手机上允许「安装未知来源应用」后安装。
 3. 固件侧需带 `quartz-app-api`；设备控制/诊断/进程/固件页会按 `device.caps` 与 API 版本自动显示或隐藏。
 
 **路由器侧要求**
 
-- 运行 QuartzWrt 固件，并内置 `quartz-app-api`。
-- 局域网自动发现建议使用 **QuartzWrt v0.2.2 或更新版本**（app-api r16 起修复了 mDNS 宣告）。
+- 运行 QuartzWrt 固件，并内置 `quartz-app-api`（当前配套 r30）。
+- 局域网自动发现建议使用 **QuartzWrt v0.2.6 或更新版本**。
 - 旧固件仍可在 App 中通过「按地址添加」手动连接。
+
+## 范围与兼容性
+
+- 仅提供 Android arm64-v8a APK；不提供其他 ABI 或 iOS 版本。
+- 需要 QuartzWrt 固件与 `quartz-app-api`（当前配套 r30）；旧固件可手动输入地址，但部分页面按 API 版本隐藏。
+- 设备控制、诊断、进程与固件页按 `device.caps` 与 API 版本显示或隐藏；不同机型能力不同。
+- 内嵌 tsnet 为实验功能；常规远程访问依赖路由器上的 Tailscale。
 
 ## 快速开始
 
@@ -124,23 +128,22 @@ QuartzWrt App 把路由器管理从浏览器搬到手机上。它与 QuartzWrt �
 
 > 配对后手机使用独立令牌，不依赖路由器密码长期登录；可在路由器或 App 的已配对设备列表中吊销令牌。
 
-## 常见问题
+## 架构
 
-**扫描不到路由器？**
+```text
+Flutter UI (Riverpod + go_router)
+        │
+        ▼
+  lib/api  ── HTTPS + 证书 pin ──►  quartz-app-api（路由器）
+        │                              │
+        └── mDNS 发现 / TOFU 配对 ─────┘
+                                       ▼
+                              quartz-daemon 快照 + 受控写面
+```
 
-- 确认手机与路由器在同一网段，且路由器没有开启 AP 隔离 / 客户端隔离。
-- 确认固件包含 app-api r16 或更新版本；旧固件请手动添加地址。
-- 部分 Android 系统会限制组播。v0.7.2 已处理 Wi-Fi 组播锁；若仍失败，可以尝试关闭再打开 Wi-Fi 后重新扫描。
-
-**配对失败？**
-
-- 确认路由器已设置 root 密码，且 `https://192.168.1.1` 可以打开。
-- 如果最近重刷过固件，证书指纹会变化，需要在 App 中删除旧设备后重新配对。
-
-**远程访问连不上？**
-
-- 确认路由器上的 Tailscale 在线，且手机与路由器在同一个 tailnet。
-- 在「设置 → 远程访问」中确认地址已保存并通过连通性测试。
+- 读面：概览与详情消费 daemon 快照，口径与网页端一致。
+- 写面：配置与动作走 app-api 白名单，危险操作有确认与 90 秒回滚。
+- 令牌：独立 refresh token，单飞刷新；配对失败或证书变化时要求重新配对。
 
 ## 开发
 
@@ -174,5 +177,9 @@ ANDROID_NDK_HOME=<ndk> scripts/build-native.sh
 | [QuartzWrt-Builder](https://github.com/quartzwrt/QuartzWrt-Builder) | 固件构建、设备适配与发布 |
 | [QuartzWrt-Packages](https://github.com/quartzwrt/QuartzWrt-Packages) | 主题、Dashboard、daemon 与 app-api |
 | [QuartzWrt-ThirdParty](https://github.com/quartzwrt/QuartzWrt-ThirdParty) | 第三方插件收集与适配 |
+| [QuartzWrt-Themes](https://github.com/quartzwrt/QuartzWrt-Themes) | 第三方 LuCI 主题源 |
+| [QuartzWrt-App](https://github.com/quartzwrt/QuartzWrt-App) | 本仓库：Flutter 移动端 |
 
-第三方组件与许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+## 许可证
+
+本仓库未单独声明根许可证；第三方组件与许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
