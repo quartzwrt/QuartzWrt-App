@@ -10,6 +10,7 @@ import '../../format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
+import 'markdown_notes.dart';
 import 'update_error.dart';
 import 'update_service.dart';
 
@@ -201,7 +202,6 @@ class _UpdatePageState extends ConsumerState<UpdatePage>
   }
 
   List<Widget> _buildData(AppUpdateCheck check, AppL10n l10n) {
-    final t = QuartzTokens.of(context);
     final release = check.release;
     final latest = release.tag.isEmpty ? '—' : release.tag;
     final chip = check.updateAvailable
@@ -247,15 +247,7 @@ class _UpdatePageState extends ConsumerState<UpdatePage>
         if (release.body.isNotEmpty)
           QuartzCard(
             title: l10n.appUpdateNotes,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 280),
-              child: SingleChildScrollView(
-                child: SelectableText(
-                  release.body,
-                  style: QuartzType.caption.copyWith(color: t.text),
-                ),
-              ),
-            ),
+            child: MarkdownNotes(data: release.body),
           ),
         if (check.asset == null)
           InfoBanner(

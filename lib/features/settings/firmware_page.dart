@@ -12,6 +12,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
+import '../update/markdown_notes.dart';
 import '../update/update_error.dart';
 import '../update/update_service.dart';
 
@@ -228,15 +229,7 @@ class _FirmwarePageState extends ConsumerState<FirmwarePage> {
                 style: QuartzType.caption.copyWith(color: t.muted),
               ),
               const SizedBox(height: 4),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 220),
-                child: SingleChildScrollView(
-                  child: SelectableText(
-                    u.release.body,
-                    style: QuartzType.caption.copyWith(color: t.text),
-                  ),
-                ),
-              ),
+              MarkdownNotes(data: u.release.body, maxHeight: 220),
             ],
             const SizedBox(height: 10),
             Row(

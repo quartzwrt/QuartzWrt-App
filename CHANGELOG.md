@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.1 — 2026-12-09
+
+更新说明支持 Markdown 渲染。
+
+- App 更新与固件更新页的 GitHub Release notes 改用 `flutter_markdown` 渲染，
+  不再显示原始 `**` / `-` / 反引号；标题、列表、粗体、行内代码、链接、代码块、
+  引用、图片按 GFM 展示。
+- 说明区仍限制最大高度并内部滚动；链接经系统浏览器打开。
+- 固件页/Markdown 说明沿用 Quartz 主题字体与颜色。
+- 测试：154 全绿；`flutter analyze --fatal-infos` 0 告警。
+
 ## 0.10.0 — 2026-12-05
 
 WP-19：App 自更新 + 固件更新检测。
