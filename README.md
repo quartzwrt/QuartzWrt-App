@@ -102,7 +102,7 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 
 ## 下载与安装
 
-1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `app-arm64-v8a-release.apk`（arm64-v8a，约 **43 MiB**）。
+1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `app-arm64-v8a-release.apk`（arm64-v8a，约 **42.9 MB**）。
 2. 在 Android 手机上允许「安装未知来源应用」后安装。
 3. 固件侧需带 `quartz-app-api`；设备控制/诊断/进程/固件页会按 `device.caps` 与 API 版本自动显示或隐藏。
 
