@@ -27,19 +27,33 @@ Future<void> pumpApp(WidgetTester tester, Locale locale) async {
 }
 
 void main() {
-  testWidgets('unpaired start shows discover page (en)', (tester) async {
+  testWidgets('unpaired start shows device selector (en)', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('en')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await pumpApp(tester, const Locale('en'));
-    expect(find.text('Connect a router'), findsOneWidget);
+    expect(find.text('Select a device'), findsOneWidget);
     expect(find.text('Add by address…'), findsOneWidget);
   });
 
-  testWidgets('unpaired start shows discover page (zh)', (tester) async {
+  testWidgets('device selector remote tab shows explicit unavailable state', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(tester, const Locale('en'));
+    await tester.tap(find.text('Remote'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.text("Embedded connection isn't available in this build"),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('unpaired start shows device selector (zh)', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('zh')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await pumpApp(tester, const Locale('zh'));
-    expect(find.text('连接路由器'), findsOneWidget);
+    expect(find.text('选择设备'), findsOneWidget);
     expect(find.text('按地址添加…'), findsOneWidget);
   });
 }

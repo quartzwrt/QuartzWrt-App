@@ -1,0 +1,1910 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuartzWrt App · 设备选择入口（评审稿）</title>
+<style>
+/* ============================================================
+   QuartzWrt App · 设备选择入口 评审稿
+   手机屏 token 与 lib/core/design/quartz_tokens.dart 同源
+   评审页外壳沿用 design/preview.html 的暗色评审板
+   ============================================================ */
+:root {
+  --review-bg: #0f0f11;
+  --review-panel: #141417;
+  --review-panel-2: #1a1a1e;
+  --review-border: #26262b;
+  --review-border-2: #34343a;
+  --review-text: #f0f0f2;
+  --review-muted: #c4c4cc;
+  --review-faint: #a3a3ac;
+  --review-accent: #4da3ff;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+          "Noto Sans CJK SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+          "Noto Sans Mono CJK SC", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Songti SC",
+           "Noto Serif CJK SC", Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--review-bg);
+  color: var(--review-text);
+  font-family: var(--font);
+  padding: 36px 28px 64px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+
+/* ---------- 评审页头 ---------- */
+.pagetop {
+  max-width: 1380px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 26px;
+}
+.pagetop .eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--review-faint);
+  margin-bottom: 9px;
+}
+.pagetop h1 {
+  font-size: 30px;
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+.pagetop .sub {
+  margin-top: 10px;
+  max-width: 790px;
+  color: var(--review-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.pagetop .sub b { color: var(--review-text); font-weight: 600; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tag {
+  border: 1px solid var(--review-border-2);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12px;
+  color: var(--review-muted);
+  white-space: nowrap;
+}
+.brandmark {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #1b4e86, #0a2a4d);
+  border: 1px solid #2d5f95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9fcaff;
+  flex: none;
+  box-shadow: 0 12px 34px rgba(0,0,0,.35);
+}
+.brandmark svg { width: 31px; height: 31px; }
+
+/* ---------- 吸顶工具栏 ---------- */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 -28px 26px;
+  padding: 10px 28px;
+  background: rgba(15,15,17,.88);
+  border-bottom: 1px solid var(--review-border);
+  backdrop-filter: blur(18px);
+}
+.toolbar-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.index { display: flex; flex-wrap: wrap; gap: 5px; }
+.index a {
+  font-size: 12px;
+  color: var(--review-muted);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 5px 8px;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.index a:hover,
+.index a.current {
+  color: var(--review-text);
+  background: var(--review-panel);
+  border-color: var(--review-border);
+}
+.index a b {
+  color: var(--review-faint);
+  font-family: var(--mono);
+  font-weight: 500;
+  margin-right: 4px;
+}
+.theme-toggle {
+  display: inline-flex;
+  background: var(--review-panel);
+  border: 1px solid var(--review-border);
+  border-radius: 999px;
+  padding: 3px;
+  flex: none;
+}
+.theme-toggle button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--review-muted);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .18s, color .18s;
+}
+.theme-toggle button.on {
+  background: var(--review-panel-2);
+  color: var(--review-text);
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+
+/* ---------- 说明与 token ---------- */
+.notes {
+  max-width: 1380px;
+  margin: 0 auto 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.note {
+  background: var(--review-panel);
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.note h2 {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--review-muted);
+  letter-spacing: .06em;
+  margin-bottom: 7px;
+}
+.note p {
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--review-faint);
+}
+.note p b { color: var(--review-text); font-weight: 600; }
+
+.tokens {
+  max-width: 1380px;
+  margin: 0 auto 30px;
+  background: var(--review-panel);
+  border: 1px solid var(--review-border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+.tokens .block h2 {
+  font-size: 12px;
+  color: var(--review-faint);
+  font-weight: 600;
+  letter-spacing: .06em;
+  margin-bottom: 9px;
+}
+.swatches { display: flex; gap: 14px; flex-wrap: wrap; }
+.sw {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--review-muted);
+  white-space: nowrap;
+}
+.sw i {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.14);
+  display: block;
+}
+.tokens .spec {
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--review-muted);
+  max-width: 560px;
+}
+.tokens .spec b { color: var(--review-text); font-weight: 600; }
+
+/* ---------- 画廊 ---------- */
+.gallery {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 46px 40px;
+  align-items: flex-start;
+}
+figure.case { width: 390px; margin: 0; scroll-margin-top: 72px; }
+figcaption {
+  margin-top: 14px;
+  font-size: 12.6px;
+  color: var(--review-muted);
+  line-height: 1.65;
+}
+figcaption b {
+  display: block;
+  color: var(--review-text);
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+figcaption .hint {
+  display: block;
+  color: var(--review-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ---------- 手机框 ---------- */
+.phone {
+  --accent: #007aff;
+  --ok: #34c759;
+  --warn: #ff9500;
+  --err: #ff3b30;
+  width: 390px;
+  height: 844px;
+  border-radius: 46px;
+  padding: 11px;
+  background: #09090b;
+  border: 1px solid #2a2a30;
+  box-shadow:
+    0 24px 60px rgba(0,0,0,.55),
+    inset 0 0 0 1px rgba(255,255,255,.035);
+}
+.phone[data-mode="dark"] {
+  --bg: #1c1c1e;
+  --panel: #2c2c2e;
+  --well: #1c1c1e;
+  --raised: #3a3a3c;
+  --chrome: rgba(28,28,30,.80);
+  --border: rgba(255,255,255,.08);
+  --border-strong: rgba(255,255,255,.14);
+  --text: rgba(255,255,255,.92);
+  --muted: rgba(255,255,255,.72);
+  --faint: rgba(255,255,255,.52);
+  --hover: rgba(255,255,255,.06);
+  --segTrack: #1c1c1e;
+  --scrim: rgba(0,0,0,.45);
+  --accent-text: #5cadff;
+  --ok-text: #3ddc6b;
+  --warn-text: #ffb340;
+  --err-text: #ff6961;
+  --primary: #0062cc;
+}
+.phone[data-mode="light"] {
+  --bg: #ececf0;
+  --panel: #ffffff;
+  --well: #f2f2f7;
+  --raised: #ffffff;
+  --chrome: rgba(242,242,247,.80);
+  --border: rgba(0,0,0,.08);
+  --border-strong: rgba(0,0,0,.14);
+  --text: rgba(0,0,0,.88);
+  --muted: rgba(0,0,0,.62);
+  --faint: rgba(0,0,0,.50);
+  --hover: rgba(0,0,0,.05);
+  --segTrack: #e6e6eb;
+  --scrim: rgba(0,0,0,.45);
+  --accent-text: #0062cc;
+  --ok-text: #1f7a35;
+  --warn-text: #a34d00;
+  --err-text: #c40012;
+  --primary: #0062cc;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 状态栏 / 顶栏 ---------- */
+.statusbar {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 22px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.statusbar .sicons { display: flex; align-items: center; gap: 5px; }
+.statusbar svg.stat {
+  width: 15px;
+  height: 11px;
+  color: var(--text);
+  opacity: .92;
+}
+.statusbar svg.stat.batt { width: 18px; }
+
+.appbar {
+  flex: none;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 16px 10px;
+}
+.appbar .app-title {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: .1px;
+}
+.appbar .action {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.appbar .back {
+  width: 28px;
+  height: 28px;
+  margin-left: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex: none;
+}
+.appbar .back .ic { width: 19px; height: 19px; }
+.page-sub {
+  flex: none;
+  padding: 0 16px 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.content {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px;
+  overflow: hidden;
+}
+.content.stack { display: flex; flex-direction: column; }
+.push { margin-top: auto; }
+
+/* ---------- 分段控件 ---------- */
+.seg {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 14px;
+  background: var(--segTrack);
+  border-radius: 9px;
+}
+.seg span {
+  flex: 1;
+  text-align: center;
+  padding: 7px 0;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.seg span.on {
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+}
+
+/* ---------- 分组 / 列表 ---------- */
+.grouplabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 4px 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .35px;
+}
+.grouplabel .count {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.devs {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.dev {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  min-height: 62px;
+}
+.dev + .dev { border-top: 1px solid var(--border); }
+.dev .ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--well);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.dev .ico.accent { color: var(--accent-text); background: rgba(0,122,255,.12); }
+.dev .ico .ic { width: 19px; height: 19px; }
+.dev .body { flex: 1; min-width: 0; }
+.dev .nm {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dev .meta {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dev .statusline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.dev .right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: 2px;
+}
+.dev .action {
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dev .chev { width: 15px; height: 15px; color: var(--faint); }
+
+/* ---------- chip / dot ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip.ok {
+  color: var(--ok-text);
+  border-color: rgba(52,199,89,.34);
+  background: rgba(52,199,89,.10);
+}
+.chip.warn {
+  color: var(--warn-text);
+  border-color: rgba(255,149,0,.34);
+  background: rgba(255,149,0,.10);
+}
+.chip.accent {
+  color: var(--accent-text);
+  border-color: rgba(0,122,255,.34);
+  background: rgba(0,122,255,.10);
+}
+.chip.err {
+  color: var(--err-text);
+  border-color: rgba(255,59,48,.34);
+  background: rgba(255,59,48,.10);
+}
+.chip.tiny { padding: 1px 6px; font-size: 12px; }
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+  display: inline-block;
+  flex: none;
+}
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(52,199,89,.10); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 0 3px rgba(255,149,0,.10); }
+.dot.err { background: var(--err); }
+.dot.off { background: var(--faint); }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.btn .ic { width: 16px; height: 16px; }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.plain { background: var(--well); color: var(--text); border: 1px solid var(--border-strong); }
+.btn.ghost { color: var(--accent-text); background: transparent; }
+.btn.wide { width: 100%; }
+.btnrow { display: flex; gap: 9px; }
+.btnrow .btn { flex: 1; }
+
+/* ---------- 扫描 / 页脚 ---------- */
+.scanline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 4px 8px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.scanline .accent { color: var(--accent-text); font-weight: 600; }
+.foot-link {
+  text-align: center;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.65;
+  padding: 2px 0 4px;
+}
+
+/* ---------- 通用卡片 / KV ---------- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+}
+.card .card-title {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--muted);
+  letter-spacing: .35px;
+  margin-bottom: 9px;
+}
+.kv {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.kv b {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 远程未登录 ---------- */
+.hero-remote {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px 14px;
+  margin-bottom: 12px;
+}
+.illus {
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.illus svg { width: 100%; height: 100%; }
+.illus-label { fill: var(--faint); font-family: var(--font); font-size: 15px; }
+.hero-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+.hero-copy {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+.linkline {
+  display: block;
+  text-align: center;
+  margin-top: 10px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.steps { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.steps .n {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--hover);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+.steps li b { color: var(--text); font-weight: 600; }
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  background: var(--hover);
+  border-radius: 9px;
+  color: var(--faint);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.notice .ic { width: 15px; height: 15px; color: var(--muted); margin-top: 1px; flex: none; }
+
+/* ---------- 授权等待 ---------- */
+.auth-card { text-align: center; padding: 18px 14px 14px; }
+.spinner {
+  width: 26px;
+  height: 26px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(0,122,255,.18);
+  border-top-color: var(--accent-text);
+  animation: qz-spin 1s linear infinite;
+}
+@keyframes qz-spin { to { transform: rotate(360deg); } }
+.auth-title { font-size: 16px; font-weight: 700; }
+.auth-sub {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.auth-url {
+  margin: 12px 0 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--well);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.step + .step { border-top: 1px solid var(--border); }
+.step .sdot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.step.done { color: var(--muted); }
+.step.done .sdot {
+  color: var(--ok-text);
+  border-color: rgba(52,199,89,.4);
+  background: rgba(52,199,89,.1);
+}
+.step.active { color: var(--text); }
+.step.active .sdot {
+  color: var(--accent-text);
+  border-color: rgba(0,122,255,.4);
+  background: rgba(0,122,255,.1);
+}
+
+/* ---------- Tailscale 账号卡 ---------- */
+.account { padding: 12px 13px; }
+.account-top { display: flex; align-items: center; gap: 10px; }
+.account-top .ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(0,122,255,.12);
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.account-top .ico .ic { width: 19px; height: 19px; }
+.account-top .nm { font-size: 14px; font-weight: 650; line-height: 1.3; }
+.account-top .meta { margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.account-top .dot { margin-left: auto; }
+.account .kv { padding: 5px 0; font-size: 12px; }
+.account .kv + .kv { border-top: 1px solid var(--border); }
+.account-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--faint);
+  font-size: 12px;
+}
+.account-foot .action { color: var(--accent-text); font-weight: 600; }
+
+/* ---------- 空态 ---------- */
+.emptybox {
+  text-align: center;
+  padding: 14px 16px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.emptybox .illus { height: 98px; margin-bottom: 2px; }
+.empty-title { font-size: 15px; font-weight: 700; line-height: 1.65; }
+.empty-copy {
+  margin: 6px auto 13px;
+  max-width: 272px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.emptybox .btn { width: 100%; }
+.checkline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.checkline .ic { width: 14px; height: 14px; color: var(--ok-text); margin-top: 1px; flex: none; }
+
+/* ---------- 概览示意 ---------- */
+.hero {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.hero .top { display: flex; align-items: center; gap: 11px; }
+.hero .logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: linear-gradient(160deg, #7fb2ff 0%, #007aff 42%, #3d5afe 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+}
+.hero .logo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(200deg, rgba(255,255,255,.45), rgba(255,255,255,0) 45%);
+}
+.hero .logo svg { width: 24px; height: 24px; position: relative; z-index: 1; }
+.hero-name {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+}
+.hero-meta { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.hero .state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pill.ok {
+  color: var(--ok-text);
+  border-color: rgba(52,199,89,.34);
+  background: rgba(52,199,89,.10);
+}
+.hero .sub { color: var(--faint); font-size: 12px; }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.row .v {
+  color: var(--text);
+  font-weight: 600;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.bar {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--well);
+  overflow: hidden;
+  margin: 3px 0 7px;
+}
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.spark { width: 100%; height: 48px; display: block; }
+
+/* ---------- 底部 tab ---------- */
+.tabbar {
+  flex: none;
+  height: 62px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  padding-top: 8px;
+  background: var(--chrome);
+  border-top: 1px solid var(--border);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tab.on { color: var(--accent-text); }
+.tab .ic { width: 21px; height: 21px; }
+
+/* ---------- sheet ---------- */
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 20px 20px 36px 36px;
+  background: var(--raised);
+  border-top: 1px solid var(--border-strong);
+  padding: 9px 18px 26px;
+  box-shadow: 0 -18px 40px rgba(0,0,0,.28);
+}
+.handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--faint);
+  opacity: .65;
+  margin: 0 auto 12px;
+}
+.sheet-title {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 12px;
+}
+.fingerprint {
+  margin: 0 0 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: var(--well);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.fpnote {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ok-text);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.field-label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin: 8px 0 5px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  border-radius: 8px;
+  color: var(--faint);
+  font-size: 13px;
+}
+.field .dots { color: var(--text); letter-spacing: 2px; }
+.hint { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+/* ---------- 错误 / 异常 ---------- */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,149,0,.30);
+  background: rgba(255,149,0,.08);
+  margin-bottom: 12px;
+}
+.banner .ic { width: 16px; height: 16px; color: var(--warn-text); margin-top: 1px; flex: none; }
+.banner-title {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--warn-text);
+  line-height: 1.65;
+}
+.banner-body {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.empty-inline {
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--faint);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+
+/* ---------- 切换设备 sheet ---------- */
+.switch-sheet { padding-bottom: 20px; }
+.switch-sheet .grouplabel { margin: 0 2px 6px; }
+.switch-sheet .devs { margin-bottom: 9px; }
+.manage {
+  text-align: center;
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 0 0;
+}
+
+/* ---------- 工具类 ---------- */
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.accent { color: var(--accent-text); }
+.ic { width: 18px; height: 18px; }
+
+/* ---------- 页面底部实现注记 ---------- */
+.impl {
+  max-width: 1380px;
+  margin: 46px auto 0;
+  background: var(--review-panel);
+  border: 1px solid var(--review-border);
+  border-radius: 14px;
+  padding: 18px 22px;
+}
+.impl h2 {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--review-text);
+  margin-bottom: 10px;
+}
+.impl ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+.impl li {
+  position: relative;
+  padding-left: 12px;
+  color: var(--review-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.impl li:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--review-faint);
+}
+.impl b { color: var(--review-text); font-weight: 600; }
+.impl code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #9ecbff;
+  background: rgba(10,132,255,.10);
+  border: 1px solid rgba(10,132,255,.18);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.footer {
+  max-width: 1380px;
+  margin: 24px auto 0;
+  color: var(--review-muted);
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1320px) {
+  .gallery { justify-content: center; }
+}
+@media (max-width: 900px) {
+  .toolbar { position: static; }
+  .pagetop { flex-direction: column; align-items: flex-start; }
+  .notes { grid-template-columns: 1fr; }
+  .impl ul { grid-template-columns: 1fr; }
+  .tokens { gap: 20px; }
+}
+@media (max-width: 460px) {
+  body { padding: 20px 0 44px; }
+  .pagetop, .notes, .tokens, .impl, .footer {
+    margin-left: 16px;
+    margin-right: 16px;
+    max-width: none;
+  }
+  .toolbar { margin: 0 0 26px; padding: 10px 16px; }
+  .gallery { gap: 32px; }
+  figure.case, .phone { width: 390px; max-width: none; }
+  .phone { height: 844px; aspect-ratio: auto; }
+  figcaption { padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .spinner { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="i-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2 L20 6.6 V17.4 L12 22 L4 17.4 V6.6 Z"/>
+    <path d="M4 6.6 L12 11.6 L20 6.6"/>
+    <path d="M12 11.6 V22" opacity=".45"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 11a8 8 0 1 0-2.3 6.7"/>
+    <path d="M20 4v7h-7"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 5l7 7-7 7"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 19l-7-7 7-7"/>
+  </symbol>
+  <symbol id="i-router" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="13.5" width="20" height="8" rx="2"/>
+    <path d="M6.5 17.5h.01M10.5 17.5h.01"/>
+    <path d="M12 13.5V8"/>
+    <path d="M8 8a5.5 5.5 0 0 1 8 0"/>
+  </symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18Z"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="10" width="16" height="11" rx="2"/>
+    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="11" height="11" rx="2"/>
+    <path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+  </symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 4h6v6"/>
+    <path d="M20 4l-9 9"/>
+    <path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 6L9 17l-5-5"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="7" y="2" width="10" height="20" rx="2"/>
+    <path d="M11 18h2"/>
+  </symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l9 16H3L12 3Z"/>
+    <path d="M12 9v4M12 16h.01"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/>
+    <path d="M9 12l2 2 4-4"/>
+  </symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 4L3 8l4 4"/>
+    <path d="M3 8h14a4 4 0 0 1 0 8H9"/>
+    <path d="M17 20l4-4-4-4"/>
+  </symbol>
+  <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="5" cy="12" r="2"/>
+    <circle cx="19" cy="5" r="2"/>
+    <circle cx="19" cy="19" r="2"/>
+    <path d="M7 12h5a4 4 0 0 0 4-4V7"/>
+    <path d="M12 12a4 4 0 0 1 4 4v1"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12"/>
+    <path d="M7 10l5 5 5-5"/>
+    <path d="M5 21h14"/>
+  </symbol>
+  <symbol id="i-signal" viewBox="0 0 16 12">
+    <rect x="0" y="8" width="2.4" height="4" rx=".8" fill="currentColor"/>
+    <rect x="4" y="6" width="2.4" height="6" rx=".8" fill="currentColor"/>
+    <rect x="8" y="3.5" width="2.4" height="8.5" rx=".8" fill="currentColor"/>
+    <rect x="12" y="1" width="2.4" height="11" rx=".8" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-wifi-status" viewBox="0 0 16 12">
+    <path d="M1 4.2a11 11 0 0 1 14 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <path d="M3.5 7a7.5 7.5 0 0 1 9 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <path d="M6.2 9.6a3.5 3.5 0 0 1 3.6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <circle cx="8" cy="11" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-battery" viewBox="0 0 18 12">
+    <rect x=".8" y="2.2" width="14" height="7.6" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/>
+    <rect x="2.3" y="3.7" width="10.5" height="4.6" rx="1" fill="currentColor"/>
+    <path d="M16.2 4.6v2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12h4l2.5-6 4 12L16 12h5"/>
+  </symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+    <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+    <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+    <rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>
+  </symbol>
+</svg>
+<header class="pagetop">
+  <div>
+    <div class="eyebrow">QuartzWrt App · 设计评审 / 2026-12-11</div>
+    <h1>设备选择入口</h1>
+    <p class="sub">冷启动先选设备：<b>局域网 mDNS 发现 + 已配对设备一键进入</b>；登录内嵌 Tailscale 后，直接选择同一 tailnet 内的 QuartzWrt 设备。以下为演示数据，未连接真实设备，也未发起 Tailscale 登录。</p>
+    <div class="meta-row">
+      <span class="tag">草稿 v0.1</span>
+      <span class="tag">8 屏</span>
+      <span class="tag">基于 App v0.10.1 token</span>
+      <span class="tag">深 / 浅色可切换</span>
+    </div>
+  </div>
+  <div class="brandmark" aria-hidden="true"><svg><use href="#i-gem"/></svg></div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <nav class="index" aria-label="屏幕索引">
+      <a href="#s1"><b>01</b>局域网</a>
+      <a href="#s2"><b>02</b>配对</a>
+      <a href="#s3"><b>03</b>远程未登录</a>
+      <a href="#s4"><b>04</b>授权等待</a>
+      <a href="#s5"><b>05</b>远程设备</a>
+      <a href="#s6"><b>06</b>远程空态</a>
+      <a href="#s7"><b>07</b>概览切换</a>
+      <a href="#s8"><b>08</b>异常态</a>
+      <a href="#notes"><b>·</b>说明</a>
+    </nav>
+    <div class="theme-toggle" role="group" aria-label="预览外观">
+      <button type="button" data-mode="dark" class="on" aria-pressed="true">深色</button>
+      <button type="button" data-mode="light" aria-pressed="false">浅色</button>
+    </div>
+  </div>
+</div>
+
+<main class="gallery">
+
+  <!-- ============ 01 局域网 ============ -->
+  <figure class="case" id="s1">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar">
+        <div class="app-title">选择设备</div>
+        <span class="action"><svg class="ic" style="width:15px;height:15px"><use href="#i-refresh"/></svg>刷新</span>
+      </div>
+      <div class="page-sub">管理局域网设备，或通过 Tailscale 远程连接。</div>
+      <div class="content stack">
+        <div class="seg"><span class="on">局域网</span><span>远程</span></div>
+
+        <div class="grouplabel"><span>我的设备</span><span class="count">2</span></div>
+        <div class="devs">
+          <div class="dev">
+            <div class="ico accent"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-NL68K</div>
+              <div class="meta">NL68K · QuartzWrt 0.2.7</div>
+              <div class="statusline"><span class="dot ok"></span>在线 · <span class="mono">192.168.1.1</span></div>
+            </div>
+            <div class="right">
+              <span class="chip accent">当前</span>
+              <svg class="chev"><use href="#i-chevron"/></svg>
+            </div>
+          </div>
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-Office</div>
+              <div class="meta">x86_64 · QuartzWrt 0.2.6</div>
+              <div class="statusline"><span class="dot off"></span>未在线 · <span class="mono">192.168.1.9</span></div>
+            </div>
+            <div class="right">
+              <span class="chip">已配对</span>
+              <span class="faint" style="font-size:12px">离线</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grouplabel" style="margin-top:2px"><span>局域网发现</span><span class="count">2</span></div>
+        <div class="devs">
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-H29K</div>
+              <div class="meta">H29K · QuartzWrt 0.2.7</div>
+              <div class="statusline"><span class="chip ok tiny">指纹可验证</span><span class="mono">192.168.1.8</span></div>
+            </div>
+            <div class="right"><span class="action">配对</span><svg class="chev"><use href="#i-chevron"/></svg></div>
+          </div>
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-Lab</div>
+              <div class="meta">x86_64 · QuartzWrt 0.2.6</div>
+              <div class="statusline"><span class="chip warn tiny">未验证</span><span class="mono">192.168.1.23</span></div>
+            </div>
+            <div class="right"><span class="action">配对</span><svg class="chev"><use href="#i-chevron"/></svg></div>
+          </div>
+        </div>
+
+        <div class="push"></div>
+        <span class="btn plain" style="margin-bottom:8px"><svg class="ic"><use href="#i-plus"/></svg>按地址添加…</span>
+        <div class="scanline"><span class="dot ok"></span>扫描完成 · 2 台新设备<span>·</span><span class="accent">重新扫描</span></div>
+        <div class="foot-link">QuartzWrt App v0.10.1 (26) · 检查更新</div>
+      </div>
+    </div></div>
+    <figcaption><b>01 · 局域网：已配对 + 新发现</b>
+      <span class="hint">「我的设备」在前，当前设备标「当前」；未在线设备保留但置灰。「局域网发现」只显示未配对设备，指纹来自 mDNS TXT；未验证项给橙色提示。底部保留按地址添加与 App 更新入口。</span>
+    </figcaption>
+  </figure>
+
+  <!-- ============ 02 配对 ============ -->
+  <figure class="case" id="s2">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar"><div class="app-title">选择设备</div><span class="action">刷新</span></div>
+      <div class="page-sub">管理局域网设备，或通过 Tailscale 远程连接。</div>
+      <div class="content stack">
+        <div class="seg"><span class="on">局域网</span><span>远程</span></div>
+        <div class="grouplabel"><span>我的设备</span><span class="count">2</span></div>
+        <div class="devs">
+          <div class="dev">
+            <div class="ico accent"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-NL68K</div>
+              <div class="meta">NL68K · QuartzWrt 0.2.7</div>
+              <div class="statusline"><span class="dot ok"></span>在线 · <span class="mono">192.168.1.1</span></div>
+            </div>
+            <div class="right"><span class="chip accent">当前</span><svg class="chev"><use href="#i-chevron"/></svg></div>
+          </div>
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-Office</div>
+              <div class="meta">x86_64 · QuartzWrt 0.2.6</div>
+              <div class="statusline"><span class="dot off"></span>未在线 · <span class="mono">192.168.1.9</span></div>
+            </div>
+            <div class="right"><span class="chip">已配对</span><span class="faint" style="font-size:12px">离线</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="handle"></div>
+        <div class="sheet-title">配对 QuartzWrt-H29K</div>
+        <div class="kv"><span>型号</span><b>H29K</b></div>
+        <div class="kv"><span>固件</span><b>QuartzWrt 0.2.7</b></div>
+        <div class="kv"><span>地址</span><b class="mono">192.168.1.8:443</b></div>
+        <div class="fingerprint">9d 79 d1 20 8a 4c 33 b7 0e 62 f1 55 91 3c 7a 9c 9d</div>
+        <div class="fpnote"><svg class="ic" style="width:13px;height:13px"><use href="#i-check"/></svg>已与 mDNS 广播的证书指纹比对一致</div>
+        <div class="field-label">管理员密码</div>
+        <div class="field"><span>输入路由器管理密码</span><span class="dots">••••••••</span></div>
+        <div class="hint">仅用于首次配对；之后使用可吊销的访问令牌。密码错误或限流时在本 sheet 内原位提示，不关闭页面。</div>
+        <div class="btnrow" style="margin-top:14px">
+          <span class="btn plain">取消</span>
+          <span class="btn primary">配对并进入</span>
+        </div>
+      </div>
+    </div></div>
+    <figcaption><b>02 · 配对确认</b>
+      <span class="hint">沿用现有 TOFU + 密码 + 证书 pin 语义：指纹可验证时明确比对结果，未验证时给 TOFU 警告。配对成功后写入注册表、设为当前设备并直接进入概览。</span>
+    </figcaption>
+  </figure>
+
+  <!-- ============ 03 远程未登录 ============ -->
+  <figure class="case" id="s3">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar"><div class="app-title">选择设备</div><span class="action">帮助</span></div>
+      <div class="page-sub">在外网管理设备，不需要手机端 Tailscale。</div>
+      <div class="content stack">
+        <div class="seg"><span>局域网</span><span class="on">远程</span></div>
+
+        <div class="hero-remote">
+          <div class="illus">
+            <svg viewBox="0 0 320 120" role="img" aria-label="手机通过 tailnet 连接 QuartzWrt 设备">
+              <defs>
+                <linearGradient id="gz-remote" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#007aff" stop-opacity=".03"/>
+                  <stop offset="1" stop-color="#007aff" stop-opacity=".12"/>
+                </linearGradient>
+              </defs>
+              <rect x="24" y="22" width="54" height="76" rx="12" fill="url(#gz-remote)" stroke="rgba(0,122,255,.30)" stroke-width="1.2"/>
+              <rect x="33" y="32" width="36" height="50" rx="5" fill="rgba(0,122,255,.08)" stroke="rgba(0,122,255,.18)" stroke-width="1"/>
+              <circle cx="51" cy="89" r="2.5" fill="rgba(0,122,255,.38)"/>
+              <path d="M88 60h30" stroke="rgba(0,122,255,.35)" stroke-width="1.4" stroke-dasharray="3 4"/>
+              <path d="M207 60h36" stroke="rgba(0,122,255,.35)" stroke-width="1.4" stroke-dasharray="3 4"/>
+              <path d="M135 82c-10 0-18-7.6-18-17 0-8.8 7.2-16 17.2-16 1.2 0 2.4.1 3.5.4C140 44.5 147 40 155 40c10.5 0 19 8.2 19 18.5 0 .8 0 1.5-.2 2.2 5.3 1.8 9.2 6.6 9.2 12.3 0 7.2-6 13-13.5 13H135Z" fill="rgba(0,122,255,.08)" stroke="rgba(0,122,255,.42)" stroke-width="1.4"/>
+              <rect x="146" y="58" width="18" height="14" rx="3" fill="rgba(0,122,255,.12)" stroke="rgba(0,122,255,.35)" stroke-width="1"/>
+              <path d="M150 58v-3a5 5 0 0 1 10 0v3" stroke="rgba(0,122,255,.35)" stroke-width="1.1" fill="none"/>
+              <rect x="244" y="46" width="54" height="30" rx="7" fill="rgba(52,199,89,.07)" stroke="rgba(52,199,89,.30)" stroke-width="1.2"/>
+              <circle cx="256" cy="61" r="2" fill="#34c759"/>
+              <circle cx="264" cy="61" r="2" fill="rgba(52,199,89,.35)"/>
+              <path d="M272 46V36" stroke="rgba(52,199,89,.35)" stroke-width="1.2"/>
+              <path d="M266 42a8 8 0 0 1 12 0" stroke="rgba(52,199,89,.30)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+              <path d="M269 38a4 4 0 0 1 6 0" stroke="rgba(52,199,89,.30)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+              <text x="51" y="114" text-anchor="middle" class="illus-label">本机</text>
+              <text x="168" y="114" text-anchor="middle" class="illus-label">tailnet</text>
+              <text x="271" y="114" text-anchor="middle" class="illus-label">QuartzWrt</text>
+            </svg>
+          </div>
+          <div class="hero-title">在外网也能管理</div>
+          <p class="hero-copy">登录 Tailscale 后，App 会列出同一 tailnet 内运行 QuartzWrt 的设备。无需局域网，也无需安装手机端 Tailscale。</p>
+          <span class="btn primary wide">登录 Tailscale</span>
+          <span class="linkline">使用 Tailnet 地址手动添加</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">开始之前</div>
+          <ol class="steps">
+            <li><span class="n">1</span><span>路由器已安装并登录 Tailscale，且与本机在<b>同一 tailnet</b>。</span></li>
+            <li><span class="n">2</span><span>路由器允许 tailnet 访问 <b>443</b>；QuartzWrt 默认已开启 app-api。</span></li>
+            <li><span class="n">3</span><span>登录后 App 自动识别设备；未配对设备仍需输入一次管理密码。</span></li>
+          </ol>
+        </div>
+
+        <div class="notice"><svg class="ic"><use href="#i-shield"/></svg><span>内嵌直连基于 Tailscale，只代理 App 自身的连接，不接管手机流量；登录后可随时关闭。</span></div>
+        <div class="push"></div>
+        <div class="foot-link">内嵌直连 · 演示数据</div>
+      </div>
+    </div></div>
+    <figcaption><b>03 · 远程 · 未登录</b>
+      <span class="hint">把 Tailscale 从设置页提升为入口级通道。先解释「为什么不用装 Tailscale App」，再给登录按钮；三步说明放在次层，避免首屏像教程。</span>
+    </figcaption>
+  </figure>
+
+  <!-- ============ 04 授权等待 ============ -->
+  <figure class="case" id="s4">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar">
+        <div style="display:flex;align-items:center;gap:4px"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><div class="app-title">远程登录</div></div>
+      </div>
+      <div class="page-sub">在浏览器完成授权，返回 App 后自动继续。</div>
+      <div class="content stack">
+        <div class="card auth-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="auth-title">等待浏览器授权</div>
+          <div class="auth-sub">已生成一次性授权链接。完成登录后保持 App 在前台，列表会自动刷新。</div>
+          <div class="auth-url">https://login.tailscale.com/a/xxxxxxxxxxxxxxxx</div>
+          <div class="btnrow">
+            <span class="btn plain"><svg class="ic"><use href="#i-copy"/></svg>复制链接</span>
+            <span class="btn primary"><svg class="ic"><use href="#i-external"/></svg>在浏览器打开</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">授权进度</div>
+          <div class="step done"><span class="sdot"><svg class="ic" style="width:9px;height:9px"><use href="#i-check"/></svg></span>授权链接已生成</div>
+          <div class="step active"><span class="sdot">2</span>在浏览器中登录 Tailscale</div>
+          <div class="step"><span class="sdot">3</span>返回 App，自动完成登录</div>
+        </div>
+
+        <div class="notice"><svg class="ic"><use href="#i-warning"/></svg><span>超过 15 秒未完成？请检查浏览器是否拦截了授权页。<span class="accent">重新生成链接</span></span></div>
+        <div class="push"></div>
+        <span class="btn ghost wide">取消登录</span>
+      </div>
+    </div></div>
+    <figcaption><b>04 · Tailscale 授权等待</b>
+      <span class="hint">登录是异步的：App 轮询引擎状态（当前 3s），拿到 Running 后才进入设备列表。授权链接只展示一次，提供复制与浏览器打开；15s 后给排障提示而不是无限转圈。</span>
+    </figcaption>
+  </figure>
+
+  <!-- ============ 05 远程设备列表 ============ -->
+  <figure class="case" id="s5">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar"><div class="app-title">选择设备</div><span class="action"><svg class="ic" style="width:15px;height:15px"><use href="#i-refresh"/></svg>刷新</span></div>
+      <div class="page-sub">通过内嵌 Tailscale 连接，不需要手机端 Tailscale。</div>
+      <div class="content stack">
+        <div class="seg"><span>局域网</span><span class="on">远程</span></div>
+
+        <div class="card account">
+          <div class="account-top">
+            <div class="ico"><svg class="ic"><use href="#i-cloud"/></svg></div>
+            <div class="body" style="min-width:0;flex:1">
+              <div class="nm">Tailscale 已连接</div>
+              <div class="meta" style="overflow-wrap:anywhere">demo@example.com · demo-tailnet.ts.net</div>
+            </div>
+            <span class="dot ok"></span>
+          </div>
+          <div class="kv"><span>本机节点</span><b class="mono">quartz-app · 100.64.0.5</b></div>
+          <div class="kv"><span>连接方式</span><b>内嵌直连</b></div>
+          <div class="account-foot"><span>仅代理 App 自身的连接</span><span class="action">关闭</span></div>
+        </div>
+
+        <div class="grouplabel"><span>可管理的设备</span><span class="count">3</span></div>
+        <div class="devs">
+          <div class="dev">
+            <div class="ico accent"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-NL68K</div>
+              <div class="meta">100.64.0.12 · MagicDNS</div>
+              <div class="statusline"><span class="dot ok"></span>在线 · 局域网 / 远程均可用</div>
+            </div>
+            <div class="right"><span class="chip accent">已配对</span><svg class="chev"><use href="#i-chevron"/></svg></div>
+          </div>
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-H29K</div>
+              <div class="meta">100.64.0.23</div>
+              <div class="statusline"><span class="dot ok"></span>在线 · 尚未配对</div>
+            </div>
+            <div class="right"><span class="action">配对</span><svg class="chev"><use href="#i-chevron"/></svg></div>
+          </div>
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-Office</div>
+              <div class="meta">100.64.0.31</div>
+              <div class="statusline"><span class="dot off"></span>未在线</div>
+            </div>
+            <div class="right"><span class="chip">已配对</span><span class="faint" style="font-size:12px">离线</span></div>
+          </div>
+        </div>
+
+        <div class="scanline">仅显示运行 QuartzWrt 的设备 · 已检查 5 个 tailnet 节点</div>
+        <div class="btnrow" style="margin-bottom:8px">
+          <span class="btn plain"><svg class="ic"><use href="#i-refresh"/></svg>重新扫描</span>
+          <span class="btn plain"><svg class="ic"><use href="#i-plus"/></svg>输入地址</span>
+        </div>
+        <div class="push"></div>
+        <div class="foot-link">列表来自当前 tailnet · 演示数据</div>
+      </div>
+    </div></div>
+    <figcaption><b>05 · 远程 · 已登录设备列表</b>
+      <span class="hint">账号卡只保留身份、本机节点和关闭入口；设备卡区分「已配对 / 可配对 / 离线」。底部明确说明只显示 QuartzWrt 设备，并给出已检查的节点数，避免「怎么少了几台」的误解。</span>
+    </figcaption>
+  </figure>
+
+  <!-- ============ 06 远程空态 ============ -->
+  <figure class="case" id="s6">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar"><div class="app-title">选择设备</div><span class="action">刷新</span></div>
+      <div class="page-sub">通过内嵌 Tailscale 连接，不需要手机端 Tailscale。</div>
+      <div class="content stack">
+        <div class="seg"><span>局域网</span><span class="on">远程</span></div>
+
+        <div class="card account" style="padding:10px 12px">
+          <div class="account-top">
+            <div class="ico"><svg class="ic"><use href="#i-cloud"/></svg></div>
+            <div class="body" style="min-width:0;flex:1">
+              <div class="nm">Tailscale 已连接</div>
+              <div class="meta">demo@example.com</div>
+            </div>
+            <span class="dot ok"></span>
+          </div>
+        </div>
+
+        <div class="emptybox">
+          <div class="illus">
+            <svg viewBox="0 0 320 110" role="img" aria-label="tailnet 内没有可管理的 QuartzWrt 设备">
+              <path d="M120 82c-12 0-22-9-22-20 0-10.5 8.5-19 19.5-19 1.4 0 2.8.1 4.1.4C125 35 134 29 144 29c12 0 21.5 9.4 21.5 21 0 .9 0 1.8-.2 2.6 6 2 10.2 7.6 10.2 14 0 8.3-7 15-15.5 15H120Z" fill="none" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="4 5"/>
+              <circle cx="132" cy="61" r="4" fill="var(--hover)" stroke="var(--border-strong)"/>
+              <circle cx="155" cy="51" r="4" fill="var(--hover)" stroke="var(--border-strong)"/>
+              <circle cx="177" cy="63" r="4" fill="var(--hover)" stroke="var(--border-strong)"/>
+              <path d="M136 61h15M159 54l14 6" stroke="var(--border-strong)" stroke-width="1.1" stroke-dasharray="3 3"/>
+              <circle cx="210" cy="74" r="13" fill="none" stroke="rgba(255,149,0,.36)" stroke-width="1.2" stroke-dasharray="3 4"/>
+              <path d="M205 74h10M210 69v10" stroke="rgba(255,149,0,.55)" stroke-width="1.3" stroke-linecap="round"/>
+              <rect x="238" y="58" width="52" height="28" rx="6" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <circle cx="250" cy="72" r="2" fill="var(--faint)"/>
+              <circle cx="258" cy="72" r="2" fill="var(--faint)"/>
+              <path d="M264 58V49" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <path d="M258 54a8 8 0 0 1 12 0" stroke="var(--border-strong)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="empty-title">没有发现可管理的<br>QuartzWrt 设备</div>
+          <p class="empty-copy">已检查 4 个 tailnet 节点，但没有设备响应 QuartzWrt 的 info 探测。请确认设备在线，并与本机登录同一 tailnet。</p>
+          <span class="btn primary">重新扫描</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">检查清单</div>
+          <div class="checkline"><svg class="ic"><use href="#i-check"/></svg><span>设备已开机，且在同一个 tailnet 内</span></div>
+          <div class="checkline"><svg class="ic"><use href="#i-check"/></svg><span>路由器已启用 Tailscale，且未开启屏蔽</span></div>
+          <div class="checkline"><svg class="ic"><use href="#i-check"/></svg><span>app-api 正在监听 443，防火墙放行 tailnet 入站</span></div>
+        </div>
+
+        <div class="notice"><svg class="ic"><use href="#i-shield"/></svg><span>只显示运行 QuartzWrt 的设备；其他 tailnet 设备不会出现在这里。</span></div>
+        <div class="push"></div>
+        <span class="btn ghost wide">使用 Tailnet 地址手动添加</span>
+        <div class="foot-link">远程空态 · 演示数据</div>
+      </div>
+    </div></div>
+    <figcaption><b>06 · 远程 · 空态</b>
+      <span class="hint">空态不写「暂无数据」：说明已检查的节点数、给出三条可执行检查项，并保留手动地址兜底。其他 tailnet 设备明确不展示，避免误以为 App 漏扫。</span>
+    </figcaption>
+  </figure>
+
+  <!-- ============ 07 概览切换 ============ -->
+  <figure class="case" id="s7">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar">
+        <div class="app-title">概览</div>
+        <span class="action"><svg class="ic" style="width:15px;height:15px"><use href="#i-switch"/></svg>切换设备</span>
+      </div>
+      <div class="content">
+        <div class="hero">
+          <div class="top">
+            <div class="logo"><svg><use href="#i-gem"/></svg></div>
+            <div style="min-width:0">
+              <div class="hero-name">QuartzWrt-NL68K</div>
+              <div class="hero-meta">NL68K · QuartzWrt 0.2.7</div>
+            </div>
+          </div>
+          <div class="state">
+            <span class="pill ok"><span class="dot ok"></span>已连接 · 局域网</span>
+            <span class="sub">运行 3 天 13:24</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">系统</div>
+          <div class="row"><span>CPU</span><span class="v">7.8%</span></div>
+          <div class="bar"><i style="width:7.8%"></i></div>
+          <div class="row"><span>内存</span><span class="v">1.28 / 4.00 GB</span></div>
+          <div class="bar"><i style="width:32%"></i></div>
+          <div class="row"><span>温度</span><span class="v">46.5 °C</span></div>
+        </div>
+
+      </div>
+
+      <div class="scrim"></div>
+      <div class="sheet switch-sheet">
+        <div class="handle"></div>
+        <div class="sheet-title">切换设备</div>
+        <div class="grouplabel"><span>当前设备</span></div>
+        <div class="devs">
+          <div class="dev">
+            <div class="ico accent"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-NL68K</div>
+              <div class="meta">NL68K · 局域网</div>
+              <div class="statusline"><span class="dot ok"></span>在线</div>
+            </div>
+            <div class="right"><span class="chip accent">当前</span><svg class="ic" style="width:15px;height:15px;color:var(--accent)"><use href="#i-check"/></svg></div>
+          </div>
+        </div>
+        <div class="grouplabel"><span>其他设备</span></div>
+        <div class="devs">
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-H29K</div>
+              <div class="meta">远程 · 已配对</div>
+              <div class="statusline"><span class="dot ok"></span>在线</div>
+            </div>
+            <div class="right"><svg class="chev"><use href="#i-chevron"/></svg></div>
+          </div>
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-Office</div>
+              <div class="meta">局域网 · 已配对</div>
+              <div class="statusline"><span class="dot off"></span>未在线</div>
+            </div>
+            <div class="right"><span class="chip">离线</span></div>
+          </div>
+        </div>
+        <div class="manage">管理全部设备…</div>
+      </div>
+    </div></div>
+    <figcaption><b>07 · 概览 · 切换设备</b>
+      <span class="hint">进入后不再回到登录流程：概览右上「切换设备」直接列已配对设备，当前设备打勾；只有「管理全部设备」才回到选择页。示意当前 NL68K，H29K 已通过远程配对。</span>
+    </figcaption>
+  </figure>
+
+  <!-- ============ 08 异常态 ============ -->
+  <figure class="case" id="s8">
+    <div class="phone" data-mode="dark"><div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sicons"><svg class="stat" viewBox="0 0 16 12"><use href="#i-signal"/></svg><svg class="stat" viewBox="0 0 16 12"><use href="#i-wifi-status"/></svg><svg class="stat batt" viewBox="0 0 18 12"><use href="#i-battery"/></svg></span></div>
+      <div class="appbar"><div class="app-title">选择设备</div><span class="action"><svg class="ic" style="width:15px;height:15px"><use href="#i-refresh"/></svg>刷新</span></div>
+      <div class="page-sub">管理局域网设备，或通过 Tailscale 远程连接。</div>
+      <div class="content stack">
+        <div class="seg"><span class="on">局域网</span><span>远程</span></div>
+
+        <div class="banner">
+          <svg class="ic"><use href="#i-warning"/></svg>
+          <div>
+            <div class="banner-title">未发现局域网设备</div>
+            <div class="banner-body">请确认手机与设备在同一 Wi-Fi，或设备已开启 mDNS 广播。也可以直接按地址添加。</div>
+          </div>
+        </div>
+
+        <div class="grouplabel"><span>我的设备</span><span class="count">2</span></div>
+        <div class="devs">
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-NL68K</div>
+              <div class="meta">NL68K · QuartzWrt 0.2.7</div>
+              <div class="statusline"><span class="dot warn"></span>配对已失效 · 证书指纹已变化</div>
+            </div>
+            <div class="right"><span class="chip warn">重新配对</span><svg class="chev"><use href="#i-chevron"/></svg></div>
+          </div>
+          <div class="dev">
+            <div class="ico"><svg class="ic"><use href="#i-router"/></svg></div>
+            <div class="body">
+              <div class="nm">QuartzWrt-Office</div>
+              <div class="meta">x86_64 · QuartzWrt 0.2.6</div>
+              <div class="statusline"><span class="dot off"></span>未在线 · <span class="mono">192.168.1.9</span></div>
+            </div>
+            <div class="right"><span class="chip">已配对</span><span class="faint" style="font-size:12px">离线</span></div>
+          </div>
+        </div>
+
+        <div class="grouplabel"><span>局域网发现</span><span class="count">0</span></div>
+        <div class="empty-inline">没有扫描到新设备。<span class="accent">重新扫描</span></div>
+
+        <div class="push"></div>
+        <span class="btn plain" style="margin-bottom:8px"><svg class="ic"><use href="#i-plus"/></svg>按地址添加…</span>
+        <div class="foot-link">错误保留在当前页，不清空已有输入 · 演示数据</div>
+      </div>
+    </div></div>
+    <figcaption><b>08 · 异常态：扫描失败 + 配对失效</b>
+      <span class="hint">扫描失败用可重试的橙色横幅，不白屏；已配对但证书变化/令牌失效的设备在原位标「重新配对」，不用把用户赶回设置页。离线设备保留，避免列表忽然消失。</span>
+    </figcaption>
+  </figure>
+</main>
+<section class="notes" id="notes" aria-label="设计说明">
+  <div class="note">
+    <h2>入口与切换</h2>
+    <p>冷启动进入选择页；已配对设备沿用 refresh token <b>一键进入</b>。进入后从概览右上「切换设备」回到其他设备，不再走登录流程。</p>
+  </div>
+  <div class="note">
+    <h2>远程发现</h2>
+    <p>远程 Tab 先登录内嵌 Tailscale，再列出<b>同一 tailnet 内运行 QuartzWrt 的设备</b>；只显示可管理设备，不把其他 peer 混进列表。</p>
+  </div>
+  <div class="note">
+    <h2>安全与边界</h2>
+    <p>mDNS 指纹可验证时显示绿色；未验证走 TOFU 警告。内嵌节点只代理 App 自身连接，<b>不接管手机流量</b>。</p>
+  </div>
+</section>
+
+<section class="tokens" aria-label="设计 token">
+  <div class="block">
+    <h2>语义色</h2>
+    <div class="swatches">
+      <span class="sw"><i style="background:#007aff"></i>accent</span>
+      <span class="sw"><i style="background:#34c759"></i>ok</span>
+      <span class="sw"><i style="background:#ff9500"></i>warn</span>
+      <span class="sw"><i style="background:#ff3b30"></i>err</span>
+      <span class="sw"><i style="background:#1c1c1e"></i>bg · dark</span>
+      <span class="sw"><i style="background:#ececf0"></i>bg · light</span>
+    </div>
+  </div>
+  <div class="block">
+    <h2>规格</h2>
+    <p class="spec">卡片 <b>12</b> · 控件 <b>8</b> · sheet <b>20</b> · 行高 <b>44+</b> · 数字等宽 · 系统字体栈（App 未打包 MiSans）</p>
+  </div>
+  <div class="block">
+    <h2>说明</h2>
+    <p class="spec">手机框 390×844，深色为默认；右上角可切换浅色。手机内按钮与分段为设计示意，不执行真实登录或设备连接。</p>
+  </div>
+</section>
+
+<section class="impl">
+  <h2>实现注记（本轮只做评审稿，不改 Flutter 代码）</h2>
+  <ul>
+    <li><b>远程列表前置项：</b>tsnet 当前只暴露自身状态、登录 URL 与自身 IP，引擎使用 <code>StatusWithoutPeers</code>；需新增 peer 枚举与 QuartzWrt 探测。</li>
+    <li><b>型号来源：</b>mDNS TXT 目前只有 <code>v/name/fp/rel</code>，没有 <code>model</code>；卡片型号需配对前 <code>info</code> 探测，或给广播补 <code>model=</code>。</li>
+    <li><b>去重：</b>重新配对会生成新的 <code>device_id</code>；实现时按证书指纹/主机合并，避免同一物理设备出现两次。</li>
+    <li><b>退出：</b>tsnet 目前只有 Stop，没有 Logout；稿中只呈现「关闭内嵌直连」，不画退出账号。</li>
+    <li><b>冷启动：</b>新增选择页路由；接上已有 <code>ActiveRouterNotifier.select()</code> 与 <code>RouterRegistry.setActive()</code>。</li>
+    <li><b>远程识别：</b>peer 列表只负责候选；是否 QuartzWrt 需通过 <code>info</code> 探测与证书 pin 匹配，未配对设备再走密码配对。</li>
+  </ul>
+</section>
+
+<div class="footer">演示数据，仅用于设计评审 · QuartzWrt App · 2026-12-11<br>内嵌直连基于 Tailscale（BSD-3-Clause）；QuartzWrt 与 Tailscale 无隶属关系。</div>
+
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.theme-toggle button');
+  var phones = document.querySelectorAll('.phone');
+
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var mode = button.getAttribute('data-mode');
+      phones.forEach(function (phone) {
+        phone.setAttribute('data-mode', mode);
+      });
+      buttons.forEach(function (item) {
+        var active = item === button;
+        item.classList.toggle('on', active);
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  });
+
+  var links = document.querySelectorAll('.index a[href^="#s"]');
+  var byId = {};
+  var figures = document.querySelectorAll('figure.case[id]');
+  links.forEach(function (link) {
+    byId[link.getAttribute('href').slice(1)] = link;
+  });
+
+  function setCurrent(figure) {
+    links.forEach(function (link) {
+      link.classList.remove('current');
+      link.removeAttribute('aria-current');
+    });
+    var link = figure && byId[figure.id];
+    if (link) {
+      link.classList.add('current');
+      link.setAttribute('aria-current', 'true');
+    }
+  }
+
+  links.forEach(function (link) {
+    link.addEventListener('click', function () {
+      var target = document.getElementById(link.getAttribute('href').slice(1));
+      if (target) setCurrent(target);
+    });
+  });
+
+  var notesLink = document.querySelector('.index a[href="#notes"]');
+  if (notesLink) {
+    notesLink.addEventListener('click', function () { setCurrent(null); });
+  }
+
+  if (figures.length) setCurrent(figures[0]);
+})();
+</script>
+</body>
+</html>

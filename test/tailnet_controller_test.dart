@@ -50,6 +50,9 @@ class _FakeEngine implements TailnetEngineApi {
   String selfIp() => started ? ip : '';
 
   @override
+  String netInfo() => '{}';
+
+  @override
   String lastError() => err;
 
   @override
@@ -132,6 +135,15 @@ void main() {
       expect(st.phase, TailnetPhase.stopped);
       expect(st.enabled, isFalse);
     });
+  });
+
+  test('net info parses self, account and peers', () {
+    final net = TailnetNet.fromJson(
+      '{"backend_state":"Running","self_ip":"100.1.1.1","user_login":"a@example.com","peers":[{"id":"p1","host_name":"router","online":true,"ips":["100.1.1.2"]}]}',
+    );
+    expect(net.connected, isTrue);
+    expect(net.accountLabel, 'a@example.com');
+    expect(net.peers.single.primaryIp, '100.1.1.2');
   });
 
   test('engine unavailable → unavailable phase', () async {

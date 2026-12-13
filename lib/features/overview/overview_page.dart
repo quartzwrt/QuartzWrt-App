@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../api/endpoint.dart';
+import '../../api/models.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
@@ -66,7 +68,17 @@ class OverviewPage extends ConsumerWidget {
     }
 
     return Scaffold(
+      appBar: QzAppBar(
+        titleText: l10n.navOverview,
+        actions: [
+          QzHeaderAction(
+            label: l10n.switchDevice,
+            onTap: () => _showSwitchDeviceSheet(context, ref),
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         bottom: false,
         child: QzRefresh(
           onRefresh: () => ref.read(snapshotProvider.notifier).refreshNow(),
@@ -100,7 +112,7 @@ class OverviewPage extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: QzButton(
                     label: l10n.rePair,
-                    onPressed: () => context.go('/discover'),
+                    onPressed: () => context.push('/devices'),
                     expand: true,
                   ),
                 ),
@@ -117,4 +129,92 @@ class OverviewPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 概览右上「切换设备」：已配对设备列表 + 管理全部设备。
+Future<void> _showSwitchDeviceSheet(BuildContext context, WidgetRef ref) async {
+  final l10n = AppL10n.of(context);
+  final list = ref.read(registryProvider).list();
+  final active = ref.read(activeRouterProvider);
+  final others = list.where((r) => r.id != active?.id).toList(growable: false);
+
+  String subtitle(PairedRouter r) {
+    final where = r.remoteOnly
+        ? '${l10n.devicesRemote} · ${r.remoteHost ?? r.host}'
+        : (r.hasRemote ? '${r.host} · ${l10n.devicesRemote}' : r.host);
+    return [r.model, where].where((s) => s.isNotEmpty).join(' · ');
+  }
+
+  await showQzSheet<void>(
+    context,
+    builder: (ctx) {
+      final t = QuartzTokens.of(ctx);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.switchDevice,
+            textAlign: TextAlign.center,
+            style: QuartzType.heroTitle.copyWith(color: t.text),
+          ),
+          const SizedBox(height: 12),
+          if (active != null) ...[
+            QzSectionLabel(l10n.currentDevice),
+            QzListGroup(
+              margin: const EdgeInsets.only(bottom: 10),
+              children: [
+                QzListRow(
+                  first: true,
+                  title: active.name,
+                  subtitle: subtitle(active),
+                  showChevron: false,
+                  trailing: QzChip(
+                    l10n.currentDevice,
+                    kind: QzChipKind.generic,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (others.isNotEmpty) ...[
+            QzSectionLabel(l10n.otherDevices),
+            QzListGroup(
+              margin: const EdgeInsets.only(bottom: 10),
+              children: [
+                for (final (i, r) in others.indexed)
+                  QzListRow(
+                    first: i == 0,
+                    title: r.name,
+                    subtitle: subtitle(r),
+                    onTap: () async {
+                      Navigator.of(ctx).pop();
+                      await ref
+                          .read(activeRouterProvider.notifier)
+                          .select(r.id);
+                      if (context.mounted) context.go('/overview');
+                    },
+                  ),
+              ],
+            ),
+          ] else if (active == null)
+            QzEmpty(l10n.deviceNoPaired),
+          QzButton(
+            label: l10n.manageAllDevices,
+            kind: QzButtonKind.ghost,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.push('/devices');
+            },
+          ),
+          const SizedBox(height: 6),
+          QzButton(
+            label: l10n.close,
+            kind: QzButtonKind.plain,
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
+      );
+    },
+  );
 }

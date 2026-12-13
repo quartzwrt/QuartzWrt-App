@@ -123,6 +123,153 @@ class AppL10nZh extends AppL10n {
   String get pairing => '配对中…';
 
   @override
+  String get devicesTitle => '选择设备';
+
+  @override
+  String get devicesLan => '局域网';
+
+  @override
+  String get devicesRemote => '远程';
+
+  @override
+  String get myDevices => '我的设备';
+
+  @override
+  String get lanDiscovered => '局域网发现';
+
+  @override
+  String get currentDevice => '当前';
+
+  @override
+  String get alreadyPaired => '已配对';
+
+  @override
+  String get onlineLabel => '在线';
+
+  @override
+  String get offlineLabel => '离线';
+
+  @override
+  String get pairAction => '配对';
+
+  @override
+  String get remoteIntroTitle => '在外网也能管理';
+
+  @override
+  String get remoteIntroBody =>
+      '登录 Tailscale 后，App 会列出同一 tailnet 内运行 QuartzWrt 的设备。无需局域网，也无需安装手机端 Tailscale。';
+
+  @override
+  String get remoteEnable => '开启内嵌直连';
+
+  @override
+  String get remoteLogin => '登录 Tailscale';
+
+  @override
+  String get remoteOpenBrowser => '在浏览器打开';
+
+  @override
+  String get remoteCopyLink => '复制链接';
+
+  @override
+  String get copied => '已复制';
+
+  @override
+  String get remoteWaiting => '等待浏览器授权';
+
+  @override
+  String get remoteWaitingBody => '在浏览器完成登录后返回 App，设备列表会自动刷新。';
+
+  @override
+  String get remoteConnected => 'Tailscale 已连接';
+
+  @override
+  String get remoteSelfNode => '本机节点';
+
+  @override
+  String get remoteTailnet => 'Tailnet';
+
+  @override
+  String get remoteClose => '关闭';
+
+  @override
+  String get remoteDevices => '可管理的设备';
+
+  @override
+  String get remoteOnlyHint => '仅显示运行 QuartzWrt 的设备';
+
+  @override
+  String get remoteOnlyManage => '远程配对设备请在设备选择页管理。';
+
+  @override
+  String remoteScanHint(int count) {
+    return '已检查 $count 个 tailnet 节点';
+  }
+
+  @override
+  String get remoteEmptyTitle => '没有发现可管理的 QuartzWrt 设备';
+
+  @override
+  String remoteEmptyBody(int count) {
+    return '已检查 $count 个 tailnet 节点。请确认设备在线，并与本机登录同一 tailnet。';
+  }
+
+  @override
+  String get remoteChecklistTitle => '检查清单';
+
+  @override
+  String get remoteCheck1 => '设备已开机，且在同一个 tailnet 内';
+
+  @override
+  String get remoteCheck2 => '路由器已启用 Tailscale';
+
+  @override
+  String get remoteCheck3 => 'app-api 正在监听 443';
+
+  @override
+  String get remoteNotEnabled => '内嵌直连未开启';
+
+  @override
+  String get remoteNotEnabledBody =>
+      '开启后可在 App 内登录 Tailscale，不需要手机端 Tailscale。';
+
+  @override
+  String get remoteUnavailable => '此构建未包含内嵌直连';
+
+  @override
+  String get remoteUnavailableBody => '请安装包含 tailnet 引擎的版本。';
+
+  @override
+  String get remoteError => '内嵌直连出错';
+
+  @override
+  String get remoteRescan => '重新扫描';
+
+  @override
+  String get remoteScanning => '正在检查 tailnet 设备…';
+
+  @override
+  String get remoteNeedRepair => '配对已失效';
+
+  @override
+  String get remoteRePair => '重新配对';
+
+  @override
+  String get switchDevice => '切换设备';
+
+  @override
+  String get manageAllDevices => '管理全部设备…';
+
+  @override
+  String get otherDevices => '其他设备';
+
+  @override
+  String get pairRemoteNote => '远程配对将通过内嵌 Tailscale 连接。';
+
+  @override
+  String get deviceNoPaired => '还没有已配对设备';
+
+  @override
   String get errInvalidCredentials => '密码错误';
 
   @override
@@ -824,10 +971,102 @@ class AppL10nZh extends AppL10n {
   String get collectorErrors => '采集器消息';
 
   @override
-  String get remoteEntry => '远程访问';
+  String get remoteEntry => '远程管理';
 
   @override
-  String get remotePageTitle => '远程访问';
+  String get remotePageTitle => '远程管理';
+
+  @override
+  String get remoteRouterTailscale => '路由器 Tailscale';
+
+  @override
+  String get remoteRouterNotInstalled => '路由器未安装 Tailscale';
+
+  @override
+  String get remoteRouterDisabled => 'Tailscale 未启用';
+
+  @override
+  String get remoteRouterEnable => '启用 Tailscale';
+
+  @override
+  String get remoteRouterLogin => '登录 Tailscale';
+
+  @override
+  String get remoteRouterLogout => '退出登录';
+
+  @override
+  String get remoteRouterDisable => '停用 Tailscale';
+
+  @override
+  String get remoteRouterDisableConfirm =>
+      '停用后 tailscaled 会停止、远程访问断开；身份与状态保留，可随时重新启用。';
+
+  @override
+  String get remoteRouterDisabledOk => 'Tailscale 已停用';
+
+  @override
+  String get remoteRouterApply => '应用配置';
+
+  @override
+  String get remoteRouterRefresh => '刷新状态';
+
+  @override
+  String get remoteRouterSelfCheck => '自检';
+
+  @override
+  String get remoteRouterSelfCheckRefresh => '重新自检';
+
+  @override
+  String get remoteRouterChecking => '正在检查路由器 Tailscale…';
+
+  @override
+  String get remoteRouterUnsupported =>
+      '当前固件未提供 Tailscale 控制 API（需 luci-app-tailscale-quartz v2.0.0+）。';
+
+  @override
+  String get remoteRouterLoginHint => '在浏览器完成授权后返回 App；状态会自动刷新并应用配置。';
+
+  @override
+  String get remoteRouterLoginPending => '等待浏览器授权…';
+
+  @override
+  String get remoteRouterLoginFailed => '登录失败';
+
+  @override
+  String get remoteRouterLogoutConfirm => '退出 Tailscale 后会关闭远程访问，确认退出？';
+
+  @override
+  String get remoteRouterEnabled => '已启用';
+
+  @override
+  String get remoteRouterRunning => '运行中';
+
+  @override
+  String get remoteRouterPeers => '在线节点';
+
+  @override
+  String get remoteRouterVersion => '版本';
+
+  @override
+  String get remoteRouterIp => 'Tailnet 地址';
+
+  @override
+  String get remoteRouterDns => 'MagicDNS';
+
+  @override
+  String get remoteRouterApplyOk => '配置已应用';
+
+  @override
+  String get remoteRouterLogoutOk => '已退出登录';
+
+  @override
+  String get remoteDevicesMoved => '远程设备列表与内嵌直连已移至设备选择页。';
+
+  @override
+  String get openDeviceSelector => '打开设备选择页';
+
+  @override
+  String get remoteAdvancedTitle => '高级 · 远程地址';
 
   @override
   String get remoteRouterStatusTitle => '路由器端 · Tailscale';

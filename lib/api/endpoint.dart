@@ -38,16 +38,24 @@ class Endpoint {
   String toString() => 'Endpoint(${kind.name}: $hostPort)';
 }
 
-/// 路由器可用端点：局域网在前、远程在后。
-List<Endpoint> endpointsOf(PairedRouter r) => [
-  Endpoint(host: r.host, port: r.port, kind: EndpointKind.local),
-  if (r.hasRemote)
-    Endpoint(
-      host: r.remoteHost!,
-      port: r.remotePort ?? 443,
-      kind: EndpointKind.remote,
-    ),
-];
+/// 路由器可用端点：默认局域网在前、远程在后；远程偏好时反过来。
+///
+/// 通过内嵌 Tailscale 远程配对的设备只有一个远程端点；否则先局域网、
+/// 失败再远程（FailoverTransport 负责切换）。
+List<Endpoint> endpointsOf(PairedRouter r) {
+  final local = Endpoint(host: r.host, port: r.port, kind: EndpointKind.local);
+  final remote = r.hasRemote
+      ? Endpoint(
+          host: r.remoteHost!,
+          port: r.remotePort ?? 443,
+          kind: EndpointKind.remote,
+        )
+      : null;
+  if (remote == null) return [local];
+  if (r.remoteOnly) return [remote];
+  if (r.preferRemote) return [remote, local];
+  return [local, remote];
+}
 
 /// 端点客户端工厂（测试注入用；默认严格 pin + 可选本地代理）。
 typedef EndpointClientFactory = ApiTransport Function(
@@ -78,7 +86,7 @@ bool isTransportFailure(ApiResult r) =>
     !r.ok && kTransportFailureCodes.contains(r.error?.code);
 
 /// 当前端点 → 备选端点轮换传输（远程端点可经本地代理，见文件头注释）。
-class FailoverTransport implements ApiTransport {
+class FailoverTransport implements ApiTransport, TimeoutApiTransport {
   FailoverTransport({
     required this.endpoints,
     required this.fingerprint,
@@ -136,14 +144,37 @@ class FailoverTransport implements ApiTransport {
   }
 
   @override
-  Future<ApiResult> call(String method, [Map<String, dynamic>? args]) async {
+  Future<ApiResult> call(String method, [Map<String, dynamic>? args]) =>
+      _call(method, args, null);
+
+  @override
+  Future<ApiResult> callWithTimeout(
+    String method,
+    Map<String, dynamic>? args,
+    Duration timeout,
+  ) => _call(method, args, timeout);
+
+  Future<ApiResult> _call(
+    String method,
+    Map<String, dynamic>? args,
+    Duration? timeout,
+  ) async {
     final list = attempts();
     if (list.isEmpty) {
       return const ApiResult.fail(0, ApiError('transport', 'no endpoint'));
     }
     ApiResult r = const ApiResult.fail(0, ApiError('transport', 'no attempt'));
     for (final (e, proxy) in list) {
-      r = await _clientFor(e, proxy).call(method, args);
+      final client = _clientFor(e, proxy);
+      r = timeout == null
+          ? await client.call(method, args)
+          : (client is TimeoutApiTransport
+                ? await (client as TimeoutApiTransport).callWithTimeout(
+                    method,
+                    args,
+                    timeout,
+                  )
+                : await client.call(method, args));
       if (!isTransportFailure(r)) {
         final cur = current();
         final effective = (cur != null && endpoints.contains(cur))

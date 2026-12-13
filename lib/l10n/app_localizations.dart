@@ -313,6 +313,288 @@ abstract class AppL10n {
   /// **'Pairing…'**
   String get pairing;
 
+  /// No description provided for @devicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a device'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get devicesLan;
+
+  /// No description provided for @devicesRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get devicesRemote;
+
+  /// No description provided for @myDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'My devices'**
+  String get myDevices;
+
+  /// No description provided for @lanDiscovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovered on LAN'**
+  String get lanDiscovered;
+
+  /// No description provided for @currentDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get currentDevice;
+
+  /// No description provided for @alreadyPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired'**
+  String get alreadyPaired;
+
+  /// No description provided for @onlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineLabel;
+
+  /// No description provided for @offlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offlineLabel;
+
+  /// No description provided for @pairAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get pairAction;
+
+  /// No description provided for @remoteIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage from anywhere'**
+  String get remoteIntroTitle;
+
+  /// No description provided for @remoteIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After signing in to Tailscale, the app lists QuartzWrt devices in the same tailnet. No LAN or mobile Tailscale app required.'**
+  String get remoteIntroBody;
+
+  /// No description provided for @remoteEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable embedded connection'**
+  String get remoteEnable;
+
+  /// No description provided for @remoteLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Tailscale'**
+  String get remoteLogin;
+
+  /// No description provided for @remoteOpenBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get remoteOpenBrowser;
+
+  /// No description provided for @remoteCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get remoteCopyLink;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @remoteWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for browser authorization'**
+  String get remoteWaiting;
+
+  /// No description provided for @remoteWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in in the browser and return to the app; the device list refreshes automatically.'**
+  String get remoteWaitingBody;
+
+  /// No description provided for @remoteConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale connected'**
+  String get remoteConnected;
+
+  /// No description provided for @remoteSelfNode.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get remoteSelfNode;
+
+  /// No description provided for @remoteTailnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailnet'**
+  String get remoteTailnet;
+
+  /// No description provided for @remoteClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get remoteClose;
+
+  /// No description provided for @remoteDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Manageable devices'**
+  String get remoteDevices;
+
+  /// No description provided for @remoteOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only devices running QuartzWrt are shown'**
+  String get remoteOnlyHint;
+
+  /// No description provided for @remoteOnlyManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage remote-only devices from the device selector.'**
+  String get remoteOnlyManage;
+
+  /// No description provided for @remoteScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {count} tailnet nodes'**
+  String remoteScanHint(int count);
+
+  /// No description provided for @remoteEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No manageable QuartzWrt devices found'**
+  String get remoteEmptyTitle;
+
+  /// No description provided for @remoteEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {count} tailnet nodes. Make sure the device is online and signed in to the same tailnet.'**
+  String remoteEmptyBody(int count);
+
+  /// No description provided for @remoteChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get remoteChecklistTitle;
+
+  /// No description provided for @remoteCheck1.
+  ///
+  /// In en, this message translates to:
+  /// **'Device is powered on and in the same tailnet'**
+  String get remoteCheck1;
+
+  /// No description provided for @remoteCheck2.
+  ///
+  /// In en, this message translates to:
+  /// **'Router has Tailscale enabled'**
+  String get remoteCheck2;
+
+  /// No description provided for @remoteCheck3.
+  ///
+  /// In en, this message translates to:
+  /// **'app-api is listening on 443'**
+  String get remoteCheck3;
+
+  /// No description provided for @remoteNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedded connection is off'**
+  String get remoteNotEnabled;
+
+  /// No description provided for @remoteNotEnabledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it on to sign in to Tailscale inside the app; no mobile Tailscale app required.'**
+  String get remoteNotEnabledBody;
+
+  /// No description provided for @remoteUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedded connection isn\'t available in this build'**
+  String get remoteUnavailable;
+
+  /// No description provided for @remoteUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Install a build that includes the tailnet engine.'**
+  String get remoteUnavailableBody;
+
+  /// No description provided for @remoteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedded connection error'**
+  String get remoteError;
+
+  /// No description provided for @remoteRescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get remoteRescan;
+
+  /// No description provided for @remoteScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking tailnet devices…'**
+  String get remoteScanning;
+
+  /// No description provided for @remoteNeedRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing expired'**
+  String get remoteNeedRepair;
+
+  /// No description provided for @remoteRePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-pair'**
+  String get remoteRePair;
+
+  /// No description provided for @switchDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch device'**
+  String get switchDevice;
+
+  /// No description provided for @manageAllDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage all devices…'**
+  String get manageAllDevices;
+
+  /// No description provided for @otherDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Other devices'**
+  String get otherDevices;
+
+  /// No description provided for @pairRemoteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote pairing uses the embedded Tailscale connection.'**
+  String get pairRemoteNote;
+
+  /// No description provided for @deviceNoPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'No paired devices yet'**
+  String get deviceNoPaired;
+
   /// No description provided for @errInvalidCredentials.
   ///
   /// In en, this message translates to:
@@ -1618,14 +1900,194 @@ abstract class AppL10n {
   /// No description provided for @remoteEntry.
   ///
   /// In en, this message translates to:
-  /// **'Remote access'**
+  /// **'Remote management'**
   String get remoteEntry;
 
   /// No description provided for @remotePageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Remote access'**
+  /// **'Remote management'**
   String get remotePageTitle;
+
+  /// No description provided for @remoteRouterTailscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Router Tailscale'**
+  String get remoteRouterTailscale;
+
+  /// No description provided for @remoteRouterNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale is not installed on the router'**
+  String get remoteRouterNotInstalled;
+
+  /// No description provided for @remoteRouterDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale is disabled'**
+  String get remoteRouterDisabled;
+
+  /// No description provided for @remoteRouterEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Tailscale'**
+  String get remoteRouterEnable;
+
+  /// No description provided for @remoteRouterLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Tailscale'**
+  String get remoteRouterLogin;
+
+  /// No description provided for @remoteRouterLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get remoteRouterLogout;
+
+  /// No description provided for @remoteRouterDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Tailscale'**
+  String get remoteRouterDisable;
+
+  /// No description provided for @remoteRouterDisableConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscaled stops and remote access drops; identity and state are preserved and can be re-enabled.'**
+  String get remoteRouterDisableConfirm;
+
+  /// No description provided for @remoteRouterDisabledOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale disabled'**
+  String get remoteRouterDisabledOk;
+
+  /// No description provided for @remoteRouterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply configuration'**
+  String get remoteRouterApply;
+
+  /// No description provided for @remoteRouterRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get remoteRouterRefresh;
+
+  /// No description provided for @remoteRouterSelfCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-check'**
+  String get remoteRouterSelfCheck;
+
+  /// No description provided for @remoteRouterSelfCheckRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run check'**
+  String get remoteRouterSelfCheckRefresh;
+
+  /// No description provided for @remoteRouterChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking router Tailscale…'**
+  String get remoteRouterChecking;
+
+  /// No description provided for @remoteRouterUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This firmware doesn\'t expose the Tailscale control API (requires luci-app-tailscale-quartz v2.0.0+).'**
+  String get remoteRouterUnsupported;
+
+  /// No description provided for @remoteRouterLoginHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish authorization in the browser and return to the app; status refreshes and applies automatically.'**
+  String get remoteRouterLoginHint;
+
+  /// No description provided for @remoteRouterLoginPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for browser authorization…'**
+  String get remoteRouterLoginPending;
+
+  /// No description provided for @remoteRouterLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed'**
+  String get remoteRouterLoginFailed;
+
+  /// No description provided for @remoteRouterLogoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out of Tailscale disables remote access. Continue?'**
+  String get remoteRouterLogoutConfirm;
+
+  /// No description provided for @remoteRouterEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get remoteRouterEnabled;
+
+  /// No description provided for @remoteRouterRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get remoteRouterRunning;
+
+  /// No description provided for @remoteRouterPeers.
+  ///
+  /// In en, this message translates to:
+  /// **'Peers online'**
+  String get remoteRouterPeers;
+
+  /// No description provided for @remoteRouterVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get remoteRouterVersion;
+
+  /// No description provided for @remoteRouterIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailnet address'**
+  String get remoteRouterIp;
+
+  /// No description provided for @remoteRouterDns.
+  ///
+  /// In en, this message translates to:
+  /// **'MagicDNS'**
+  String get remoteRouterDns;
+
+  /// No description provided for @remoteRouterApplyOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration applied'**
+  String get remoteRouterApplyOk;
+
+  /// No description provided for @remoteRouterLogoutOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out'**
+  String get remoteRouterLogoutOk;
+
+  /// No description provided for @remoteDevicesMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote device list and embedded connection moved to the device selector.'**
+  String get remoteDevicesMoved;
+
+  /// No description provided for @openDeviceSelector.
+  ///
+  /// In en, this message translates to:
+  /// **'Open device selector'**
+  String get openDeviceSelector;
+
+  /// No description provided for @remoteAdvancedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced · Remote address'**
+  String get remoteAdvancedTitle;
 
   /// No description provided for @remoteRouterStatusTitle.
   ///

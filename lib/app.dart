@@ -21,7 +21,7 @@ import 'features/cellular/cellular_advanced_page.dart';
 import 'features/cellular/cellular_page.dart';
 import 'features/cellular/cellular_sim_page.dart';
 import 'features/cellular/cellular_sms_page.dart';
-import 'features/discover/discover_page.dart';
+import 'features/devices/devices_page.dart';
 import 'features/network/clients_page.dart';
 import 'features/overview/overview_page.dart';
 import 'features/router/admin_page.dart';
@@ -94,14 +94,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       // IA v2 D1′：tab 改名「网络 → 路由器」；旧深链保持兼容。
       if (path == '/network') return '/router';
       if (path == '/network/clients') return '/router/clients';
-      if (path == '/') return hasRouter ? '/overview' : '/discover';
-      if (!hasRouter && path != '/discover' && path != '/settings/update') {
-        return '/discover';
+      // 冷启动先到设备选择页；后台回前台不重跑 initialLocation，会话保持。
+      if (path == '/') return '/devices';
+      if (path == '/discover') return '/devices';
+      if (!hasRouter && path != '/devices' && path != '/settings/update') {
+        return '/devices';
       }
       return null;
     },
     routes: [
-      GoRoute(path: '/discover', builder: (_, _) => const DiscoverPage()),
+      GoRoute(path: '/devices', builder: (_, _) => const DeviceSelectPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             ShellScaffold(navigationShell: navigationShell),

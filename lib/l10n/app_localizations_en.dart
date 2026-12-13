@@ -125,6 +125,158 @@ class AppL10nEn extends AppL10n {
   String get pairing => 'Pairing…';
 
   @override
+  String get devicesTitle => 'Select a device';
+
+  @override
+  String get devicesLan => 'LAN';
+
+  @override
+  String get devicesRemote => 'Remote';
+
+  @override
+  String get myDevices => 'My devices';
+
+  @override
+  String get lanDiscovered => 'Discovered on LAN';
+
+  @override
+  String get currentDevice => 'Current';
+
+  @override
+  String get alreadyPaired => 'Paired';
+
+  @override
+  String get onlineLabel => 'Online';
+
+  @override
+  String get offlineLabel => 'Offline';
+
+  @override
+  String get pairAction => 'Pair';
+
+  @override
+  String get remoteIntroTitle => 'Manage from anywhere';
+
+  @override
+  String get remoteIntroBody =>
+      'After signing in to Tailscale, the app lists QuartzWrt devices in the same tailnet. No LAN or mobile Tailscale app required.';
+
+  @override
+  String get remoteEnable => 'Enable embedded connection';
+
+  @override
+  String get remoteLogin => 'Sign in to Tailscale';
+
+  @override
+  String get remoteOpenBrowser => 'Open in browser';
+
+  @override
+  String get remoteCopyLink => 'Copy link';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get remoteWaiting => 'Waiting for browser authorization';
+
+  @override
+  String get remoteWaitingBody =>
+      'Finish signing in in the browser and return to the app; the device list refreshes automatically.';
+
+  @override
+  String get remoteConnected => 'Tailscale connected';
+
+  @override
+  String get remoteSelfNode => 'This device';
+
+  @override
+  String get remoteTailnet => 'Tailnet';
+
+  @override
+  String get remoteClose => 'Turn off';
+
+  @override
+  String get remoteDevices => 'Manageable devices';
+
+  @override
+  String get remoteOnlyHint => 'Only devices running QuartzWrt are shown';
+
+  @override
+  String get remoteOnlyManage =>
+      'Manage remote-only devices from the device selector.';
+
+  @override
+  String remoteScanHint(int count) {
+    return 'Checked $count tailnet nodes';
+  }
+
+  @override
+  String get remoteEmptyTitle => 'No manageable QuartzWrt devices found';
+
+  @override
+  String remoteEmptyBody(int count) {
+    return 'Checked $count tailnet nodes. Make sure the device is online and signed in to the same tailnet.';
+  }
+
+  @override
+  String get remoteChecklistTitle => 'Checklist';
+
+  @override
+  String get remoteCheck1 => 'Device is powered on and in the same tailnet';
+
+  @override
+  String get remoteCheck2 => 'Router has Tailscale enabled';
+
+  @override
+  String get remoteCheck3 => 'app-api is listening on 443';
+
+  @override
+  String get remoteNotEnabled => 'Embedded connection is off';
+
+  @override
+  String get remoteNotEnabledBody =>
+      'Turn it on to sign in to Tailscale inside the app; no mobile Tailscale app required.';
+
+  @override
+  String get remoteUnavailable =>
+      'Embedded connection isn\'t available in this build';
+
+  @override
+  String get remoteUnavailableBody =>
+      'Install a build that includes the tailnet engine.';
+
+  @override
+  String get remoteError => 'Embedded connection error';
+
+  @override
+  String get remoteRescan => 'Scan again';
+
+  @override
+  String get remoteScanning => 'Checking tailnet devices…';
+
+  @override
+  String get remoteNeedRepair => 'Pairing expired';
+
+  @override
+  String get remoteRePair => 'Re-pair';
+
+  @override
+  String get switchDevice => 'Switch device';
+
+  @override
+  String get manageAllDevices => 'Manage all devices…';
+
+  @override
+  String get otherDevices => 'Other devices';
+
+  @override
+  String get pairRemoteNote =>
+      'Remote pairing uses the embedded Tailscale connection.';
+
+  @override
+  String get deviceNoPaired => 'No paired devices yet';
+
+  @override
   String get errInvalidCredentials => 'Wrong password';
 
   @override
@@ -845,10 +997,106 @@ class AppL10nEn extends AppL10n {
   String get collectorErrors => 'Collector messages';
 
   @override
-  String get remoteEntry => 'Remote access';
+  String get remoteEntry => 'Remote management';
 
   @override
-  String get remotePageTitle => 'Remote access';
+  String get remotePageTitle => 'Remote management';
+
+  @override
+  String get remoteRouterTailscale => 'Router Tailscale';
+
+  @override
+  String get remoteRouterNotInstalled =>
+      'Tailscale is not installed on the router';
+
+  @override
+  String get remoteRouterDisabled => 'Tailscale is disabled';
+
+  @override
+  String get remoteRouterEnable => 'Enable Tailscale';
+
+  @override
+  String get remoteRouterLogin => 'Sign in to Tailscale';
+
+  @override
+  String get remoteRouterLogout => 'Sign out';
+
+  @override
+  String get remoteRouterDisable => 'Disable Tailscale';
+
+  @override
+  String get remoteRouterDisableConfirm =>
+      'Tailscaled stops and remote access drops; identity and state are preserved and can be re-enabled.';
+
+  @override
+  String get remoteRouterDisabledOk => 'Tailscale disabled';
+
+  @override
+  String get remoteRouterApply => 'Apply configuration';
+
+  @override
+  String get remoteRouterRefresh => 'Refresh status';
+
+  @override
+  String get remoteRouterSelfCheck => 'Self-check';
+
+  @override
+  String get remoteRouterSelfCheckRefresh => 'Re-run check';
+
+  @override
+  String get remoteRouterChecking => 'Checking router Tailscale…';
+
+  @override
+  String get remoteRouterUnsupported =>
+      'This firmware doesn\'t expose the Tailscale control API (requires luci-app-tailscale-quartz v2.0.0+).';
+
+  @override
+  String get remoteRouterLoginHint =>
+      'Finish authorization in the browser and return to the app; status refreshes and applies automatically.';
+
+  @override
+  String get remoteRouterLoginPending => 'Waiting for browser authorization…';
+
+  @override
+  String get remoteRouterLoginFailed => 'Sign-in failed';
+
+  @override
+  String get remoteRouterLogoutConfirm =>
+      'Signing out of Tailscale disables remote access. Continue?';
+
+  @override
+  String get remoteRouterEnabled => 'Enabled';
+
+  @override
+  String get remoteRouterRunning => 'Running';
+
+  @override
+  String get remoteRouterPeers => 'Peers online';
+
+  @override
+  String get remoteRouterVersion => 'Version';
+
+  @override
+  String get remoteRouterIp => 'Tailnet address';
+
+  @override
+  String get remoteRouterDns => 'MagicDNS';
+
+  @override
+  String get remoteRouterApplyOk => 'Configuration applied';
+
+  @override
+  String get remoteRouterLogoutOk => 'Signed out';
+
+  @override
+  String get remoteDevicesMoved =>
+      'Remote device list and embedded connection moved to the device selector.';
+
+  @override
+  String get openDeviceSelector => 'Open device selector';
+
+  @override
+  String get remoteAdvancedTitle => 'Advanced · Remote address';
 
   @override
   String get remoteRouterStatusTitle => 'Router · Tailscale';

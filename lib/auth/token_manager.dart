@@ -85,14 +85,46 @@ class TokenManager {
   }
 
   /// 带认证调用：注入 access；`token_expired` → 单飞刷新后重放一次。
-  Future<ApiResult> call(String method, [Map<String, dynamic>? args]) async {
+  Future<ApiResult> call(String method, [Map<String, dynamic>? args]) =>
+      _call(method, args, null);
+
+  /// 长动作（tailscale.login/apply）：传输层放宽接收超时。
+  Future<ApiResult> callWithTimeout(
+    String method,
+    Map<String, dynamic>? args,
+    Duration timeout,
+  ) => _call(method, args, timeout);
+
+  Future<ApiResult> _call(
+    String method,
+    Map<String, dynamic>? args,
+    Duration? timeout,
+  ) async {
     final token = await ensureAccess();
-    var r = await _t.call(method, {...?args, 'access_token': token});
+    var r = await _transportCall(method, {
+      ...?args,
+      'access_token': token,
+    }, timeout);
     if (!r.ok && r.error?.code == 'token_expired') {
       final fresh = await _refreshSingleFlight(force: true);
-      r = await _t.call(method, {...?args, 'access_token': fresh});
+      r = await _transportCall(method, {
+        ...?args,
+        'access_token': fresh,
+      }, timeout);
     }
     return r;
+  }
+
+  Future<ApiResult> _transportCall(
+    String method,
+    Map<String, dynamic>? args,
+    Duration? timeout,
+  ) {
+    final t = _t;
+    if (timeout != null && t is TimeoutApiTransport) {
+      return (t as TimeoutApiTransport).callWithTimeout(method, args, timeout);
+    }
+    return t.call(method, args);
   }
 
   Future<String> _refreshSingleFlight({bool force = false}) {

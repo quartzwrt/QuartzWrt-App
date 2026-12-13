@@ -154,3 +154,7 @@
 *v1.12 2026-10-19 —— **蜂窝首页中文化**：四栏字段名与状态值改为中文（技术缩写保留）；App v0.7.1 (17)。*
 
 *v1.13 2026-10-19 —— **UI 审核收口**：本机壁纸接入全局背景（此前仅预览生效）；同路径换图后失效 Flutter 图片缓存；壁纸超过 2 MB 拒绝保存；蜂窝高级页 USB 模式选择改 `QzChoiceChip`；`tool/ui_lint.dart` 增补 ChoiceChip/FilterChip/Checkbox/Radio/Slider/DropdownButton/Card 等禁用项。*
+
+*v2.1 2026-12-11 —— **设备选择入口落地**：新增 `/devices`（冷启动进入；局域网 / 远程分段；已配对一键进入，未配对走密码 + 指纹配对）；概览右上「切换设备」sheet；远程 tab 登录内嵌 tsnet 后列出同一 tailnet 的 QuartzWrt 设备；设计稿 `design/device-select-preview.html`。*
+
+*v2.2 2026-12-12 —— **设置·远程管理重做**：页面改为「路由器 Tailscale」实时状态/自检/启用/登录/退出/应用配置（`quartz.tailscale`，luci-app-tailscale-quartz v2.0.0）；内嵌 tsnet 与远程设备列表迁至设备选择页，设置页只保留高级远程地址。*

@@ -62,7 +62,7 @@ class SettingsPage extends ConsumerWidget {
                   const SizedBox(height: 10),
                   QzButton(
                     label: l10n.addRouterEntry,
-                    onPressed: () => context.go('/discover'),
+                    onPressed: () => context.push('/devices'),
                     expand: true,
                   ),
                 ],
@@ -98,7 +98,7 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 QzListRow(
                   title: l10n.addRouterEntry,
-                  onTap: () => context.go('/discover'),
+                  onTap: () => context.push('/devices'),
                 ),
               ],
             ),
@@ -361,6 +361,6 @@ class SettingsPage extends ConsumerWidget {
     await ref.read(registryProvider).remove(id);
     ref.invalidate(activeRouterProvider);
     if (!context.mounted) return;
-    context.go('/discover');
+    context.go('/devices');
   }
 }

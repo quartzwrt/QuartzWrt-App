@@ -30,6 +30,7 @@ Future<PairOutcome> pairRouter({
   required String password,
   required String deviceName,
   String? expectedFingerprint,
+  String? proxyAddr,
   QuartzApiClient Function(String baseUrl, PinPolicy pin)? clientFactory,
   DateTime Function()? now,
 }) async {
@@ -37,7 +38,7 @@ Future<PairOutcome> pairRouter({
   final baseUrl = 'https://$host:$port';
   final client = clientFactory != null
       ? clientFactory(baseUrl, pin)
-      : QuartzApiClient.withPolicy(baseUrl, pin);
+      : QuartzApiClient.withPolicy(baseUrl, pin, proxyAddr: proxyAddr);
 
   final infoR = await client.info();
   if (!infoR.ok) {

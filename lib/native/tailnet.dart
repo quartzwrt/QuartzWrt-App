@@ -31,6 +31,7 @@ class TailnetState {
     this.proxyAddr = '',
     this.message = '',
     this.logs = '',
+    this.net = TailnetNet.empty,
   });
 
   final TailnetPhase phase;
@@ -47,6 +48,9 @@ class TailnetState {
   /// 引擎最近日志（末若干行；排障展示用）。
   final String logs;
 
+  /// 当前 tailnet 自身节点与 peer（仅 running 时有内容）。
+  final TailnetNet net;
+
   bool get available => phase != TailnetPhase.unavailable;
   bool get active =>
       phase == TailnetPhase.starting ||
@@ -54,6 +58,120 @@ class TailnetState {
       phase == TailnetPhase.running;
 
   static const unavailableState = TailnetState(phase: TailnetPhase.unavailable);
+}
+
+/// tailnet 内的一台 peer（设备选择页候选）。
+class TailnetPeer {
+  const TailnetPeer({
+    required this.id,
+    required this.hostName,
+    required this.dnsName,
+    required this.os,
+    required this.userId,
+    required this.online,
+    required this.active,
+    required this.exitNode,
+    required this.ips,
+  });
+
+  final String id;
+  final String hostName;
+  final String dnsName;
+  final String os;
+  final int userId;
+  final bool online;
+  final bool active;
+  final bool exitNode;
+  final List<String> ips;
+
+  /// 优先 IPv4（tailnet 代理按 IP 拨号最稳），否则第一个地址。
+  String get primaryIp {
+    for (final ip in ips) {
+      if (ip.contains('.')) return ip;
+    }
+    return ips.isEmpty ? '' : ips.first;
+  }
+
+  factory TailnetPeer.fromJson(Map<String, dynamic> j) => TailnetPeer(
+    id: (j['id'] as String?) ?? '',
+    hostName: (j['host_name'] as String?) ?? '',
+    dnsName: (j['dns_name'] as String?) ?? '',
+    os: (j['os'] as String?) ?? '',
+    userId: (j['user_id'] as num?)?.toInt() ?? 0,
+    online: j['online'] == true,
+    active: j['active'] == true,
+    exitNode: j['exit_node'] == true,
+    ips: ((j['ips'] as List?) ?? const [])
+        .whereType<String>()
+        .where((s) => s.isNotEmpty)
+        .toList(),
+  );
+}
+
+/// 当前 tailnet 状态投影（NetInfoJSON）。空态用于未启动/未登录/旧构建。
+class TailnetNet {
+  const TailnetNet({
+    required this.backendState,
+    required this.selfIp,
+    required this.selfName,
+    required this.selfDnsName,
+    required this.userLogin,
+    required this.userDisplay,
+    required this.tailnetName,
+    required this.magicDnsSuffix,
+    required this.peers,
+  });
+
+  final String backendState;
+  final String selfIp;
+  final String selfName;
+  final String selfDnsName;
+  final String userLogin;
+  final String userDisplay;
+  final String tailnetName;
+  final String magicDnsSuffix;
+  final List<TailnetPeer> peers;
+
+  bool get connected => backendState == 'Running';
+  String get accountLabel => userLogin.isNotEmpty
+      ? userLogin
+      : (userDisplay.isNotEmpty ? userDisplay : '');
+
+  static const empty = TailnetNet(
+    backendState: '',
+    selfIp: '',
+    selfName: '',
+    selfDnsName: '',
+    userLogin: '',
+    userDisplay: '',
+    tailnetName: '',
+    magicDnsSuffix: '',
+    peers: [],
+  );
+
+  factory TailnetNet.fromJson(String raw) {
+    if (raw.trim().isEmpty) return empty;
+    try {
+      final j = jsonDecode(raw);
+      if (j is! Map<String, dynamic>) return empty;
+      return TailnetNet(
+        backendState: (j['backend_state'] as String?) ?? '',
+        selfIp: (j['self_ip'] as String?) ?? '',
+        selfName: (j['self_name'] as String?) ?? '',
+        selfDnsName: (j['self_dns_name'] as String?) ?? '',
+        userLogin: (j['user_login'] as String?) ?? '',
+        userDisplay: (j['user_display_name'] as String?) ?? '',
+        tailnetName: (j['tailnet_name'] as String?) ?? '',
+        magicDnsSuffix: (j['magic_dns_suffix'] as String?) ?? '',
+        peers: ((j['peers'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(TailnetPeer.fromJson)
+            .toList(),
+      );
+    } catch (_) {
+      return empty;
+    }
+  }
 }
 
 /// 引擎接口（测试注入假实现）。
@@ -66,6 +184,7 @@ abstract interface class TailnetEngineApi {
   String loginUrl();
   String state();
   String selfIp();
+  String netInfo();
   String lastError();
   String logs();
   String version();
@@ -103,6 +222,7 @@ class FfiTailnetEngine implements TailnetEngineApi {
   late final _login = _str('TailnetLoginURL');
   late final _state = _str('TailnetState');
   late final _selfIp = _str('TailnetSelfIP');
+  late final _netInfo = _str('TailnetNetInfo');
   late final _lastError = _str('TailnetLastError');
   late final _logs = _str('TailnetLogs');
   late final _version = _str('TailnetVersion');
@@ -157,6 +277,16 @@ class FfiTailnetEngine implements TailnetEngineApi {
   String selfIp() => _selfIp();
 
   @override
+  String netInfo() {
+    try {
+      return _netInfo();
+    } on Object {
+      // 旧 .so 没有 TailnetNetInfo：保持局域网/手动地址可用，远程列表降级为空。
+      return '';
+    }
+  }
+
+  @override
   String lastError() => _lastError();
 
   @override
@@ -175,13 +305,16 @@ TailnetState deriveState({
   required String proxyAddr,
   required String lastError,
   String logs = '',
+  String netJson = '',
 }) {
+  final net = TailnetNet.fromJson(netJson);
   if (!enabled) {
     return TailnetState(
       phase: backendState.isEmpty || backendState == 'Stopped'
           ? TailnetPhase.stopped
           : TailnetPhase.error,
       message: lastError,
+      net: net,
     );
   }
   final phase = switch (backendState) {
@@ -201,6 +334,7 @@ TailnetState deriveState({
     proxyAddr: phase == TailnetPhase.running ? proxyAddr : '',
     message: lastError,
     logs: logs,
+    net: phase == TailnetPhase.running ? net : TailnetNet.empty,
   );
 }
 

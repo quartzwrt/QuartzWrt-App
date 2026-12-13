@@ -13,6 +13,7 @@
 //	const char* TailnetLoginURL();
 //	const char* TailnetState();
 //	const char* TailnetSelfIP();
+//	const char* TailnetNetInfo();   // current tailnet self + peers (JSON)
 //	const char* TailnetLastError();
 //	const char* TailnetLogs();
 //	const char* TailnetVersion();
@@ -80,6 +81,9 @@ func TailnetState() *C.char { return cstr("state", tailnet.State()) }
 
 //export TailnetSelfIP
 func TailnetSelfIP() *C.char { return cstr("selfip", tailnet.SelfIP()) }
+
+//export TailnetNetInfo
+func TailnetNetInfo() *C.char { return cstr("netinfo", tailnet.NetInfoJSON()) }
 
 //export TailnetLastError
 func TailnetLastError() *C.char { return cstr("err", tailnet.LastError()) }

@@ -18,7 +18,7 @@
 
 QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 读取 quartz-daemon 快照；概览、应用状态与蜂窝信息与网页端 Dashboard 使用同一套数据契约。不在局域网时，可经 Tailscale 远程访问。
 
-> 当前版本 **v0.10.1（构建 26）**，仅提供 Android arm64-v8a APK，需搭配 QuartzWrt 固件（app-api r30 或更新版本）。
+> 当前版本 **v0.11.0（构建 27）**，仅提供 Android arm64-v8a APK，需搭配 QuartzWrt 固件（app-api r31 或更新版本）。
 
 <p align="center">
   <img src="docs/shots/readme-v2/app-overview-zh-dark.webp" width="230" alt="概览">
@@ -41,9 +41,10 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 - **局域网自动发现**：通过 mDNS 找到同网段内运行 QuartzWrt 的路由器；也可以手动输入地址。
 - **一次配对，长期免密**：首次输入路由器 root 管理密码，之后手机使用独立令牌登录；令牌可随时在路由器上吊销。
 - **连接前可验证**：配对页展示证书指纹（SHA-256），采用 TOFU 信任模型；固件重刷导致指纹变化时会要求重新配对。
-- **远程访问**：路由器开启 Tailscale 后，在 App 里添加 tailnet 地址即可远程管理；连接失败会自动在局域网与远程端点之间切换。
+- **设备选择入口**：冷启动先进入「选择设备」，局域网与远程分页；已配对设备一键进入，未配对设备走密码 + 证书指纹配对。
+- **远程访问**：路由器开启 Tailscale 后，可在「远程」页登录内嵌 tsnet，直接选择同一 tailnet 内运行 QuartzWrt 的设备；连接失败会自动在局域网与远程端点之间切换。设置 →「远程管理」可查看/启用/登录/退出路由器端 Tailscale，并运行自检。
 - **内嵌直连（实验）**：内置 tsnet 引擎，手机不安装 Tailscale 客户端也能经 tailnet 访问路由器，不创建系统 VPN。
-- **App 自更新**：设置 →「应用更新」从 GitHub Release 检查新版本、显示 Markdown 更新说明、下载 APK 并校验签名后拉起系统安装器；未配对路由器时也可从发现页进入。
+- **App 自更新**：设置 →「应用更新」从 GitHub Release 检查新版本、显示 Markdown 更新说明、下载 APK 并校验签名后拉起系统安装器；未配对路由器时也可从设备选择页进入。
 - **固件更新检测**：固件页从 GitHub 检测 QuartzWrt 最新 Release（说明以 Markdown 渲染）；实际升级引导到路由器 LuCI「系统 → QuartzWrt 更新」，走签名 OTA 通道。
 
 ### 状态与数据
@@ -101,20 +102,20 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 
 ## 下载与安装
 
-1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `app-arm64-v8a-release.apk`（arm64-v8a，**40.4 MiB**）。
+1. 打开 [Releases](https://github.com/quartzwrt/QuartzWrt-App/releases/latest)，下载最新的 `app-arm64-v8a-release.apk`（arm64-v8a，约 **43 MiB**）。
 2. 在 Android 手机上允许「安装未知来源应用」后安装。
 3. 固件侧需带 `quartz-app-api`；设备控制/诊断/进程/固件页会按 `device.caps` 与 API 版本自动显示或隐藏。
 
 **路由器侧要求**
 
-- 运行 QuartzWrt 固件，并内置 `quartz-app-api`（当前配套 r30）。
+- 运行 QuartzWrt 固件，并内置 `quartz-app-api`（当前配套 r31；远程 Tailscale 管理建议 r32）。
 - 局域网自动发现建议使用 **QuartzWrt v0.2.6 或更新版本**。
 - 旧固件仍可在 App 中通过「按地址添加」手动连接。
 
 ## 范围与兼容性
 
 - 仅提供 Android arm64-v8a APK；不提供其他 ABI 或 iOS 版本。
-- 需要 QuartzWrt 固件与 `quartz-app-api`（当前配套 r30）；旧固件可手动输入地址，但部分页面按 API 版本隐藏。
+- 需要 QuartzWrt 固件与 `quartz-app-api`（当前配套 r31；远程 Tailscale 管理建议 r32）；旧固件可手动输入地址，但部分页面按 API 版本隐藏。
 - 设备控制、诊断、进程与固件页按 `device.caps` 与 API 版本显示或隐藏；不同机型能力不同。
 - 内嵌 tsnet 为实验功能；常规远程访问依赖路由器上的 Tailscale。
 
@@ -122,9 +123,9 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 
 1. 手机连接到路由器的 Wi-Fi，或与路由器在同一局域网。
 2. 打开浏览器访问 `http://192.168.1.1`，在 LuCI 中设置 root 管理密码（首次使用必须设置）。
-3. 打开 App，等待自动发现路由器；如果列表为空，点「按地址添加」输入 `192.168.1.1`。
-4. 点「配对」，输入刚才设置的 root 密码。配对成功后即可进入概览。
-5. 需要远程管理时：在路由器上启用 Tailscale，再在 App 的「设置 → 远程访问」中添加 tailnet 地址。
+3. 打开 App，在「选择设备」页等待局域网发现；如果列表为空，点「按地址添加」输入 `192.168.1.1`。
+4. 点设备行 → 输入刚才设置的 root 密码，配对成功后进入概览。
+5. 需要远程管理时：在路由器上启用并登录 Tailscale（也可在 App 设置 →「远程管理」中操作），切到「远程」页开启内嵌直连并登录；同一 tailnet 内的 QuartzWrt 设备会出现在列表中。
 
 > 配对后手机使用独立令牌，不依赖路由器密码长期登录；可在路由器或 App 的已配对设备列表中吊销令牌。
 

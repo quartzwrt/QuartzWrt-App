@@ -67,6 +67,9 @@ class Tokens {
 /// 地址面（DESIGN §7）：[host]/[port] 为配对时的局域网端点；[remoteHost]/
 /// [remotePort] 为手动添加的远程端点（tailnet 100.x / MagicDNS 域名）。
 /// 证书指纹两者共用（同一台路由器、同一张证书）。
+///
+/// [remoteOnly]：设备是通过内嵌 Tailscale 远程配对的（没有局域网端点），
+/// 端点派生只使用 [remoteHost]，避免先尝试一个必然失败的局域网地址。
 class PairedRouter {
   const PairedRouter({
     required this.id,
@@ -79,6 +82,8 @@ class PairedRouter {
     required this.addedAt,
     this.remoteHost,
     this.remotePort,
+    this.remoteOnly = false,
+    this.preferRemote = false,
     this.cellularSeen = false,
   });
 
@@ -92,6 +97,10 @@ class PairedRouter {
   final int addedAt;
   final String? remoteHost;
   final int? remotePort;
+  final bool remoteOnly;
+
+  /// 最近一次从「远程」页选择：端点优先远程，回前台不自动切回局域网。
+  final bool preferRemote;
 
   /// 蜂窝 tab **粘性门控**（IA v2 定案）：一旦确认该路由器有 qmodem+模组即持久化，
   /// 此后仅"重新配对到另一台路由器"时重算——避免临时断网/采集降级导致 tab 忽隐忽现。
@@ -105,6 +114,8 @@ class PairedRouter {
     String? remoteHost,
     int? remotePort,
     bool clearRemote = false,
+    bool? remoteOnly,
+    bool? preferRemote,
     bool? cellularSeen,
   }) => PairedRouter(
     id: id,
@@ -117,6 +128,8 @@ class PairedRouter {
     addedAt: addedAt,
     remoteHost: clearRemote ? null : (remoteHost ?? this.remoteHost),
     remotePort: clearRemote ? null : (remotePort ?? this.remotePort),
+    remoteOnly: clearRemote ? false : (remoteOnly ?? this.remoteOnly),
+    preferRemote: clearRemote ? false : (preferRemote ?? this.preferRemote),
     cellularSeen: cellularSeen ?? this.cellularSeen,
   );
 
@@ -131,6 +144,8 @@ class PairedRouter {
     'added_at': addedAt,
     if (hasRemote) 'remote_host': remoteHost,
     if (hasRemote) 'remote_port': remotePort ?? 443,
+    if (remoteOnly) 'remote_only': true,
+    if (preferRemote) 'prefer_remote': true,
     if (cellularSeen) 'cellular_seen': true,
   };
 
@@ -152,6 +167,8 @@ class PairedRouter {
           ? null
           : remoteHost,
       remotePort: (j['remote_port'] as int?) ?? 443,
+      remoteOnly: (j['remote_only'] as bool?) ?? false,
+      preferRemote: (j['prefer_remote'] as bool?) ?? false,
       cellularSeen: (j['cellular_seen'] as bool?) ?? false,
     );
   }

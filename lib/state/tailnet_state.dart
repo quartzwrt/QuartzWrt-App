@@ -125,14 +125,17 @@ class TailnetController extends Notifier<TailnetState> {
     final engine = ref.read(tailnetEngineProvider);
     if (engine == null || !_enabled) return;
     final logs = engine.logs();
+    final backend = engine.state();
     state = deriveState(
       enabled: true,
-      backendState: engine.state(),
+      backendState: backend,
       loginUrl: engine.loginUrl(),
       selfIp: engine.selfIp(),
       proxyAddr: engine.proxyAddr(),
       lastError: engine.lastError(),
       logs: logs.length > 2000 ? logs.substring(logs.length - 2000) : logs,
+      // peer 枚举只在 Running 时取；NeedsLogin/Starting 阶段不必多调一次 Status。
+      netJson: backend == 'Running' ? engine.netInfo() : '',
     );
   }
 }

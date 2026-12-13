@@ -7,9 +7,9 @@ PairedRouter _r(String id) => PairedRouter(
   id: id,
   name: 'r-$id',
   model: 'm',
-  host: '127.0.0.1',
+  host: '127.0.0.${id.codeUnitAt(0)}',
   port: 8443,
-  fingerprint: 'ab' * 32,
+  fingerprint: id.codeUnitAt(0).toRadixString(16).padLeft(2, '0') * 32,
   deviceId: id,
   addedAt: 1,
 );
@@ -34,6 +34,28 @@ void main() {
     await reg.upsert(_r('b'));
     await reg.upsert(_r('a'));
     expect(reg.list().length, 2);
+  });
+
+  test('upsert merges same fingerprint/host into one entry', () async {
+    SharedPreferences.setMockInitialValues({});
+    final reg = RouterRegistry(await SharedPreferences.getInstance());
+    final a = _r('a');
+    await reg.upsert(a);
+    await reg.upsert(_r('b'));
+    final rePaired = PairedRouter(
+      id: 'c',
+      name: 'r-c',
+      model: 'm',
+      host: a.host,
+      port: a.port,
+      fingerprint: a.fingerprint,
+      deviceId: 'c',
+      addedAt: 2,
+    );
+    await reg.upsert(rePaired);
+    expect(reg.list().length, 2);
+    expect(reg.byId('a'), isNull);
+    expect(reg.byId('c')?.name, 'r-c');
   });
 
   test('remove drops entry and repairs active pointer', () async {
@@ -65,8 +87,8 @@ void main() {
     final r = reg.byId('dev1')!;
     expect(r.remoteHost, '100.1.2.3');
     expect(r.remotePort, 443);
-    expect(r.host, '127.0.0.1'); // 局域网端点不受影响
-    expect(r.fingerprint, 'ab' * 32);
+    expect(r.host, '127.0.0.100'); // 局域网端点不受影响
+    expect(r.fingerprint, '64' * 32);
     expect(r.deviceId, 'dev1');
 
     await reg.clearRemote('dev1');
@@ -88,6 +110,13 @@ void main() {
       final back = PairedRouter.fromJson(withRemote.toJson())!;
       expect(back.remoteHost, '100.1.2.3');
       expect(back.remotePort, 8443);
+
+      final remoteOnly = withRemote.copyWith(remoteOnly: true);
+      final backRemoteOnly = PairedRouter.fromJson(remoteOnly.toJson())!;
+      expect(backRemoteOnly.remoteOnly, isTrue);
+
+      final preferred = withRemote.copyWith(preferRemote: true);
+      expect(PairedRouter.fromJson(preferred.toJson())!.preferRemote, isTrue);
 
       // 旧记录（无 remote_* 键）→ 空远程
       final legacy = PairedRouter.fromJson(_r('old').toJson())!;

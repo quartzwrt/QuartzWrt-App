@@ -22,6 +22,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -184,6 +185,119 @@ func SelfIP() string {
 		}
 	}
 	return ""
+}
+
+// NetInfo 当前 tailnet 节点与 peer 的设备选择投影（JSON）。
+//
+// 只暴露设备选择需要的字段：自身节点、当前账号/tailnet、在线与离线 peer。
+// 不含 key、路由、控制面地址等敏感/排障字段。
+type netInfo struct {
+	BackendState   string `json:"backend_state"`
+	SelfIP         string `json:"self_ip"`
+	SelfName       string `json:"self_name"`
+	SelfDNSName    string `json:"self_dns_name"`
+	UserLogin      string `json:"user_login"`
+	UserDisplay    string `json:"user_display_name"`
+	TailnetName    string `json:"tailnet_name"`
+	MagicDNSSuffix string `json:"magic_dns_suffix"`
+	Peers          []peer `json:"peers"`
+}
+
+type peer struct {
+	ID       string   `json:"id"`
+	HostName string   `json:"host_name"`
+	DNSName  string   `json:"dns_name"`
+	OS       string   `json:"os"`
+	UserID   int64    `json:"user_id"`
+	Online   bool     `json:"online"`
+	Active   bool     `json:"active"`
+	ExitNode bool     `json:"exit_node"`
+	IPs      []string `json:"ips"`
+}
+
+// NetInfoJSON 返回当前 tailnet 的设备投影；未启动/未登录/出错时返回 "{}"。
+//
+// 调用 LocalClient.Status 而不是 StatusWithoutPeers：设备选择页需要 peer 列表。
+// 输出按「在线优先、主机名」排序，避免 UI 每次刷新跳动。
+func NetInfoJSON() string {
+	mu.Lock()
+	s := srv
+	mu.Unlock()
+	if s == nil {
+		return "{}"
+	}
+	lc, err := s.LocalClient()
+	if err != nil {
+		return "{}"
+	}
+	st, err := lc.Status(context.Background())
+	if err != nil || st == nil {
+		return "{}"
+	}
+
+	out := netInfo{BackendState: st.BackendState}
+	if st.Self != nil {
+		out.SelfName = st.Self.HostName
+		out.SelfDNSName = strings.TrimSuffix(st.Self.DNSName, ".")
+		for _, ip := range st.Self.TailscaleIPs {
+			if ip.Is4() {
+				out.SelfIP = ip.String()
+				break
+			}
+		}
+		if out.SelfIP == "" {
+			for _, ip := range st.TailscaleIPs {
+				if ip.Is4() {
+					out.SelfIP = ip.String()
+					break
+				}
+			}
+		}
+		if profile, ok := st.User[st.Self.UserID]; ok {
+			out.UserLogin = profile.LoginName
+			out.UserDisplay = profile.DisplayName
+		}
+	}
+	if st.CurrentTailnet != nil {
+		out.TailnetName = st.CurrentTailnet.Name
+		out.MagicDNSSuffix = st.CurrentTailnet.MagicDNSSuffix
+	} else {
+		out.MagicDNSSuffix = st.MagicDNSSuffix
+	}
+
+	out.Peers = make([]peer, 0, len(st.Peer))
+	for _, p := range st.Peer {
+		if p == nil {
+			continue
+		}
+		ips := make([]string, 0, len(p.TailscaleIPs))
+		for _, ip := range p.TailscaleIPs {
+			ips = append(ips, ip.String())
+		}
+		out.Peers = append(out.Peers, peer{
+			ID:       string(p.ID),
+			HostName: p.HostName,
+			DNSName:  strings.TrimSuffix(p.DNSName, "."),
+			OS:       p.OS,
+			UserID:   int64(p.UserID),
+			Online:   p.Online,
+			Active:   p.Active,
+			ExitNode: p.ExitNodeOption,
+			IPs:      ips,
+		})
+	}
+	sort.Slice(out.Peers, func(i, j int) bool {
+		if out.Peers[i].Online != out.Peers[j].Online {
+			return out.Peers[i].Online
+		}
+		return out.Peers[i].HostName < out.Peers[j].HostName
+	})
+
+	b, err := json.Marshal(out)
+	if err != nil {
+		return "{}"
+	}
+	return string(b)
 }
 
 // LastError 最近一次内部错误串（排障；无 = ""）。

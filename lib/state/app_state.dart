@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api/client.dart';
 import '../api/endpoint.dart';
 import '../api/models.dart';
+import '../api/tailscale.dart';
 import '../auth/token_manager.dart';
 import '../discovery/mdns.dart';
 import '../storage/store.dart';
@@ -96,7 +97,7 @@ class EndpointController extends Notifier<Endpoint?> {
     final cur = state;
     if (cur == null || cur.kind == EndpointKind.local) return;
     final r = ref.read(activeRouterProvider);
-    if (r == null) return;
+    if (r == null || r.preferRemote) return;
     Endpoint? local;
     for (final e in ref.read(routerEndpointsProvider)) {
       if (e.kind == EndpointKind.local) {
@@ -150,6 +151,12 @@ final tokenManagerProvider = Provider<TokenManager?>((ref) {
     ref.watch(tokenStoreProvider),
     routerId: r.id,
   );
+});
+
+/// 路由器端 Tailscale 控制面（WP-20 / quartz.tailscale）。
+final tailscaleApiProvider = Provider<TailscaleControl?>((ref) {
+  final tm = ref.watch(tokenManagerProvider);
+  return tm == null ? null : TailscaleApi(tm);
 });
 
 /// 应用前后台可见性（驱动轮询启停）。

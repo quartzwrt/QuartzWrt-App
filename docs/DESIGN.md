@@ -138,6 +138,8 @@ app/                      # Flutter 工程（或仓库根，W6.1 定）
 - **开关语义**：设置→远程访问→「内嵌直连（实验）」开关（持久化，默认关）。开启后远程端点连接顺序 = **代理 → 直连 → 另一端点（局域网）**（`FailoverTransport.attempts()`；仅远程端点可走代理——结构性约束）。
 - **登录**：交互式 URL（应用内打开浏览器/复制链接）；节点身份存 App 私有目录（卸载即清）。`config.json` 为本地联调/排障钩子（control_url/auth_key/hostname），App UI 不写。
 - **发布面**：release APK 只带 arm64-v8a（`abiFilters`）；x86_64 供模拟器。构建 `scripts/build-native.sh`（CI release 任务已接入 Go+NDK）。合规：tailscale.com BSD-3-Clause，见 `THIRD_PARTY_NOTICES.md`；界面措辞「基于 Tailscale」，不暗示背书。
+- **路由器 Tailscale 控制（2026-12-12）**：设置·远程管理经 app-api `action` 调用 `quartz.tailscale` 的 status/self_check/login/logout/apply/config_get/config_set；login/apply 使用 `TimeoutApiTransport` 放宽到 30/35s（转发层 25/30s）。内嵌 tsnet 登录与 tailnet 设备列表统一在设备选择页，设置页不再重复。
+- **设备选择（2026-12-11）**：引擎新增 `TailnetNetInfo()`（self + peers JSON）；设备选择页只把 peer 当候选，经 tsnet 代理调用未认证 `info` 确认 QuartzWrt，再按证书 pin 与本地注册表对齐。远程配对的 `PairedRouter` 保存 `remote_only`；从远程页选择已配对设备时写 `prefer_remote`，端点顺序远程优先，回前台不自动切回局域网。
 - **验证（2026-10-13 全通过）**：宿主 `e2e/client` 对**真 tailnet**（官方控制面 + auth key）+ mock 路由器（真 API 子集）——登录→代理→拨 peer→HTTPS→重启免登录持久化全 PASS；模拟器实机（Android 16/x86_64）——内嵌节点 Running（自有 tailnet IP，无 VpnService）、远程地址经内嵌代理探测/保存/「使用中」、徽标「已连接 · 远程」+ 真数据、关闭开关自动回退局域网。工具：`native/tailnet/e2e/`；证据 `design/shots/emu-embed/`。**Android 平台适配三件套**（netlink 禁 → 接口注入 / 无 /tmp → TMPDIR / SELinux sysfs → best-effort）见 `native/tailnet/README.md`。
 
 ## 8. UI 与视觉

@@ -4,59 +4,85 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quartzwrt_app/api/models.dart';
+import 'package:quartzwrt_app/api/tailscale.dart';
 import 'package:quartzwrt_app/features/overview/cards.dart';
-import 'package:quartzwrt_app/widgets/quartz/quartz_controls.dart';
-import 'package:quartzwrt_app/widgets/quartz/quartz_icons.dart';
+import 'package:quartzwrt_app/widgets/quartz.dart';
 import 'package:quartzwrt_app/features/settings/remote_page.dart';
 import 'package:quartzwrt_app/l10n/app_localizations.dart';
-import 'package:quartzwrt_app/native/tailnet.dart';
 import 'package:quartzwrt_app/state/app_state.dart';
 import 'package:quartzwrt_app/state/tailnet_state.dart';
 import 'package:quartzwrt_app/storage/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeEngine implements TailnetEngineApi {
-  bool started = false;
-  String? ifaces;
-  String backend = 'NeedsLogin';
-  String login = 'https://login.example/a/42';
+class _FakeTailscale implements TailscaleControl {
+  _FakeTailscale(
+    this.statusValue, {
+    this.checks = const [],
+    this.loginResult = const TailscaleLogin(
+      url: '',
+      state: 'Running',
+      already: true,
+    ),
+    this.onLogout,
+    this.onConfigSet,
+  });
+
+  TailscaleStatus statusValue;
+  List<TailscaleCheckItem> checks;
+  TailscaleLogin loginResult;
+  void Function()? onLogout;
+  void Function(Map<String, dynamic> data)? onConfigSet;
+  var applyCalls = 0;
+  var logoutCalls = 0;
+  var configSets = <Map<String, dynamic>>[];
 
   @override
-  bool setInterfaces(String json) {
-    ifaces = json;
-    return true;
+  Future<TailscaleStatus> status() async => statusValue;
+
+  @override
+  Future<List<TailscaleCheckItem>> selfCheck() async => checks;
+
+  @override
+  Future<TailscaleLogin> login() async => loginResult;
+
+  @override
+  Future<void> logout() async {
+    logoutCalls++;
+    onLogout?.call();
   }
 
   @override
-  bool start(String stateDir, String hostname) {
-    started = true;
-    return true;
+  Future<void> apply() async => applyCalls++;
+
+  @override
+  Future<void> configSet(Map<String, dynamic> data) async {
+    configSets.add(data);
+    onConfigSet?.call(data);
   }
-
-  @override
-  void stop() => started = false;
-
-  @override
-  String proxyAddr() => started && backend == 'Running' ? '127.0.0.1:4567' : '';
-
-  @override
-  String loginUrl() => started ? login : '';
-
-  @override
-  String state() => started ? backend : 'Stopped';
-
-  @override
-  String selfIp() => started && backend == 'Running' ? '100.9.9.9' : '';
-
-  @override
-  String lastError() => '';
-
-  @override
-  String logs() => '';
-
-  @override
-  String version() => 'fake';
 }
+
+TailscaleStatus _ts({
+  bool enabled = true,
+  String backend = 'Running',
+  String ip = '100.64.0.5',
+}) => TailscaleStatus(
+  installed: true,
+  running: enabled && backend != 'Stopped' && backend != 'NeedsLogin',
+  enabled: enabled,
+  backendState: backend,
+  ip4: ip,
+  ip6: '',
+  dnsName: 'quartzwrt.tailff6386.ts.net',
+  hostname: 'quartzwrt',
+  tailnetName: 'nrxboat@outlook.com',
+  version: '1.104.1-1 (OpenWrt)',
+  peersOnline: 3,
+  peers: const [],
+  exitNodes: const [],
+  subnetRoutes: const [],
+  authUrl: '',
+  health: const [],
+);
 
 class _FixedSnap extends SnapshotController {
   _FixedSnap(this.fixed);
@@ -87,12 +113,13 @@ Widget _host(
   Widget child, {
   required SharedPreferences prefs,
   SnapshotState? snap,
-  TailnetEngineApi? engine,
+  TailscaleControl? tailscale,
 }) => ProviderScope(
   overrides: [
     prefsProvider.overrideWithValue(prefs),
     if (snap != null) snapshotProvider.overrideWith(() => _FixedSnap(snap)),
-    tailnetEngineProvider.overrideWithValue(engine),
+    if (tailscale != null) tailscaleApiProvider.overrideWithValue(tailscale),
+    tailnetEngineProvider.overrideWithValue(null),
     tailnetDirProvider.overrideWithValue(() async => '/tmp/qt-test-tailnet'),
     tailnetInterfacesProvider.overrideWithValue(
       () async => '[{"name":"wlan0","index":2,"addrs":["192.168.1.5"]}]',
@@ -228,12 +255,9 @@ void main() {
     expect(find.text('测试并保存'), findsOneWidget);
   });
 
-  testWidgets('embedded card: unavailable build shows explicit fallback text', (
+  testWidgets('remote management links to device selector, no embedded card', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1200, 3600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final reg = RouterRegistry(prefs);
@@ -245,16 +269,16 @@ void main() {
         const RemotePage(),
         prefs: prefs,
         snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
-        engine: null,
       ),
     );
     await tester.pump();
 
-    expect(find.text('内嵌直连（实验）'), findsOneWidget);
-    expect(find.textContaining('此构建未包含内嵌引擎'), findsOneWidget);
+    expect(find.text('远程设备列表与内嵌直连已移至设备选择页。'), findsOneWidget);
+    expect(find.text('打开设备选择页'), findsOneWidget);
+    expect(find.text('内嵌直连（实验）'), findsNothing);
   });
 
-  testWidgets('embedded card: enable → needsLogin with login button', (
+  testWidgets('remote page shows live router Tailscale status and actions', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 3600);
@@ -265,26 +289,246 @@ void main() {
     final reg = RouterRegistry(prefs);
     await reg.upsert(_router());
     await reg.setActive('dev1');
-    final engine = _FakeEngine();
+    final fake = _FakeTailscale(
+      _ts(),
+      checks: const [
+        TailscaleCheckItem(
+          id: 'daemon',
+          ok: true,
+          level: 'ok',
+          detail: 'tailscaled running',
+        ),
+      ],
+    );
 
     await tester.pumpWidget(
       _host(
         const RemotePage(),
         prefs: prefs,
         snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
-        engine: engine,
+        tailscale: fake,
       ),
     );
     await tester.pump();
-    expect(find.text('开启内嵌直连'), findsOneWidget);
-
-    await tester.tap(find.byType(QzToggle));
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(engine.started, isTrue);
-    expect(find.text('等待登录'), findsOneWidget);
-    expect(find.text('登录 Tailscale'), findsOneWidget);
+    expect(find.text('路由器 Tailscale'), findsOneWidget);
+    expect(find.text('100.64.0.5'), findsOneWidget);
+    expect(find.text('退出登录'), findsOneWidget);
+    expect(find.textContaining('daemon · tailscaled running'), findsOneWidget);
+  });
+
+  testWidgets('needsLogin shows generated URL and browser action', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final reg = RouterRegistry(prefs);
+    await reg.upsert(_router());
+    await reg.setActive('dev1');
+    final fake = _FakeTailscale(
+      _ts(backend: 'NeedsLogin'),
+      loginResult: const TailscaleLogin(
+        url: 'https://login.tailscale.com/a/test',
+        state: 'NeedsLogin',
+        already: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      _host(
+        const RemotePage(),
+        prefs: prefs,
+        snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
+        tailscale: fake,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('登录 Tailscale'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('https://login.tailscale.com/a/test'), findsOneWidget);
+    expect(find.text('在浏览器打开'), findsOneWidget);
     expect(find.text('复制链接'), findsOneWidget);
+
+    // dispose polling timer
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('logout timeout still refreshes to NeedsLogin', (tester) async {
+    tester.view.physicalSize = const Size(1200, 4200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final reg = RouterRegistry(prefs);
+    await reg.upsert(_router());
+    await reg.setActive('dev1');
+    late _FakeTailscale fake;
+    fake = _FakeTailscale(
+      _ts(),
+      onLogout: () {
+        fake.statusValue = _ts(backend: 'NeedsLogin');
+        throw const TailscaleException('timeout', 'logout timeout');
+      },
+    );
+
+    await tester.pumpWidget(
+      _host(
+        const RemotePage(),
+        prefs: prefs,
+        snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
+        tailscale: fake,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.widgetWithText(QzButton, '退出登录').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byType(QzButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(fake.logoutCalls, 1);
+    expect(find.text('NeedsLogin'), findsWidgets);
+    expect(find.text('登录 Tailscale'), findsOneWidget);
+  });
+
+  testWidgets('enable polls until Running and applies glue again', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final reg = RouterRegistry(prefs);
+    await reg.upsert(_router());
+    await reg.setActive('dev1');
+    late _FakeTailscale fake;
+    fake = _FakeTailscale(
+      _ts(enabled: false, backend: 'Stopped'),
+      onConfigSet: (_) {
+        fake.statusValue = _ts(backend: 'NoState');
+      },
+    );
+
+    await tester.pumpWidget(
+      _host(
+        const RemotePage(),
+        prefs: prefs,
+        snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
+        tailscale: fake,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('启用 Tailscale'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(fake.configSets, [
+      {'enabled': 1},
+    ]);
+    expect(fake.applyCalls, 1);
+
+    // daemon 起来后，轮询到 Running 应再 apply 一次并显示运行中。
+    fake.statusValue = _ts();
+    await tester.pump(const Duration(seconds: 3));
+    for (var i = 0; i < 20 && fake.applyCalls < 2; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(fake.applyCalls, 2);
+    expect(find.text('运行中'), findsWidgets);
+  });
+
+  testWidgets('disable action stops router Tailscale after confirmation', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final reg = RouterRegistry(prefs);
+    await reg.upsert(_router());
+    await reg.setActive('dev1');
+    late _FakeTailscale fake;
+    fake = _FakeTailscale(
+      _ts(),
+      onConfigSet: (data) {
+        if (data['enabled'] == 0) {
+          fake.statusValue = _ts(enabled: false, backend: 'Stopped');
+        }
+      },
+    );
+
+    await tester.pumpWidget(
+      _host(
+        const RemotePage(),
+        prefs: prefs,
+        snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
+        tailscale: fake,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.widgetWithText(QzButton, '停用 Tailscale').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byType(QzButton).last);
+    await tester.pump();
+    for (
+      var i = 0;
+      i < 30 && find.text('启用 Tailscale').evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(fake.configSets, [
+      {'enabled': 0},
+    ]);
+    expect(find.text('启用 Tailscale'), findsOneWidget);
+  });
+
+  testWidgets('disabled router Tailscale offers enable action', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final reg = RouterRegistry(prefs);
+    await reg.upsert(_router());
+    await reg.setActive('dev1');
+    final fake = _FakeTailscale(_ts(enabled: false, backend: 'Stopped'));
+
+    await tester.pumpWidget(
+      _host(
+        const RemotePage(),
+        prefs: prefs,
+        snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
+        tailscale: fake,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('启用 Tailscale'), findsOneWidget);
+    await tester.tap(find.text('启用 Tailscale'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(fake.configSets, [
+      {'enabled': 1},
+    ]);
+    expect(fake.applyCalls, 1);
   });
 
   testWidgets(

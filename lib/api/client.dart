@@ -85,7 +85,16 @@ abstract interface class ApiTransport {
   Future<ApiResult> call(String method, [Map<String, dynamic>? args]);
 }
 
-class QuartzApiClient implements ApiTransport {
+/// 可选的长超时传输（tailscale.login/apply 需要 15–30s，超过默认 10s）。
+abstract interface class TimeoutApiTransport {
+  Future<ApiResult> callWithTimeout(
+    String method,
+    Map<String, dynamic>? args,
+    Duration timeout,
+  );
+}
+
+class QuartzApiClient implements ApiTransport, TimeoutApiTransport {
   QuartzApiClient(String baseUrl, {PinPolicy? pin, String? proxyAddr})
     : this.withPolicy(baseUrl, pin ?? PinPolicy(), proxyAddr: proxyAddr);
 
@@ -107,7 +116,21 @@ class QuartzApiClient implements ApiTransport {
 
   /// 调一个 quartz-app-api 方法（信封解析、传输错误归一化）。
   @override
-  Future<ApiResult> call(String method, [Map<String, dynamic>? args]) async {
+  Future<ApiResult> call(String method, [Map<String, dynamic>? args]) =>
+      _call(method, args, null);
+
+  @override
+  Future<ApiResult> callWithTimeout(
+    String method,
+    Map<String, dynamic>? args,
+    Duration timeout,
+  ) => _call(method, args, timeout);
+
+  Future<ApiResult> _call(
+    String method,
+    Map<String, dynamic>? args,
+    Duration? timeout,
+  ) async {
     try {
       final resp = await _dio.post<Map<String, dynamic>>(
         '/ubus',
@@ -122,6 +145,7 @@ class QuartzApiClient implements ApiTransport {
             args ?? <String, dynamic>{},
           ],
         },
+        options: timeout == null ? null : Options(receiveTimeout: timeout),
       );
       final body = resp.data;
       if (body == null) {

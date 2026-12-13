@@ -5,7 +5,12 @@ import 'package:quartzwrt_app/api/endpoint.dart';
 import 'package:quartzwrt_app/api/envelope.dart';
 import 'package:quartzwrt_app/api/models.dart';
 
-PairedRouter _router({String? remoteHost, int? remotePort}) => PairedRouter(
+PairedRouter _router({
+  String? remoteHost,
+  int? remotePort,
+  bool remoteOnly = false,
+  bool preferRemote = false,
+}) => PairedRouter(
   id: 'dev1',
   name: 'r',
   model: 'm',
@@ -16,6 +21,8 @@ PairedRouter _router({String? remoteHost, int? remotePort}) => PairedRouter(
   addedAt: 1,
   remoteHost: remoteHost,
   remotePort: remotePort,
+  remoteOnly: remoteOnly,
+  preferRemote: preferRemote,
 );
 
 const _okResult = ApiResult.ok(1, {'value': 'ok'});
@@ -58,6 +65,30 @@ void main() {
 
     test('empty remote host treated as absent', () {
       expect(endpointsOf(_router(remoteHost: '')).length, 1);
+    });
+
+    test('remoteOnly uses only the remote endpoint', () {
+      final eps = endpointsOf(
+        _router(remoteHost: '100.1.2.3', remoteOnly: true),
+      );
+      expect(eps.length, 1);
+      expect(eps.single.kind, EndpointKind.remote);
+      expect(eps.single.baseUrl, 'https://100.1.2.3:443');
+    });
+
+    test('remoteOnly without remote endpoint falls back to local', () {
+      final eps = endpointsOf(_router(remoteOnly: true));
+      expect(eps.length, 1);
+      expect(eps.single.kind, EndpointKind.local);
+    });
+
+    test('preferRemote puts the remote endpoint first', () {
+      final eps = endpointsOf(
+        _router(remoteHost: '100.1.2.3', preferRemote: true),
+      );
+      expect(eps.length, 2);
+      expect(eps.first.kind, EndpointKind.remote);
+      expect(eps.last.kind, EndpointKind.local);
     });
   });
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0 — 2026-12-14
+
+设备选择入口 + 路由器 Tailscale 远程管理。
+
+- **冷启动设备选择**：新增 `/devices` 入口（局域网 / 远程分段）；已配对设备一键进入，未配对设备走密码 + 证书指纹配对。旧 `/discover` 重定向到新入口。
+- **远程 tailnet 设备**：内嵌 tsnet 登录后枚举 peer，经本地 CONNECT 代理调用未认证 `info` 探测 QuartzWrt；远程配对保存为 `remoteOnly`，同 tailnet 设备可直接选择。
+- **切换设备**：概览右上「切换设备」sheet；已配对列表、当前设备与管理全部设备入口。
+- **数据层**：`PairedRouter` 增加 `remote_only`；注册表按证书指纹/主机去重；tsnet 引擎新增 `TailnetNetInfo`（self + peers JSON）。
+- **测试**：173 全绿；`flutter analyze --fatal-infos` 0 告警；Go 引擎 `go test ./...` 通过。
+- **启用/停用闭环**：远程管理页新增「停用 Tailscale」（确认后 `config_set enabled=0` + apply，保留身份/状态）；启用后自动轮询到 Running 再 apply 一次，修复 helper 在 daemon 尚未 Running 时提前 apply 导致 firewall/MagicDNS 胶水缺失的问题。NL68K 真机 App 内「停用 → 启用」通过，自检恢复 6/6。
+- **设置 · 远程管理重做**：接入路由器端 `quartz.tailscale`（WP-20 / luci-app-tailscale-quartz v2.0.0）实时 `status/self_check/login/logout/apply/config_set`；支持一键启用、生成登录 URL、退出登录、应用配置与自检。内嵌 tsnet 与远程设备列表收口到设备选择页，设置页不再重复登录。
+- **长动作超时**：`ApiTransport` 增加可选 `TimeoutApiTransport`，`tailscale.login/apply` 使用 30/35s 接收超时（转发层 25/30s）。
+- **NL68K 退出/重新登录实测（2026-12-12）**：路由器端退出后 `NeedsLogin`；App 重新生成登录 URL，浏览器授权后自动轮询到 `Running` 并 apply；tailnet IP 恢复为 `100.x.y.z`，自检 6/6，远程列表/远程选择恢复。发现 `tailscale.logout` 的 app-api 默认 5s 超时会先截断响应；App 已改为动作结束后以 status 刷新为准；包侧已加 15s（app-api r32 已构建并热装 NL68K，实测 logout 1.9s）。重登录后 tailscaled 可能出现 `13 add route failures` health，重启 tailscaled + helper apply 或 `tailscale set --accept-routes=false/true` 可清空并恢复 table 52；包侧后续可把该 reapply 收进 login/apply。
+- **NL68K 真机验收**：LAN 手动添加 `192.168.1.1` + `quartz` 配对、在线状态、概览与切换设备通过；内嵌 tsnet 授权后远程列表只显示 `quartzwrt`，远程选择与 `prefer_remote` 生效。真机发现并修复 LAN 探针 2s 超时（→4s）与 NetInfo peers 晚到被缓存为空态的竞态。
+
 ## 0.10.1 — 2026-12-09
 
 更新说明支持 Markdown 渲染。

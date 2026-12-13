@@ -50,7 +50,15 @@ class RouterRegistry {
   String? get activeId => _prefs.getString(_kActive);
 
   Future<void> upsert(PairedRouter r) async {
-    final all = [...list()]..removeWhere((x) => x.id == r.id);
+    final all = [...list()]
+      ..removeWhere(
+        (x) =>
+            x.id == r.id ||
+            // 同一台物理设备重新配对时 server device_id 会变；按证书指纹合并，
+            // 避免选择页出现两条同名设备。主机地址兜底覆盖未验证/旧记录。
+            (r.fingerprint.isNotEmpty && x.fingerprint == r.fingerprint) ||
+            (x.host == r.host && x.port == r.port),
+      );
     all.add(r);
     await _prefs.setString(
       _kRouters,
@@ -79,8 +87,23 @@ class RouterRegistry {
   /// 移除远程端点（不影响局域网配对与令牌）。
   Future<void> clearRemote(String id) async {
     final r = byId(id);
-    if (r == null) return;
+    // remoteOnly 设备只有远程端点；清掉远端会把记录变成不可达的局域网记录。
+    if (r == null || r.remoteOnly) return;
     await upsert(r.copyWith(clearRemote: true));
+  }
+
+  /// 标记/取消「远程配对」设备（只有远程端点，不尝试局域网）。
+  Future<void> setRemoteOnly(String id, bool value) async {
+    final r = byId(id);
+    if (r == null) return;
+    await upsert(r.copyWith(remoteOnly: value));
+  }
+
+  /// 记录最近一次选择来源（远程页选择后优先远程端点）。
+  Future<void> setPreferRemote(String id, bool value) async {
+    final r = byId(id);
+    if (r == null) return;
+    await upsert(r.copyWith(preferRemote: value));
   }
 
   /// 置位蜂窝 tab 粘性标记（幂等；仅首次会写盘）。
