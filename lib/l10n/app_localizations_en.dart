@@ -61,6 +61,10 @@ class AppL10nEn extends AppL10n {
   String get actionDone => 'Done';
 
   @override
+  String get cellularAtNoResponse =>
+      'The modem returned no output (busy, or the command has no echo)';
+
+  @override
   String actionFailed(String detail) {
     return 'Action failed: $detail';
   }
@@ -676,6 +680,12 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get appDetailStatusRunning => 'Running';
+
+  @override
+  String get appDetailStateLabel => 'State';
+
+  @override
+  String get probeUnknown => 'Unknown';
 
   @override
   String get coreLabel => 'Core';
@@ -1907,10 +1917,10 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get cellularLockbandHint =>
-      'Band lock uses vendor-specific parameters; locking a wrong band can drop the link. v1 only offers \"unlock\" — use the web UI for full locking.';
+      'Locking triggers a modem re-scan. Changes are read back and must be confirmed within 90 seconds, otherwise they roll back automatically (also on cellular health-check failure).';
 
   @override
-  String get cellularLockbandUnlock => 'Unlock bands';
+  String get cellularLockbandUnlock => 'Unlock this group';
 
   @override
   String get cellularAdvanced => 'Advanced';
@@ -2791,6 +2801,32 @@ class AppL10nEn extends AppL10n {
       'Configuration session unavailable. Sign in to the router again to enable configuration.';
 
   @override
+  String get configSessionExpiredTitle => 'Configuration session expired';
+
+  @override
+  String get configSessionExpiredBody =>
+      'Enter the router admin password to revalidate. Pairing and the app token are kept.';
+
+  @override
+  String get configSessionReauth => 'Revalidate';
+
+  @override
+  String get configSessionReauthed => 'Configuration session restored';
+
+  @override
+  String get configSessionLabel => 'Configuration session';
+
+  @override
+  String get configSessionManage => 'Check status and revalidate';
+
+  @override
+  String get configSessionValid => 'Configuration session is valid';
+
+  @override
+  String get configSessionUnsupported =>
+      'This firmware does not support session checks';
+
+  @override
   String get configForbidden => 'This setting is not exposed.';
 
   @override
@@ -3484,4 +3520,1372 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get fwUpdateUrlCopied => 'URL copied.';
+
+  @override
+  String wifiSummaryCount(int radios, int ssids) {
+    return '$radios radios · $ssids networks';
+  }
+
+  @override
+  String get wifiSummaryHint =>
+      'Tap a radio to view or edit it. Changes are reviewed first and can be rolled back within 90 seconds after applying.';
+
+  @override
+  String get wifiRadiosSection => 'Radios';
+
+  @override
+  String get wifiConflictTitle => 'Channel conflict detected';
+
+  @override
+  String wifiConflictBody(String detail) {
+    return 'Two radios on the same band use the same channel ($detail), which may interfere with each other. Pick a different channel or Auto.';
+  }
+
+  @override
+  String wifiConflictWith(String other) {
+    return 'Same channel as $other';
+  }
+
+  @override
+  String get wifiDisabledTag => 'Off';
+
+  @override
+  String get wifiNoIfaces => 'No network on this radio yet.';
+
+  @override
+  String get wifiChannelAuto => 'Auto';
+
+  @override
+  String get wifiWidthTitle => 'Channel width';
+
+  @override
+  String wifiWidthValue(String mhz) {
+    return '$mhz MHz';
+  }
+
+  @override
+  String get wifiDfsNote =>
+      'DFS channel (52–144): radar detection may force a channel switch and cause a brief wait.';
+
+  @override
+  String get wifiRecommended => 'Recommended';
+
+  @override
+  String get wifiAdvancedOptions => 'Advanced options';
+
+  @override
+  String get wifiAdvancedHint =>
+      'TX power, country/region, cell density and distance';
+
+  @override
+  String get wifiTxPower => 'TX power';
+
+  @override
+  String get wifiTxPowerAuto => 'Not set (driver default)';
+
+  @override
+  String wifiTxPowerDbm(int v) {
+    return '$v dBm';
+  }
+
+  @override
+  String get wifiCountry => 'Country / region';
+
+  @override
+  String get wifiCountryCN => 'China (CN)';
+
+  @override
+  String get wifiCountryUS => 'United States (US)';
+
+  @override
+  String get wifiCountryDE => 'Germany (DE)';
+
+  @override
+  String get wifiCountryJP => 'Japan (JP)';
+
+  @override
+  String get wifiCountryAU => 'Australia (AU)';
+
+  @override
+  String get wifiCountryGB => 'United Kingdom (GB)';
+
+  @override
+  String get wifiCellDensity => 'Cell density';
+
+  @override
+  String get wifiDensityDefault => 'Default';
+
+  @override
+  String get wifiDensityLow => 'Low';
+
+  @override
+  String get wifiDensityMedium => 'Medium';
+
+  @override
+  String get wifiDensityHigh => 'High';
+
+  @override
+  String get wifiDensityVeryHigh => 'Very high';
+
+  @override
+  String get wifiDistance => 'Distance (m)';
+
+  @override
+  String get wifiDistanceHint =>
+      'Optional; only for long-range point-to-point links';
+
+  @override
+  String get wifiDistanceInvalid =>
+      'Distance must be an integer between 0 and 100000.';
+
+  @override
+  String wifiSaveCount(int n) {
+    return 'Review $n changes';
+  }
+
+  @override
+  String get wifiDisableWarning =>
+      'Turning this radio off disconnects every network on it. Changes roll back automatically unless confirmed within 90 seconds.';
+
+  @override
+  String get wifiBasicSection => 'Basic settings';
+
+  @override
+  String get wifiRadioEnabled => 'Enable this radio';
+
+  @override
+  String get wifiSsidSection => 'Networks (SSID)';
+
+  @override
+  String get wifiSsidEditTitle => 'Edit network';
+
+  @override
+  String get wifiSsidNameHint =>
+      '1–32 bytes; Chinese supported; no control characters';
+
+  @override
+  String get wifiSsidEmptyError => 'Enter a network name.';
+
+  @override
+  String get wifiSsidTooLongError =>
+      'Network name is too long (max 32 bytes in UTF-8; about 10 Chinese characters).';
+
+  @override
+  String get wifiSsidControlError =>
+      'Network name cannot contain control characters.';
+
+  @override
+  String get wifiSsidEdgeError =>
+      'Network name cannot start or end with spaces.';
+
+  @override
+  String get wifiSecurity => 'Security';
+
+  @override
+  String get wifiSecurityOpen => 'Open (no encryption)';
+
+  @override
+  String get wifiSecurityPsk2 => 'WPA2 Personal (recommended)';
+
+  @override
+  String get wifiSecuritySae => 'WPA3 Personal (SAE)';
+
+  @override
+  String get wifiSecuritySaeMixed => 'WPA2/WPA3 Personal (recommended)';
+
+  @override
+  String get wifiSecurityPskMixed => 'WPA/WPA2 Mixed (legacy)';
+
+  @override
+  String get wifiSecurityPsk => 'WPA Personal (legacy)';
+
+  @override
+  String get wifiOpenShort => 'Unencrypted; anyone nearby can connect.';
+
+  @override
+  String get wifiKeyNewHint => '8–63 characters';
+
+  @override
+  String get wifiKeyRequiredError => 'Enter a password.';
+
+  @override
+  String get wifiKeyLengthError => 'Password must be 8–63 characters.';
+
+  @override
+  String get wifiOpenWarning =>
+      'An open network is unencrypted and anyone nearby can connect. Changes roll back automatically unless confirmed within 90 seconds.';
+
+  @override
+  String get wifiIfaceDisabledWarning =>
+      'Disabling this network disconnects its clients. Changes roll back automatically unless confirmed within 90 seconds.';
+
+  @override
+  String get wifiSsidEnabled => 'Enable this network';
+
+  @override
+  String get wifiModeAp => 'Access point (AP)';
+
+  @override
+  String get wifiModeReadonlyHint =>
+      'Only regular access point mode is available here; use the web UI for STA/Mesh modes.';
+
+  @override
+  String get wifiSsidNotSet => 'Unnamed network';
+
+  @override
+  String get pkgSafetyTitle => 'Safe updates';
+
+  @override
+  String pkgSafeCount(int n) {
+    return '$n apps and tools can be updated safely';
+  }
+
+  @override
+  String pkgSystemHint(int n) {
+    return '$n system components are best updated with firmware';
+  }
+
+  @override
+  String pkgSafeMeta(String size, int drivers) {
+    return 'About $size to download · $drivers drivers/firmware confirmed separately · no system components';
+  }
+
+  @override
+  String pkgUpgradeSafe(int n) {
+    return 'Upgrade safe updates ($n)';
+  }
+
+  @override
+  String get pkgUpgrading => 'Upgrading…';
+
+  @override
+  String pkgViewSystem(int n) {
+    return 'View system components ($n)';
+  }
+
+  @override
+  String pkgGroupApps(int n) {
+    return 'Apps & tools ($n)';
+  }
+
+  @override
+  String pkgGroupDrivers(int n) {
+    return 'Drivers & firmware ($n)';
+  }
+
+  @override
+  String get pkgGroupSystem => 'System components';
+
+  @override
+  String pkgSystemReadonlyBody(int n) {
+    return '$n system components are tied to the current firmware. Online upgrades may disconnect the router; update them through firmware instead.';
+  }
+
+  @override
+  String get pkgSystemSheetTitle => 'System components (read-only)';
+
+  @override
+  String get pkgSystemSheetHint =>
+      'System components are excluded from safe updates. Use firmware upgrade to update them.';
+
+  @override
+  String get pkgGoFirmware => 'Go to firmware upgrade';
+
+  @override
+  String get pkgDriverWarning =>
+      'Driver and firmware updates may restart Wi-Fi or networking; confirm each one.';
+
+  @override
+  String pkgUpgradeDrivers(int n) {
+    return 'Upgrade drivers & firmware ($n)';
+  }
+
+  @override
+  String pkgDriverConfirmBody(int n) {
+    return 'Upgrades $n driver/firmware packages one by one. Wi-Fi or networking may briefly drop; do not power off.';
+  }
+
+  @override
+  String get pkgSafeConfirmTitle => 'Upgrade safe updates?';
+
+  @override
+  String pkgSafeConfirmBody(int n, String size) {
+    return 'Upgrades $n apps and tools one by one (about $size); system components and drivers are excluded. The network may briefly drop; failed items can be retried. Do not power off.';
+  }
+
+  @override
+  String get pkgJobTitle => 'Upgrade task';
+
+  @override
+  String pkgJobCurrent(int done, int total, String name) {
+    return 'Updating $done/$total · $name';
+  }
+
+  @override
+  String pkgJobDone(int ok, int fail) {
+    return 'Upgrade finished: $ok succeeded · $fail failed';
+  }
+
+  @override
+  String get pkgJobRetryFailed => 'Retry failed items';
+
+  @override
+  String get pkgJobClose => 'Close';
+
+  @override
+  String get pkgDetailVersion => 'Version';
+
+  @override
+  String get pkgDetailRawVersion => 'Full version string';
+
+  @override
+  String get pkgDetailSize => 'Size';
+
+  @override
+  String get pkgDetailLicense => 'License';
+
+  @override
+  String get pkgDetailArch => 'Architecture';
+
+  @override
+  String get pkgDetailOrigin => 'Origin';
+
+  @override
+  String get pkgDetailDescription => 'Description';
+
+  @override
+  String get pkgDetailInstallNote =>
+      'Installing new packages is not available in this version; use the router web UI for now (upgrade/remove only here).';
+
+  @override
+  String get cellularUsageTitle => 'Data usage';
+
+  @override
+  String get cellularUsageSetPlan => 'Set plan';
+
+  @override
+  String get cellularUsageUnavailable =>
+      'This modem does not report traffic statistics; no placeholder values are shown.';
+
+  @override
+  String get cellularUsageNoPlan => 'No plan limit set';
+
+  @override
+  String cellularUsageRemaining(String size) {
+    return 'Estimated remaining $size (calendar month)';
+  }
+
+  @override
+  String cellularUsageAlert(int pct) {
+    return 'Reached the $pct% reminder threshold';
+  }
+
+  @override
+  String get cellularUsageOver => 'Plan limit exceeded (local estimate only)';
+
+  @override
+  String get cellularUsageNote =>
+      'Three ledgers: router/modem counter (not the carrier bill) · plan estimate (local, calendar month) · carrier bill (not synced).';
+
+  @override
+  String get cellularUsagePlanSheetTitle => 'Set data plan limit';
+
+  @override
+  String get cellularUsagePlanDesc =>
+      'Stored on this phone only for local estimates and reminders; it does not replace the carrier bill.';
+
+  @override
+  String get cellularUsagePlanNone => 'No limit';
+
+  @override
+  String cellularUsagePlanGB(int gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get cellularConnectedBands => 'Connected bands';
+
+  @override
+  String get cellularPinPukTitle => 'PIN / PUK safety';
+
+  @override
+  String get cellularPinPukBody =>
+      '3 wrong PIN attempts require the PUK; 10 wrong PUK attempts permanently lock the SIM. The app never retries automatically — get the PUK from your carrier.';
+
+  @override
+  String get cellularSmsPrivacy =>
+      'SMS is handled locally; notifications hide message content; OTP detection does not persist messages.';
+
+  @override
+  String get deviceFanMinInterlock =>
+      'Minimum speed interlock: start and max speed cannot be below 30 (prevents stall and overheating).';
+
+  @override
+  String get deviceReviewTitle => 'Apply device settings?';
+
+  @override
+  String get deviceReadbackFailed =>
+      'Read-back did not match after writing; previous settings were restored.';
+
+  @override
+  String get diagnosticsCheckup => 'Checkup';
+
+  @override
+  String get diagnosticsHealthResult => 'Checkup results';
+
+  @override
+  String get diagnosticsHealthRunning => 'Running checkup…';
+
+  @override
+  String get diagnosticsHealthStart => 'Start checkup';
+
+  @override
+  String get diagnosticsHealthRerun => 'Run again';
+
+  @override
+  String get diagnosticsHealthHint =>
+      'Checks gateway, DNS, IPv4/IPv6, Wi-Fi channel and system state; one failed item does not stop the rest.';
+
+  @override
+  String get diagnosticsHealthOk => 'Network looks good';
+
+  @override
+  String diagnosticsHealthAttention(int n) {
+    return 'Network available · $n item(s) need attention';
+  }
+
+  @override
+  String get diagnosticsCheckGateway => 'LAN gateway';
+
+  @override
+  String get diagnosticsCheckDns => 'DNS resolution';
+
+  @override
+  String get diagnosticsCheckV4 => 'Internet IPv4';
+
+  @override
+  String get diagnosticsCheckV6 => 'Internet IPv6';
+
+  @override
+  String get diagnosticsCheckWifi => 'Wi-Fi channels';
+
+  @override
+  String get diagnosticsCheckSystem => 'System state';
+
+  @override
+  String get diagnosticsCheckTools => 'Tools';
+
+  @override
+  String get diagnosticsStatusOk => 'OK';
+
+  @override
+  String get diagnosticsStatusWarn => 'Notice';
+
+  @override
+  String get diagnosticsStatusErr => 'Issue';
+
+  @override
+  String diagnosticsPingDetail(String host, String avg, String loss) {
+    return '$host · avg $avg ms · loss $loss%';
+  }
+
+  @override
+  String diagnosticsDnsOk(String ms) {
+    return 'Resolved · $ms ms';
+  }
+
+  @override
+  String get diagnosticsDnsFailed => 'Resolution failed; see raw output';
+
+  @override
+  String get diagnosticsV6Unreachable =>
+      'Unreachable or no global IPv6 address';
+
+  @override
+  String diagnosticsWifiConflictDetail(String detail) {
+    return 'Channel conflict: $detail';
+  }
+
+  @override
+  String diagnosticsWifiOk(int n) {
+    return '$n radio(s) · no same-channel conflict';
+  }
+
+  @override
+  String get diagnosticsWifiUnavailable =>
+      'Wireless config unavailable (skipped)';
+
+  @override
+  String diagnosticsSystemDetail(
+    String load,
+    String mem,
+    String temp,
+    String storage,
+  ) {
+    return 'Load $load · memory $mem% · temp $temp · storage $storage';
+  }
+
+  @override
+  String get diagnosticsSystemUnavailable => 'System snapshot unavailable';
+
+  @override
+  String get diagnosticsCopyReport => 'Copy report';
+
+  @override
+  String get diagnosticsReportCopied => 'Diagnostics report copied.';
+
+  @override
+  String get diagnosticsRawOutput => 'View raw output';
+
+  @override
+  String get diagnosticsNoRaw => 'No raw output yet.';
+
+  @override
+  String get discoverWelcomeTitle => 'Connect your QuartzWrt router';
+
+  @override
+  String get discoverWelcomeBody =>
+      'No account needed. The first connection verifies and remembers the router\'s identity.';
+
+  @override
+  String get discoverPrepTitle => 'Before you start';
+
+  @override
+  String get discoverPrepRouter => 'Router is powered on and its LED is steady';
+
+  @override
+  String get discoverPrepNetwork =>
+      'Phone is on the home Wi-Fi or the same network as the router';
+
+  @override
+  String get discoverPrepBattery =>
+      'Turn off battery saver so discovery is not interrupted';
+
+  @override
+  String get pairTrustTitle => 'First connection: trust this router?';
+
+  @override
+  String get pairTrustBody =>
+      'After confirming, this phone remembers the device certificate; if the fingerprint changes later, the app blocks the connection and asks you to pair again.';
+
+  @override
+  String get pairFingerprintPending =>
+      'First connection · remembered after pairing';
+
+  @override
+  String get pairShowFingerprint => 'Show full fingerprint';
+
+  @override
+  String get pairHideFingerprint => 'Hide full fingerprint';
+
+  @override
+  String get pairFirstTime => 'First connection';
+
+  @override
+  String get pairDeviceLabel => 'Device';
+
+  @override
+  String get pairAddressLabel => 'Address';
+
+  @override
+  String get pkgInstall => 'Install';
+
+  @override
+  String pkgInstalled(String name) {
+    return 'Installed $name';
+  }
+
+  @override
+  String pkgInstallConfirmTitle(String name) {
+    return 'Install $name?';
+  }
+
+  @override
+  String pkgInstallConfirmBody(String name, String size) {
+    return 'Installs $name (about $size) from the configured package source, including dependencies. The router needs network access; do not power off.';
+  }
+
+  @override
+  String get pkgInstallDoneTitle => 'Installation finished';
+
+  @override
+  String get fwOtaHint =>
+      'Checks updates from the router\'s signed OTA manifest (same source as the updater; no GitHub API rate limit).';
+
+  @override
+  String get fwOtaChecking => 'Checking signed manifest…';
+
+  @override
+  String get fwOtaLatest => 'Latest version';
+
+  @override
+  String get fwOtaCurrentVersion => 'Local version';
+
+  @override
+  String get fwOtaSigned => 'Signature verified';
+
+  @override
+  String get fwOtaSignature => 'Verification';
+
+  @override
+  String get fwOtaSignatureLine => 'usign manifest signature + image SHA-256';
+
+  @override
+  String get fwOtaTarget => 'Target';
+
+  @override
+  String get fwOtaDevice => 'Device';
+
+  @override
+  String get fwOtaImage => 'Image';
+
+  @override
+  String get fwOtaSize => 'Image size';
+
+  @override
+  String get fwOtaManifestUrl => 'Manifest URL';
+
+  @override
+  String get fwOtaCheckFailed => 'Check failed';
+
+  @override
+  String get fwOtaCheckFailedBody =>
+      'Could not get a result from the signed OTA manifest; this is not shown as up to date. Check the router\'s network and retry.';
+
+  @override
+  String get fwOtaUnsupportedBody =>
+      'Update quartz-app-api on the router (r34+), or check from the router\'s update page.';
+
+  @override
+  String get fwOtaUpToDateBody =>
+      'Signed manifest verified; this firmware is up to date.';
+
+  @override
+  String get fwOtaAvailableBody =>
+      'Signed manifest verified; confirm and start the upgrade on the router update page (keep-config optional).';
+
+  @override
+  String fwOtaCachedResult(String summary) {
+    return 'Last successful check: $summary';
+  }
+
+  @override
+  String get fwOtaShowLog => 'View check output';
+
+  @override
+  String get fwOtaLogTitle => 'OTA check output';
+
+  @override
+  String get fwRegressionTitle => 'Post-upgrade checks';
+
+  @override
+  String get fwRegressionBody =>
+      'After upgrading and rebooting, come back to the app and verify: firmware version, WAN/cellular connectivity, Wi-Fi SSID count, preserved configuration, and unchanged device certificate fingerprint. Use Diagnostics if anything looks wrong.';
+
+  @override
+  String wifiLiveSummary(int ifaces, int clients) {
+    return 'Live: $ifaces interfaces · $clients clients online';
+  }
+
+  @override
+  String get wifiLiveUnavailable =>
+      'Live wireless status unavailable (showing configuration only)';
+
+  @override
+  String wifiClients(int n) {
+    return '$n clients';
+  }
+
+  @override
+  String get wifiLiveSection => 'Live status';
+
+  @override
+  String get wifiLiveChannelWidth => 'Channel / width';
+
+  @override
+  String get wifiLiveTxPower => 'TX power';
+
+  @override
+  String get wifiLiveHardware => 'Hardware';
+
+  @override
+  String get wifiLiveClients => 'Connected clients';
+
+  @override
+  String get wifiLiveNotFound =>
+      'No live interface found for this radio (disabled or not started).';
+
+  @override
+  String get lockGuardTitle => 'Confirm lock changes';
+
+  @override
+  String lockGuardBody(int seconds) {
+    return 'Changes are applied. They roll back automatically unless confirmed within ${seconds}s, or if the cellular health check fails.';
+  }
+
+  @override
+  String lockGuardCountdown(int seconds) {
+    return '${seconds}s until automatic rollback';
+  }
+
+  @override
+  String get lockGuardHealthOk => 'Modem registered · data connection healthy';
+
+  @override
+  String get lockGuardHealthBad =>
+      'Modem not registered or data connection failed; health check will roll back';
+
+  @override
+  String get lockGuardChecking => 'Checking cellular health…';
+
+  @override
+  String get lockGuardKeep => 'Keep changes';
+
+  @override
+  String get lockGuardRollback => 'Roll back now';
+
+  @override
+  String get lockGuardRollbackHealth =>
+      'Cellular health check failed; previous settings restored';
+
+  @override
+  String get lockGuardRollbackTimeout =>
+      'Not confirmed in time; previous settings restored';
+
+  @override
+  String get lockGuardRolledBack => 'Changes rolled back';
+
+  @override
+  String get lockGuardKept => 'Changes kept';
+
+  @override
+  String get lockPreflightTitle => 'Apply lock settings?';
+
+  @override
+  String get lockPreflightWarning =>
+      'Locking triggers a modem re-scan and may briefly interrupt data. Make sure you can still reach the router over LAN/Wi-Fi.';
+
+  @override
+  String get lockPreflightCurrent => 'Current';
+
+  @override
+  String get lockPreflightTarget => 'Target';
+
+  @override
+  String get lockUnlocked => 'Unlocked (auto)';
+
+  @override
+  String get lockReadbackFailed =>
+      'Read-back did not match; previous settings restored.';
+
+  @override
+  String get cellularLockbandManage => 'Choose bands…';
+
+  @override
+  String get cellularLockbandLock => 'Lock selected bands';
+
+  @override
+  String get cellularLockbandSelectClass => 'Band group';
+
+  @override
+  String get cellularLockbandAvailable => 'Available bands';
+
+  @override
+  String get cellularLockbandNoneSelected => 'No bands selected';
+
+  @override
+  String cellularLockbandAfterLock(String bands) {
+    return 'Result: lock to $bands';
+  }
+
+  @override
+  String get cellularLockbandNotSupported =>
+      'This modem did not report available bands for band locking.';
+
+  @override
+  String get cellularCellLockAction => 'Lock this cell';
+
+  @override
+  String get cellularCellLockTitle => 'Cell lock';
+
+  @override
+  String get cellularCellLockUnlock => 'Unlock cell';
+
+  @override
+  String get cellularCellLockCurrent => 'Current lock';
+
+  @override
+  String get cellularCellLockTarget => 'Target cell';
+
+  @override
+  String get cellularCellLockReadbackFailed =>
+      'Read-back did not match; previous cell lock restored.';
+
+  @override
+  String get cellularCellLockNeedsReboot =>
+      'Cell lock recorded. This modem (FM350) only applies it after a modem reset.';
+
+  @override
+  String get cellularCellLockRebootNow => 'Reset modem now';
+
+  @override
+  String get cellularCellLockRebootLater => 'Later';
+
+  @override
+  String get cellularCellLockPendingReboot =>
+      'Pending modem reset to take effect';
+
+  @override
+  String get cellularNeighborLockHint =>
+      'Lock/unlock uses preflight → snapshot → read-back → 90s confirm / health-check rollback.';
+
+  @override
+  String get cellularCellLockNoArfcn =>
+      'This cell has no ARFCN/PCI and cannot be locked.';
+
+  @override
+  String get cellularLockReadbackFailed =>
+      'Read-back failed after applying the lock; previous settings restored.';
+
+  @override
+  String get cellularLockApplied => 'Lock settings applied';
+
+  @override
+  String cellularSmsOtpDetected(String code) {
+    return 'Verification code $code (detected locally)';
+  }
+
+  @override
+  String get cellularSmsCopyCode => 'Copy code';
+
+  @override
+  String get cellularSmsCodeCopied => 'Code copied.';
+
+  @override
+  String get pkgSourceLabel => 'Source';
+
+  @override
+  String get pkgTrustLabel => 'Signature / trust';
+
+  @override
+  String get pkgSourceOfficial => 'Official OpenWrt/ImmortalWrt feed';
+
+  @override
+  String get pkgSourceQuartz => 'Quartz feed';
+
+  @override
+  String get pkgSourceThirdparty => 'Third-party feed';
+
+  @override
+  String get pkgSourceLocal => 'Local / custom feed';
+
+  @override
+  String get pkgSourceUnknown => 'Unknown source';
+
+  @override
+  String get pkgTrustOfficial => 'Verified by signed feed index (apk)';
+
+  @override
+  String get pkgTrustThirdparty =>
+      'Unverified source; install only if you trust the author';
+
+  @override
+  String get pkgTrustUnknown => 'No source/signature data available';
+
+  @override
+  String get pkgDirectoryOpen => 'App directory';
+
+  @override
+  String get pkgDirectoryTitle => 'App directory';
+
+  @override
+  String get pkgDirectoryIntro =>
+      'Pick apps by purpose; raw package names stay in advanced views.';
+
+  @override
+  String get pkgDirectorySearchHint =>
+      'Search app name or purpose (e.g. adblock / remote)';
+
+  @override
+  String get pkgDirectoryBack => 'Back to packages';
+
+  @override
+  String get pkgDirectoryCatAll => 'All';
+
+  @override
+  String get pkgDirectoryCatPrivacy => 'Ad blocking & privacy';
+
+  @override
+  String get pkgDirectoryCatRemote => 'Remote access & VPN';
+
+  @override
+  String get pkgDirectoryCatNetwork => 'Network tools';
+
+  @override
+  String get pkgDirectoryCatStorage => 'Storage & sharing';
+
+  @override
+  String get pkgDirectoryCatTools => 'Monitoring & tools';
+
+  @override
+  String get pkgDirectoryInstalled => 'Installed';
+
+  @override
+  String get pkgDirectoryAvailable => 'Available';
+
+  @override
+  String get pkgDirectoryUnavailable => 'Not in feed';
+
+  @override
+  String get pkgDirectoryLoading => 'Querying package feeds…';
+
+  @override
+  String get pkgDirectoryNotFoundTitle => 'Package not found';
+
+  @override
+  String pkgDirectoryNotFoundBody(String pkg) {
+    return 'No package matching $pkg was found in the configured feeds. Refresh package lists or search in All packages.';
+  }
+
+  @override
+  String get pkgDirectoryOpenDetail => 'Details';
+
+  @override
+  String get wanQualityTitle => 'WAN / 5G quality';
+
+  @override
+  String get wanQualityUplink => 'Current uplink';
+
+  @override
+  String get wanQualityRun => 'Run check';
+
+  @override
+  String get wanQualityRunning => 'Checking…';
+
+  @override
+  String get wanQualityLast => 'Latest sample';
+
+  @override
+  String get wanQualityLatency => 'Latency';
+
+  @override
+  String get wanQualityJitter => 'Jitter';
+
+  @override
+  String get wanQualityLoss => 'Packet loss';
+
+  @override
+  String get wanQualityGateway => 'Gateway latency';
+
+  @override
+  String get wanQualityBarTitle => '24-hour quality';
+
+  @override
+  String get wanQualityBarHint =>
+      'One cell per hour, colored by latency/loss; local samples only.';
+
+  @override
+  String get wanQualityNoSamples => 'No samples yet. Tap Run check.';
+
+  @override
+  String get wanQualityEvents => 'Anomalies';
+
+  @override
+  String get wanQualityNoEvents => 'No anomaly detected.';
+
+  @override
+  String get wanQualityLevelGood => 'Good';
+
+  @override
+  String get wanQualityLevelFair => 'Fair';
+
+  @override
+  String get wanQualityLevelPoor => 'Poor';
+
+  @override
+  String get wanQualityLevelOffline => 'Offline';
+
+  @override
+  String get wanQualityLevelNoData => 'No data';
+
+  @override
+  String wanQualityEventHighLatency(String ms) {
+    return 'High latency $ms ms';
+  }
+
+  @override
+  String wanQualityEventLoss(String pct) {
+    return 'Packet loss $pct%';
+  }
+
+  @override
+  String get wanQualityEventOffline => 'Check failed / offline';
+
+  @override
+  String get wanQualityClear => 'Clear history';
+
+  @override
+  String get wanQualityCleared => 'History cleared.';
+
+  @override
+  String get wanQualityNote =>
+      'Latency/loss come from local probes on the router; run the separate load test below for bufferbloat/SQM grading.';
+
+  @override
+  String wanQualityResult(String latency, String loss) {
+    return '$latency ms · loss $loss%';
+  }
+
+  @override
+  String get fwRegressionRun => 'Run post-upgrade checks';
+
+  @override
+  String get fwRegressionRunning => 'Checking…';
+
+  @override
+  String get fwRegressionPass => 'All checks passed';
+
+  @override
+  String fwRegressionIssues(int n) {
+    return '$n item(s) need attention';
+  }
+
+  @override
+  String get fwRegressionCheckVersion => 'Firmware version';
+
+  @override
+  String get fwRegressionCheckUplink => 'WAN / cellular connectivity';
+
+  @override
+  String get fwRegressionCheckWifi => 'Wi-Fi SSID count';
+
+  @override
+  String get fwRegressionCheckConfig => 'Configuration readable';
+
+  @override
+  String get fwRegressionCheckIdentity => 'Device identity';
+
+  @override
+  String fwRegressionVersionDetail(String current, String baseline) {
+    return 'Current $current · recorded before upgrade $baseline';
+  }
+
+  @override
+  String fwRegressionVersionNoBaseline(String current) {
+    return 'Current $current (no pre-upgrade baseline)';
+  }
+
+  @override
+  String get fwRegressionUplinkOk => 'Connected';
+
+  @override
+  String get fwRegressionUplinkOffline => 'Offline';
+
+  @override
+  String fwRegressionWifiDetail(int now, int before) {
+    return 'Now $now enabled networks · before upgrade $before';
+  }
+
+  @override
+  String fwRegressionWifiDetailNoBaseline(int now) {
+    return 'Now $now enabled networks';
+  }
+
+  @override
+  String get fwRegressionConfigOk => 'Wireless configuration read successfully';
+
+  @override
+  String get fwRegressionConfigFailed =>
+      'Could not read wireless configuration';
+
+  @override
+  String get fwRegressionIdentityOk => 'Certificate pin matches paired record';
+
+  @override
+  String get fwRegressionWifiDropped =>
+      'SSID count dropped compared with pre-upgrade baseline';
+
+  @override
+  String get pkgDetailInstalledSize => 'Installed size';
+
+  @override
+  String get bbTitle => 'Bufferbloat / SQM';
+
+  @override
+  String get bbRun => 'Run bufferbloat test';
+
+  @override
+  String get bbRunning => 'Measuring loaded latency…';
+
+  @override
+  String get bbIdle => 'Idle latency';
+
+  @override
+  String get bbDownload => 'Download under load';
+
+  @override
+  String get bbUpload => 'Upload under load';
+
+  @override
+  String get bbWorst => 'Overall grade';
+
+  @override
+  String bbLatencyDetail(String loaded, String delta, String mbps) {
+    return 'Loaded $loaded ms · delta $delta ms · $mbps Mbps';
+  }
+
+  @override
+  String get bbSuggestTitle => 'SQM recommended';
+
+  @override
+  String get bbSuggestSqm =>
+      'Significant bufferbloat detected. Enable SQM/QoS on the router (LuCI → Network → SQM QoS) to reduce latency under load.';
+
+  @override
+  String get bbNoSqm => 'Bufferbloat is well controlled; no SQM change needed.';
+
+  @override
+  String get bbOpenSqm => 'Open SQM settings';
+
+  @override
+  String get bbNote =>
+      'The test downloads ~10 MB and uploads ~2 MB through the router (uses 5G data and briefly loads the router CPU) and measures latency increase under load; grades A+–F (lower is better).';
+
+  @override
+  String get bbError => 'Bufferbloat test failed';
+
+  @override
+  String get fanPresetLabel => 'Profile';
+
+  @override
+  String get fanPresetQuiet => 'Quiet';
+
+  @override
+  String get fanPresetBalanced => 'Balanced';
+
+  @override
+  String get fanPresetPerformance => 'Performance';
+
+  @override
+  String get fanPresetCustom => 'Custom';
+
+  @override
+  String get fanPresetQuietDesc =>
+      'Lower speeds and later ramp; quiet-first with slightly higher temperatures under load.';
+
+  @override
+  String get fanPresetBalancedDesc =>
+      'Everyday balance between noise and cooling.';
+
+  @override
+  String get fanPresetPerformanceDesc =>
+      'Earlier ramp and higher speeds for hot environments or heavy loads.';
+
+  @override
+  String get fanPresetCustomDesc =>
+      'Custom curve: manually tune start/full temperatures and speeds.';
+
+  @override
+  String get fanCurvePreview => 'Curve preview';
+
+  @override
+  String fanCurrentStatus(Object max, Object pwm, Object temp) {
+    return 'Current $temp°C · PWM $pwm/$max';
+  }
+
+  @override
+  String fanTempNow(Object temp) {
+    return 'Now $temp°C';
+  }
+
+  @override
+  String get remoteReadyTitle => 'Remote readiness';
+
+  @override
+  String get remoteReadyInstalled => 'Router Tailscale installed';
+
+  @override
+  String get remoteReadyEnabled => 'Router Tailscale enabled';
+
+  @override
+  String get remoteReadyLoggedIn => 'Router signed in to tailnet';
+
+  @override
+  String get remoteReadyPhone => 'Phone connected to the same tailnet';
+
+  @override
+  String get remoteReadyDone => 'Done';
+
+  @override
+  String get remoteReadyPending => 'Pending';
+
+  @override
+  String get remoteReadyRefresh => 'Refresh status';
+
+  @override
+  String get remoteReadyEnableAction => 'Enable';
+
+  @override
+  String get remoteReadyLoginAction => 'Sign in';
+
+  @override
+  String get remoteReadyApplyAction => 'Apply config';
+
+  @override
+  String get remoteReadyDevicesAction => 'Open device selector';
+
+  @override
+  String get remoteReadyTest => 'Test remote connection';
+
+  @override
+  String get remoteReadyTesting => 'Testing…';
+
+  @override
+  String remoteReadyTestOk(Object ms, Object route) {
+    return 'Remote connection OK · $ms ms · $route';
+  }
+
+  @override
+  String remoteReadyTestFail(Object detail) {
+    return 'Remote connection failed: $detail';
+  }
+
+  @override
+  String get remoteReadyNoRemote =>
+      'No remote address yet; add one below first.';
+
+  @override
+  String get remoteReadyRouteProxy => 'embedded Tailscale proxy';
+
+  @override
+  String get remoteReadyRouteDirect => 'direct';
+
+  @override
+  String get remoteReadyLeaveHint =>
+      'Away from home Wi-Fi the app uses remote automatically; local use is unaffected.';
+
+  @override
+  String get remoteCheck4 =>
+      'Phone enabled embedded direct and signed in to the same tailnet';
+
+  @override
+  String get localRoutersTitle => 'Paired routers in this app';
+
+  @override
+  String get localRouterManage => 'Manage';
+
+  @override
+  String get localRouterRenameTitle => 'Rename device';
+
+  @override
+  String get localRouterNameLabel => 'Display name';
+
+  @override
+  String get localRouterSaveName => 'Save name';
+
+  @override
+  String get localRouterNameRequired => 'Name cannot be empty';
+
+  @override
+  String get localRouterForgot => 'Router forgotten';
+
+  @override
+  String get localRouterRenameOk => 'Name updated';
+
+  @override
+  String get localRouterPairedAt => 'Paired at';
+
+  @override
+  String get localRouterRoute => 'Route';
+
+  @override
+  String get localRouterRouteLan => 'LAN';
+
+  @override
+  String get localRouterRouteRemote => 'Remote (Tailscale)';
+
+  @override
+  String get localRouterFingerprint => 'Certificate fingerprint';
+
+  @override
+  String get localRouterIdentity => 'Identity & trust';
+
+  @override
+  String get localRouterForget => 'Forget this router';
+
+  @override
+  String get localRouterForgetConfirm =>
+      'You will need the router password to pair again; local tokens will be cleared.';
+
+  @override
+  String get localRouterSwitch => 'Set as current';
+
+  @override
+  String get localRouterCurrent => 'Current device';
+
+  @override
+  String get identitySheetTitle => 'Connection & trust';
+
+  @override
+  String get identityRoute => 'Current route';
+
+  @override
+  String get identityEndpoint => 'Endpoint';
+
+  @override
+  String get identityDeviceId => 'Device ID';
+
+  @override
+  String get identityReauth => 'Check config session';
+
+  @override
+  String get identityForget => 'Forget router';
+
+  @override
+  String get devicesEmpty => 'No sign-in sessions on the router yet';
+
+  @override
+  String get fanRestoreDefault => 'Restore defaults';
+
+  @override
+  String get fanReviewImpact =>
+      'Impact: an overly low curve may cause overheating/throttling; failures automatically fall back to max PWM.';
+
+  @override
+  String bbPlainDownload(Object delta, Object idle, Object loaded) {
+    return 'Idle $idle ms → download load $loaded ms (delta $delta ms)';
+  }
+
+  @override
+  String bbPlainUpload(Object delta, Object idle, Object loaded) {
+    return 'Idle $idle ms → upload load $loaded ms (delta $delta ms)';
+  }
+
+  @override
+  String get bbImpactGood =>
+      'Video calls and gaming should be largely unaffected.';
+
+  @override
+  String get bbImpactFair => 'You may notice lag under full load.';
+
+  @override
+  String get bbImpactPoor =>
+      'Video calls and gaming may lag noticeably under full load.';
+
+  @override
+  String bbSuggestSqmDetail(
+    Object down,
+    Object downLimit,
+    Object up,
+    Object upLimit,
+  ) {
+    return 'Measured ~$down Mbps down / $up Mbps up; set SQM limits to 85–90% of measured bandwidth (~$downLimit / $upLimit Mbps), apply in LuCI, then re-test.';
+  }
+
+  @override
+  String get cellularCellLockRebootHint =>
+      'On this modem (FM350), a cell lock or unlock takes effect only after rebooting the modem.';
+
+  @override
+  String get cellularCellLockNone => 'Unlocked';
 }

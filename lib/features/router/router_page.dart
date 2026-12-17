@@ -89,6 +89,12 @@ class RouterPage extends ConsumerWidget {
         subtitle: l10n.diagnosticsHostHint,
         route: '/router/diagnostics',
       ),
+      _Entry(
+        icon: QzIcons.signal,
+        title: l10n.wanQualityTitle,
+        subtitle: l10n.wanQualityBarHint,
+        route: '/router/quality',
+      ),
     ];
 
     return Scaffold(

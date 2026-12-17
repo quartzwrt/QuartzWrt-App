@@ -60,7 +60,7 @@ void main() {
 
     expect(find.text('Network topology'), findsOneWidget);
     expect(find.text('Internet'), findsOneWidget);
-    expect(find.text('WAN · wwan0'), findsOneWidget);
+    expect(find.text('Primary uplink · 5G SA'), findsOneWidget);
     expect(find.textContaining('5G SA'), findsWidgets);
     expect(find.text('quartzwrt'), findsOneWidget);
     expect(find.text('LAN'), findsOneWidget);
@@ -68,7 +68,7 @@ void main() {
       find.text('2 online · 2 active'),
       findsOneWidget,
     ); // bandix 含路由器自身 → 客户端口径 -1
-    expect(find.textContaining('Primary uplink'), findsOneWidget);
+    expect(find.textContaining('Primary uplink'), findsWidgets);
     // current 1000 B/s → 8 Kbps；peak 2000 B/s → 16 Kbps
     expect(find.text('8.0 Kbps'), findsOneWidget);
     expect(find.textContaining('2 min peak'), findsOneWidget);

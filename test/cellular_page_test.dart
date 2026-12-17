@@ -7,6 +7,7 @@ import 'package:quartzwrt_app/core/theme.dart';
 import 'package:quartzwrt_app/features/cellular/cellular_page.dart';
 import 'package:quartzwrt_app/l10n/app_localizations.dart';
 import 'package:quartzwrt_app/state/app_state.dart' as st;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Snapshot extends st.SnapshotController {
   @override
@@ -55,8 +56,11 @@ class _Snapshot extends st.SnapshotController {
   );
 }
 
-Widget _app() => ProviderScope(
-  overrides: [st.snapshotProvider.overrideWith(_Snapshot.new)],
+Widget _app(SharedPreferences prefs) => ProviderScope(
+  overrides: [
+    st.snapshotProvider.overrideWith(_Snapshot.new),
+    st.prefsProvider.overrideWithValue(prefs),
+  ],
   child: MaterialApp(
     theme: buildQuartzTheme(Brightness.light),
     localizationsDelegates: AppL10n.localizationsDelegates,
@@ -67,7 +71,9 @@ Widget _app() => ProviderScope(
 
 void main() {
   testWidgets('cellular tabs switch content', (tester) async {
-    await tester.pumpWidget(_app());
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(_app(prefs));
     await tester.pump();
 
     expect(find.text('Overview'), findsWidgets);
@@ -75,6 +81,9 @@ void main() {
     expect(find.text('SIM & SMS'), findsOneWidget);
     expect(find.text('System'), findsOneWidget);
     expect(find.text('Signal'), findsOneWidget);
+    expect(find.text('Data usage'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -350));
+    await tester.pumpAndSettle();
     expect(find.text('Dial-up'), findsOneWidget);
 
     await tester.tap(find.text('Connection'));

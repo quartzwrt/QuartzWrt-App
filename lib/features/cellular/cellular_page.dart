@@ -15,6 +15,7 @@ import '../../widgets/quartz.dart';
 import '../../widgets/sparkline.dart';
 import '../actions/actions.dart';
 import 'cellular_display.dart';
+import 'cellular_usage.dart';
 
 /// 蜂窝内部页签（IA v3）：概览 / 连接 / SIM 与短信 / 系统。
 enum _CellularTab { overview, connection, simSms, system }
@@ -128,7 +129,9 @@ class _CellularPageState extends ConsumerState<CellularPage> {
       appBar: QzAppBar(
         titleText: l10n.navCellular,
         trailingText: modem.traffic?.available == true
-            ? l10n.cellularCumulativeUsage(fmtBytes(modem.traffic!.rxBytes))
+            ? l10n.cellularCumulativeUsage(
+                fmtBytes(modem.traffic!.rxBytes + modem.traffic!.txBytes),
+              )
             : null,
       ),
       body: Column(
@@ -145,6 +148,7 @@ class _CellularPageState extends ConsumerState<CellularPage> {
                 _CellularTab.system => l10n.cellularTabSystem,
               },
               onChanged: (v) => setState(() => _tab = v),
+              margin: const EdgeInsets.only(bottom: 4),
             ),
           ),
           Expanded(
@@ -164,15 +168,15 @@ class _CellularPageState extends ConsumerState<CellularPage> {
                     context,
                     modem,
                     tab: _tab,
-                    wanIp:
-                        (snap?.wan['ifname'] as String? ?? '').startsWith(
-                          'wwan',
-                        )
+                    wanIp: snap?.wanCellular == true
                         ? (snap?.wan['ipv4'] as String? ?? '')
                         : '',
                   ),
-                  if (_tab == _CellularTab.overview)
+                  if (_tab == _CellularTab.overview) ...[
+                    _usageCard(context, modem),
                     _dialActions(context, modem),
+                  ],
+                  if (_tab == _CellularTab.simSms) _simSafety(context),
                   _entryGroups(context, _tab),
                   const SizedBox(height: 8),
                 ],
@@ -195,6 +199,175 @@ class _CellularPageState extends ConsumerState<CellularPage> {
       },
       onChanged: (i) => setState(() => _modemIndex = i),
       margin: const EdgeInsets.only(bottom: 12),
+    );
+  }
+
+  CellularUsageStore? _usageStore() {
+    try {
+      return CellularUsageStore(ref.read(prefsProvider));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  CellularUsagePlan _loadPlan(String modemId) {
+    final routerId = ref.read(activeRouterProvider)?.id ?? '';
+    return _usageStore()?.read(routerId, modemId) ?? const CellularUsagePlan();
+  }
+
+  Future<void> _editPlan(CellularModem m) async {
+    final l10n = AppL10n.of(context);
+    final t = QuartzTokens.of(context);
+    final routerId = ref.read(activeRouterProvider)?.id ?? '';
+    final store = _usageStore();
+    if (store == null) return;
+    final cur = store.read(routerId, m.id);
+    const opts = <int?>[50, 100, 200, null];
+    await showQzSheet<void>(
+      context,
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.cellularUsagePlanSheetTitle,
+            textAlign: TextAlign.center,
+            style: QuartzType.heroTitle.copyWith(color: t.text),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.cellularUsagePlanDesc,
+            textAlign: TextAlign.center,
+            style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          for (final (i, gb) in opts.indexed)
+            QzListRow(
+              first: i == 0,
+              title: gb == null
+                  ? l10n.cellularUsagePlanNone
+                  : l10n.cellularUsagePlanGB(gb),
+              showChevron: false,
+              trailing: cur.limitGb == gb
+                  ? QzIcon(QzIcons.check, size: 18, color: t.accent)
+                  : null,
+              onTap: () async {
+                await store.write(
+                  routerId,
+                  m.id,
+                  CellularUsagePlan(
+                    limitGb: gb,
+                    alertPct: cur.alertPct,
+                    cycleStartDay: cur.cycleStartDay,
+                  ),
+                );
+                if (ctx.mounted) Navigator.of(ctx).pop();
+                if (mounted) setState(() {});
+              },
+            ),
+          const SizedBox(height: 8),
+          QzButton(
+            label: l10n.close,
+            kind: QzButtonKind.plain,
+            expand: true,
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _usageCard(BuildContext context, CellularModem m) {
+    final l10n = AppL10n.of(context);
+    final t = QuartzTokens.of(context);
+    final traffic = m.traffic;
+    final available = traffic?.available == true;
+    final plan = _loadPlan(m.id);
+    final used = available ? traffic!.rxBytes + traffic.txBytes : 0;
+    final sum = available
+        ? CellularUsageSummary.compute(usedBytes: used, plan: plan)
+        : null;
+    return QuartzCard(
+      title: l10n.cellularUsageTitle,
+      trailing: QzHeaderAction(
+        label: l10n.cellularUsageSetPlan,
+        onTap: () => _editPlan(m),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!available || sum == null)
+            Text(
+              l10n.cellularUsageUnavailable,
+              style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+            )
+          else if (plan.hasLimit) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${fmtBytes(sum.usedBytes)} / ${plan.limitGb} GB',
+                    style: QuartzType.bodyStrong.copyWith(
+                      color: t.text,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                QzChip(
+                  '${sum.pct.toStringAsFixed(0)}%',
+                  kind: sum.over
+                      ? QzChipKind.danger
+                      : (sum.alert ? QzChipKind.warn : QzChipKind.native),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            QzBar(
+              pct: (sum.pct / 100).clamp(0.0, 1.0),
+              color: sum.over ? t.err : (sum.alert ? t.warn : t.accent),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.cellularUsageRemaining(fmtBytes(sum.remainingBytes)),
+              style: QuartzType.caption.copyWith(color: t.muted),
+            ),
+            if (sum.alert) ...[
+              const SizedBox(height: 4),
+              Text(
+                sum.over
+                    ? l10n.cellularUsageOver
+                    : l10n.cellularUsageAlert(plan.alertPct),
+                style: QuartzType.caption.copyWith(
+                  color: sum.over ? t.err : t.warn,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ] else ...[
+            Text(
+              '${fmtBytes(used)} · ${l10n.cellularUsageNoPlan}',
+              style: QuartzType.bodyStrong.copyWith(
+                color: t.text,
+                fontSize: 16,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text(
+            l10n.cellularUsageNote,
+            style: QuartzType.caption.copyWith(color: t.faint, height: 1.5),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _simSafety(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return InfoBanner(
+      title: l10n.cellularPinPukTitle,
+      body: '${l10n.cellularPinPukBody}\n${l10n.cellularSmsPrivacy}',
+      kind: DotKind.warn,
     );
   }
 
@@ -560,6 +733,48 @@ class _CellularPageState extends ConsumerState<CellularPage> {
               ),
             ),
           );
+        final bandChips = <String>[];
+        for (final c in m.servingCells) {
+          if (c.band.isNotEmpty) {
+            bandChips.add(
+              [c.band, if (c.dlBandwidth.isNotEmpty) c.dlBandwidth].join(' · '),
+            );
+          }
+        }
+        if (bandChips.isEmpty && bandRaw.isNotEmpty) {
+          bandChips.add([bandRaw, if (dlBw.isNotEmpty) dlBw].join(' · '));
+        }
+        if (bandChips.isNotEmpty) {
+          body
+            ..add(const SizedBox(height: 10))
+            ..add(
+              Text(
+                l10n.cellularConnectedBands,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: .6,
+                  color: t.faint,
+                ),
+              ),
+            )
+            ..add(const SizedBox(height: 6))
+            ..add(
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final b in bandChips)
+                    QzChip(
+                      b,
+                      kind: b.toUpperCase().contains('NR')
+                          ? QzChipKind.generic
+                          : QzChipKind.muted,
+                    ),
+                ],
+              ),
+            );
+        }
       case _CellularTab.connection:
         body
           ..add(radioSection)

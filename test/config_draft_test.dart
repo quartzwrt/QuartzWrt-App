@@ -109,6 +109,7 @@ void main() {
           'hostname',
           'new',
           label: 'Hostname',
+          oldValue: 'old',
         ),
         ConfigEdit(
           'system',
@@ -119,7 +120,10 @@ void main() {
           sensitive: true,
         ),
       ];
-      expect(configReviewRows(edits), [('Hostname', 'new'), ('Key', '•••')]);
+      expect(configReviewRows(edits), [
+        ('Hostname', 'old → new'),
+        ('Key', '已修改'),
+      ]);
     });
   });
 }

@@ -38,6 +38,7 @@ import 'features/router/routes_page.dart';
 import 'features/router/system_page.dart';
 import 'features/router/wifi_scan_page.dart';
 import 'features/router/wireless_page.dart';
+import 'features/router/wan_quality_page.dart';
 import 'features/settings/appearance_page.dart';
 import 'features/settings/device_page.dart';
 import 'features/settings/devices_page.dart';
@@ -179,6 +180,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/router/diagnostics',
         pageBuilder: (_, s) => _fadeUpPage(s, const DiagnosticsPage()),
+      ),
+      GoRoute(
+        path: '/router/quality',
+        pageBuilder: (_, s) => _fadeUpPage(s, const WanQualityPage()),
       ),
       GoRoute(
         path: '/router/firewall',

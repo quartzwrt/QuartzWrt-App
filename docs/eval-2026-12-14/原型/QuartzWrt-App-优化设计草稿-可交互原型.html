@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuartzWrt App 优化设计草稿 · 可交互原型</title>
+<style>
+  :root{
+    --bg:#0A0C0F; --surface:#12161B; --surface-2:#171C23; --surface-3:#1D242D;
+    --line:rgba(255,255,255,.07); --text:#EDF1F6; --text-2:#A4AEBA; --text-3:#808B98;
+    --accent:#5B9DFF; --accent-ink:#0A0C0F; --data:#5AD0E6;
+    --ok:#35D07A; --warn:#FFB02E; --err:#FF5D5D;
+    --chip:rgba(91,157,255,.16); --chip-line:rgba(91,157,255,.34);
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+    --serif:Georgia,"Iowan Old Style","Noto Serif CJK SC","Songti SC",serif;
+    --r-card:16px; --r-btn:10px; --r-ctl:8px;
+  }
+  html[data-theme="light"]{
+    --bg:#F4F5F7; --surface:rgba(255,255,255,.86); --surface-2:#F3F4F6; --surface-3:#E9EBEF;
+    --line:rgba(15,23,42,.08); --text:#101318; --text-2:#59636F; --text-3:#6B7583;
+    --accent:#1F6FEB; --accent-ink:#FFFFFF; --data:#0A8FB0;
+    --ok:#0A7D45; --warn:#A35C00; --err:#C02121;
+    --chip:rgba(31,111,235,.10); --chip-line:rgba(31,111,235,.28);
+    --shadow:0 24px 60px rgba(15,23,42,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans); background:
+      radial-gradient(1200px 800px at 15% -10%, rgba(91,157,255,.10), transparent 60%),
+      radial-gradient(1000px 700px at 110% 110%, rgba(90,208,230,.06), transparent 60%),
+      var(--bg);
+    color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:32px 16px; -webkit-font-smoothing:antialiased;
+  }
+  .stage{display:flex; gap:28px; align-items:center; max-width:1180px; width:100%}
+  .note{max-width:300px; color:var(--text-2); font-size:13px; line-height:1.7}
+  .note h1{font-size:20px; color:var(--text); margin:0 0 8px; letter-spacing:.2px}
+  .note b{color:var(--text)}
+  .note ul{padding-left:18px; margin:10px 0 0}
+  .note li{margin:4px 0}
+  .note .tag{display:inline-block; font-size:12px; color:var(--accent); border:1px solid var(--chip-line); background:var(--chip); border-radius:999px; padding:2px 8px; margin:2px 4px 2px 0}
+  .phone{width:390px; height:844px; border-radius:46px; background:#05070A; border:1px solid rgba(255,255,255,.10); box-shadow:var(--shadow); position:relative; flex:none; overflow:hidden}
+  html[data-theme="light"] .phone{background:#0B0D10}
+  .screen{position:absolute; inset:0; background:var(--bg); color:var(--text); display:flex; flex-direction:column; overflow:hidden}
+  .statusbar{height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; font-size:12px; color:var(--text-2); flex:none}
+  .statusbar .right{display:flex; gap:6px; align-items:center}
+  .body{flex:1; min-height:0; overflow:auto; padding:0 18px 16px; scrollbar-width:none}
+  .body::-webkit-scrollbar{display:none}
+  .appbar{display:flex; align-items:center; justify-content:space-between; padding:8px 2px 14px; position:sticky; top:0; background:linear-gradient(var(--bg) 78%, transparent); z-index:5}
+  .appbar h2{font-size:26px; margin:0; letter-spacing:-.3px; font-weight:650}
+  .appbar .sub{font-size:12px; color:var(--text-3)}
+  .iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-2)}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card); padding:14px 14px 12px; margin-bottom:12px; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px)}
+  .card h3{font-size:13px; color:var(--text-2); margin:0 0 10px; font-weight:600; letter-spacing:.2px; display:flex; align-items:center; justify-content:space-between}
+  .card h3 a{color:var(--accent); text-decoration:none; font-size:12px; font-weight:600}
+  .kv{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--text-2)}
+  .kv .v{font-family:var(--mono); font-variant-numeric:tabular-nums; color:var(--text); text-align:right}
+  .kv .v.muted{color:var(--text-3)}
+  .hero{background:linear-gradient(180deg,var(--surface),var(--surface-2)); border:1px solid var(--line); border-radius:20px; padding:18px; margin-bottom:12px}
+  .hero .host{font-family:var(--serif); font-size:28px; line-height:1.1; letter-spacing:-.4px}
+  .hero .meta{font-size:12px; color:var(--text-3); margin-top:4px; line-height:1.5}
+  .hero .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px}
+  .hero .stat .k{font-size:12px; color:var(--text-3)}
+  .hero .stat .v{font-family:var(--mono); font-size:14px; margin-top:3px; font-variant-numeric:tabular-nums}
+  .health{display:flex; align-items:center; gap:12px; padding:14px; border-radius:16px; margin-bottom:12px; border:1px solid var(--line); background:var(--surface)}
+  .health .dot{width:10px;height:10px;border-radius:50%; background:var(--ok); box-shadow:0 0 0 4px rgba(53,208,122,.16); flex:none}
+  .health .txt{flex:1}
+  .health .t1{font-size:15px; font-weight:650}
+  .health .t2{font-size:12px; color:var(--text-2); margin-top:2px; line-height:1.5}
+  .health.warn .dot{background:var(--warn); box-shadow:0 0 0 4px rgba(255,176,46,.16)}
+  .health.err .dot{background:var(--err); box-shadow:0 0 0 4px rgba(255,93,93,.16)}
+  .statstrip{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px}
+  .statcell{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 10px 9px}
+  .statcell .k{font-size:12px; color:var(--text-3); white-space:nowrap}
+  .statcell .v{font-family:var(--mono); font-size:15px; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .statcell .v small{font-size:12px; color:var(--text-3); font-family:var(--sans)}
+  .quick{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px}
+  .quick button{border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 6px; font-size:12px; display:flex; flex-direction:column; align-items:center; gap:6px}
+  .quick svg{color:var(--text-2)}
+  .rowlist{display:flex; flex-direction:column; gap:0}
+  .row{display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .ico{width:38px;height:38px;border-radius:11px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex:none;border:1px solid var(--line)}
+  .row .main{flex:1; min-width:0}
+  .row .t1{font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px}
+  .row .t2{font-size:12px; color:var(--text-3); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .row .right{text-align:right; flex:none}
+  .row .right .num{font-family:var(--mono); font-size:12.5px; font-variant-numeric:tabular-nums}
+  .row .right .lbl{font-size:12px; color:var(--text-3); margin-top:3px}
+  .pill{font-size:12px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--text-2); background:var(--surface-2); white-space:nowrap}
+  .pill.ok{color:var(--ok); border-color:rgba(53,208,122,.3); background:rgba(53,208,122,.08)}
+  .pill.warn{color:var(--warn); border-color:rgba(255,176,46,.3); background:rgba(255,176,46,.08)}
+  .pill.err{color:var(--err); border-color:rgba(255,93,93,.3); background:rgba(255,93,93,.08)}
+  .pill.accent{color:var(--accent); border-color:var(--chip-line); background:var(--chip)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+  .dot.warn{background:var(--warn)} .dot.err{background:var(--err)} .dot.off{background:var(--text-3)}
+  .tabs{display:flex; gap:6px; padding:2px; background:var(--surface-2); border:1px solid var(--line); border-radius:12px; margin-bottom:12px}
+  .tabs button{flex:1; border:0; background:transparent; color:var(--text-2); font-size:12.5px; padding:8px 6px; border-radius:9px; font-weight:600}
+  .tabs button.on{background:var(--surface); color:var(--text); box-shadow:0 1px 0 rgba(0,0,0,.08); border:1px solid var(--line)}
+  .btn{border:1px solid var(--line); background:var(--surface-2); color:var(--text); border-radius:var(--r-btn); padding:11px 14px; font-size:13.5px; font-weight:600; width:100%; display:flex; align-items:center; justify-content:center; gap:8px}
+  .btn.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+  .btn.danger{color:var(--err); background:rgba(255,93,93,.06); border-color:rgba(255,93,93,.28)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:8px 10px; font-size:12px; width:auto}
+  .btnrow{display:flex; gap:8px; margin-top:10px}
+  .muted{color:var(--text-3); font-size:12px; line-height:1.6}
+  .big{font-family:var(--mono); font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .big small{font-family:var(--sans); font-size:12px; color:var(--text-3); font-weight:500; margin-left:2px}
+  .spark{width:100%; height:44px; display:block; margin-top:8px}
+  .signal{display:flex; align-items:flex-end; gap:3px; height:16px}
+  .signal i{width:4px; background:var(--text-3); border-radius:2px; opacity:.35}
+  .signal i.on{background:var(--ok); opacity:1}
+  .signal i:nth-child(1){height:4px}.signal i:nth-child(2){height:7px}.signal i:nth-child(3){height:10px}.signal i:nth-child(4){height:13px}.signal i:nth-child(5){height:16px}
+  .tabbar{height:66px; margin:0 12px 12px; border-radius:22px; background:color-mix(in srgb, var(--surface) 92%, transparent); border:1px solid var(--line); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); display:flex; align-items:stretch; padding:6px; gap:2px; z-index:20; flex:none}
+  .tabbar button{flex:1; border:0; background:transparent; color:var(--text-3); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:12px; border-radius:16px; padding:4px 0}
+  .tabbar button.on{color:var(--accent); background:var(--chip)}
+  .tabbar svg{width:20px;height:20px}
+  .sheetwrap{position:absolute; inset:0; z-index:40; visibility:hidden; pointer-events:none}
+  .sheetwrap.show{visibility:visible; pointer-events:auto}
+  .scrim{position:absolute; inset:0; background:rgba(4,6,9,.56); backdrop-filter:blur(2px); opacity:0; transition:opacity .2s}
+  .sheetwrap.show .scrim{opacity:1}
+  .sheet{position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:22px 22px 0 0; border-top:1px solid var(--line); padding:10px 18px 26px; max-height:82%; overflow:auto; box-shadow:0 -20px 60px rgba(0,0,0,.35); transform:translateY(14px); opacity:0; transition:transform .24s cubic-bezier(.2,0,0,1), opacity .2s}
+  .sheetwrap.show .sheet{transform:none; opacity:1}
+  .grab{width:38px;height:4px;border-radius:2px;background:var(--text-3);opacity:.4;margin:2px auto 14px}
+  .sheet h3{margin:0 0 4px; font-size:17px; text-align:center}
+  .sheet .desc{text-align:center; font-size:12px; color:var(--text-2); margin:0 0 14px; line-height:1.6}
+  .reviewrow{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); font-size:13.5px}
+  .reviewrow .old{color:var(--text-3); text-decoration:line-through; font-family:var(--mono); margin-right:8px}
+  .reviewrow .new{color:var(--text); font-family:var(--mono)}
+  .screen.applying .appbar{position:static}
+  .body.in{animation:pageIn .22s cubic-bezier(.2,0,0,1)}
+  @keyframes pageIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .applybar{position:absolute; left:0; right:0; top:44px; z-index:30; background:var(--surface); border-bottom:1px solid var(--line); padding:12px 18px 14px; box-shadow:0 12px 30px rgba(0,0,0,.25); visibility:hidden; pointer-events:none; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .2s}
+  .applybar.show{visibility:visible; pointer-events:auto; opacity:1; transform:none}
+  .applybar .t1{font-size:13px; color:var(--text-2); text-align:center}
+  .applybar .t2{font-size:22px; font-weight:650; color:var(--accent); text-align:center; font-family:var(--mono); font-variant-numeric:tabular-nums; margin-top:2px}
+  .applybar .track{height:3px;border-radius:2px;background:var(--surface-3);margin:10px 0 12px;overflow:hidden}
+  .applybar .fill{height:100%;background:var(--warn);width:100%;transform-origin:left center;transition:transform 1s linear}
+  .applybar .acts{display:flex; gap:8px}
+  .applybar .acts .btn{flex:1}
+  .toast{position:absolute; left:24px; right:24px; bottom:92px; z-index:60; background:var(--surface-3); border:1px solid var(--line); border-radius:12px; padding:11px 14px; font-size:12.5px; color:var(--text); box-shadow:0 10px 30px rgba(0,0,0,.3); opacity:0; transform:translateY(6px); transition:opacity .2s, transform .2s; pointer-events:none}
+  .toast.show{opacity:1; transform:none}
+  .field{border:1px solid var(--line); background:var(--surface-2); border-radius:var(--r-ctl); padding:11px 12px; font-size:14px; font-family:var(--mono); color:var(--text); width:100%}
+  .field:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--chip)}
+  .seg{display:flex; gap:6px; background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:4px}
+  .seg button{flex:1; border:0; background:transparent; color:var(--text-2); padding:8px; border-radius:9px; font-size:12.5px; font-weight:600}
+  .seg button.on{background:var(--surface); color:var(--text); border:1px solid var(--line)}
+  .progress{height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;margin-top:8px}
+  .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kvbox{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .kvbox .k{font-size:12px;color:var(--text-3)}
+  .kvbox .v{font-family:var(--mono);font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kvbox .s{font-size:12px;color:var(--text-3);margin-top:3px}
+  .warnbox{border:1px solid rgba(255,176,46,.3); background:rgba(255,176,46,.07); border-radius:12px; padding:11px 12px; font-size:12px; line-height:1.6; color:var(--text-2); display:flex; gap:10px}
+  .warnbox svg{color:var(--warn); flex:none; margin-top:1px}
+  .listlink{display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line); font-size:14px}
+  .listlink:last-child{border-bottom:0}
+  .listlink .l{display:flex; align-items:center; gap:11px}
+  .listlink .l svg{color:var(--text-2)}
+  .listlink .s{font-size:12px; color:var(--text-3); margin-top:2px}
+  .grouphd{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;font-size:12px;color:var(--text-2)}
+  .grouphd b{color:var(--text);font-size:12.5px}
+  .pkg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .pkg:last-child{border-bottom:0}
+  .pkg .ver{font-family:var(--mono);font-size:12px;color:var(--text-3);margin-top:3px}
+  .pkg .up{color:var(--accent);font-size:12px;font-weight:650;white-space:nowrap}
+  .sess{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}
+  .back{display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:13px;padding:10px 0;background:none;border:0}
+  .sw{width:44px;height:26px;border-radius:13px;background:var(--surface-3);border:1px solid var(--line);position:relative;flex:none;padding:0}
+  .sw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--text-3);transition:transform .18s, background .18s}
+  .sw.on{background:var(--accent);border-color:transparent}
+  .sw.on i{transform:translateX(18px);background:#fff}
+  .bandbadge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;font-weight:650;padding:2px 8px;border-radius:7px;background:var(--chip);color:var(--accent);border:1px solid var(--chip-line);white-space:nowrap}
+  .bandbadge.g{color:var(--ok);background:rgba(53,208,122,.09);border-color:rgba(53,208,122,.28)}
+  .stickybar{position:sticky;bottom:-1px;z-index:4;display:flex;gap:8px;padding:10px 0 8px;margin-top:10px;background:var(--bg);border-top:1px solid var(--line)}
+  .btn:disabled{opacity:.42}
+  .disclosure{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;font-size:13.5px;font-weight:600;cursor:pointer}
+  .pickrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+  .pickrow:last-child{border-bottom:0}
+  .pickrow .p1{font-size:13.5px}
+  .pickrow .p2{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.5}
+  .radioicon{width:38px;height:38px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--accent);flex:none}
+  .bandhero{font-family:var(--mono);font-size:26px;font-weight:650;letter-spacing:-.3px}
+  .chev{color:var(--text-3);flex:none;display:inline-flex}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .chip{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+  .chip.on{color:var(--accent);border-color:var(--chip-line);background:var(--chip);font-weight:600}
+  .checkitem{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .checkitem:last-child{border-bottom:0}
+  .checkitem .ic{width:18px;height:18px;border-radius:50%;background:rgba(53,208,122,.14);color:var(--ok);display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px;font-size:11px}
+  .checkitem.warn .ic{background:rgba(255,176,46,.14);color:var(--warn)}
+  .checkitem.err .ic{background:rgba(255,93,93,.14);color:var(--err)}
+  .checkitem .ct{flex:1;min-width:0}
+  .checkitem .ct .t{font-weight:600}
+  .checkitem .ct .s{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.5}
+  .checkitem .ca{color:var(--accent);font-size:12px;font-weight:600;padding:2px 0;white-space:nowrap}
+  details.fp{margin:6px 0 2px;font-size:12px;color:var(--text-2)}
+  details.fp summary{cursor:pointer;color:var(--accent);padding:6px 0;font-weight:600}
+  details.fp code{display:block;font-family:var(--mono);font-size:11.5px;line-height:1.7;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;word-break:break-all;color:var(--text-2)}
+  .chkprep{display:flex;gap:9px;font-size:13px;padding:7px 0;color:var(--text-2);line-height:1.5}
+  .chkprep b{color:var(--text);font-weight:600}
+  .pkg-ico{width:34px;height:34px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--accent);flex:none;font-weight:700;font-size:13px}
+  .jobrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .jobrow:last-child{border-bottom:0}
+  .jobrow .js{font-size:12px;color:var(--text-3);margin-top:2px}
+  @media (max-width:900px){ .stage{flex-direction:column; gap:16px} .note{display:none} .phone{transform:scale(.92); transform-origin:top center; margin:0 auto} body{padding:8px} }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 9.5h15M4.5 14.5h15M12 4c2.2 2.3 3.2 5 3.2 8s-1 5.7-3.2 8c-2.2-2.3-3.2-5-3.2-8s1-5.7 3.2-8z" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-cell" viewBox="0 0 24 24"><path d="M5 19v-4M9.5 19v-7M14 19V9M18.5 19V5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M5.9 5.9l1.4 1.4M16.7 16.7l1.4 1.4M18.1 5.9l-1.4 1.4M7.3 16.7l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-router" viewBox="0 0 24 24"><rect x="4" y="13" width="16" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 16.5h.01M10.5 16.5h.01M16 16.5h1.5M12 13V9M8.5 6.5a5 5 0 0 1 7 0M6 4a8 8 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3.5 19h17z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.2M12 16.7h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.4c0 4.4-3 7.4-7 9.1-4-1.7-7-4.7-7-9.1V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2.1 2.1L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9.5a12 12 0 0 1 16 0M7 13a8 8 0 0 1 10 0M10 16.5a4 4 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V8m0 0 4.5 4.5M12 8 7.5 12.5M5 4h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m12 13 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="13.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 3.5 20 7v10l-8 3.5L4 17V7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7l8 3.5L20 7M12 10.5V20" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h9.5a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.4 9.8 4.2 4.2 0 0 0 7 18z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+  <aside class="note">
+    <h1>QuartzWrt App<br>优化设计草稿</h1>
+    <p>可交互原型 · 390×844 · 深/浅色 · 数据取自 2026-12-14 NL68K 真机实测（已脱敏）。</p>
+    <p>
+      <span class="tag">结论优先</span>
+      <span class="tag">主上行 5G SA</span>
+      <span class="tag">设备主战场</span>
+      <span class="tag">会话自愈</span>
+      <span class="tag">90s 回滚</span>
+    </p>
+    <ul>
+      <li>底部五个 tab 可切换；右上角切换深/浅色。</li>
+      <li>首页 → 设备（或网络 → 设备）→ 点设备行 → 暂停/限速。</li>
+      <li>网络 → DHCP 与 DNS → 改缓存 → 保存 → 审阅 → 应用 → 90 秒确认条（演示 8 秒）。</li>
+      <li>网络 → 无线 → 频段列表 → 频段详情 / SSID 编辑 → 信道/频宽/加密选择器 → 审阅 → 90 秒确认。</li>
+      <li>蜂窝 → 概览（用量三本账/信号/已连接频段）→ 设置套餐；频段与小区锁定 → 预检 → 快照 → 锁定 → 自动回滚条。</li>
+      <li>应用 → 软件包：安全更新中心 → 升级可安全更新 → 串行队列 → 读回结果（需重启服务/失败重试）；系统组件为只读风险页；安装入口 → 应用目录 → 包详情。</li>
+      <li>设置 → 会话状态 →「模拟过期」→ 再保存，触发重新验证；诊断中心（一键体检）、设备控制（风扇联锁/旧→新/回退）、固件更新（三态）、首次连接（信任确认）。</li>
+    </ul>
+    <p class="muted">未接 API，仅演示交互与层级；不是最终视觉稿。</p>
+  </aside>
+
+  <div class="phone" id="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="right">
+          <span class="muted" style="font-size:12px">5G</span>
+          <span class="muted" style="font-size:12px">100%</span>
+          <button class="iconbtn" id="themeBtn" aria-label="切换深浅色" style="width:34px;height:34px;border-radius:10px"><svg width="16" height="16"><use href="#i-moon"/></svg></button>
+        </span>
+      </div>
+      <div class="applybar" id="applyBar">
+        <div class="t1">确认应用更改</div>
+        <div class="t2"><span id="applySec">8</span> 秒后自动回滚</div>
+        <div class="track"><div class="fill" id="applyFill"></div></div>
+        <div class="acts">
+          <button class="btn danger" id="rollbackNow">立即回滚</button>
+          <button class="btn primary" id="keepNow">保留更改</button>
+        </div>
+        <div class="muted" style="text-align:center;margin-top:8px">演示倒计时 8 秒；真实窗口 90 秒，未确认自动回滚。</div>
+      </div>
+      <div class="body" id="screenBody"></div>
+      <nav class="tabbar" id="tabbar" aria-label="主导航">
+        <button data-tab="home"><svg><use href="#i-home"/></svg><span>首页</span></button>
+        <button data-tab="network"><svg><use href="#i-globe"/></svg><span>网络</span></button>
+        <button data-tab="cellular"><svg><use href="#i-cell"/></svg><span>蜂窝</span></button>
+        <button data-tab="apps"><svg><use href="#i-grid"/></svg><span>应用</span></button>
+        <button data-tab="settings"><svg><use href="#i-gear"/></svg><span>设置</span></button>
+      </nav>
+      <div class="toast" id="toast"></div>
+      <div class="sheetwrap" id="sheetWrap" aria-hidden="true">
+        <div class="scrim" data-close="1"></div>
+        <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const body = $("#screenBody");
+  const toastEl = $("#toast");
+  const sheetWrap = $("#sheetWrap");
+  const sheetEl = $("#sheet");
+
+  // WiFi 演示数据（以 2026-12-14 NL68K 真机三 radio 结构为蓝本，SSID/密码为演示值）
+  const WIFI_BASE = [
+    {id:"radio1", band:"2.4g", label:"2.4 GHz", title:"2.4 GHz · Wi-Fi 6", role:"2.4 GHz", hw:"MediaTek MT7916", phy:"phy0", enabled:true, channel:"1", width:"40 MHz", htmode:"HE40", tx:"自动", country:"中国（CN）", density:"默认（0）", distance:"未设置", ssids:[{id:"default_radio1", name:"QuartzHome-2.4G", enc:"sae-mixed", key:"quartz-demo-2026", enabled:true, hidden:false, isolate:false, wmm:true, network:"lan", role:"主网络"}]},
+    {id:"radio2", band:"5g", label:"5 GHz", title:"5 GHz · Wi-Fi 6（主）", role:"5 GHz 主", hw:"MediaTek MT7916", phy:"phy1", enabled:true, channel:"36", width:"160 MHz", htmode:"HE160", tx:"自动", country:"中国（CN）", density:"默认（0）", distance:"未设置", ssids:[{id:"default_radio2", name:"QuartzHome", enc:"sae-mixed", key:"quartz-demo-2026", enabled:true, hidden:false, isolate:false, wmm:true, network:"lan", role:"主网络"}]},
+    {id:"radio0", band:"5g", label:"5 GHz", title:"5 GHz · Wi-Fi 6（扩展）", role:"5 GHz 扩展", hw:"Qualcomm QCNFA765", phy:"phy2", enabled:true, channel:"36", width:"80 MHz", htmode:"HE80", tx:"高（23 dBm）", country:"中国（CN）", density:"默认（0）", distance:"未设置", ssids:[{id:"default_radio0", name:"QuartzLab-5G", enc:"sae-mixed", key:"quartz-demo-2026", enabled:true, hidden:false, isolate:false, wmm:true, network:"lan", role:"主网络"}]}
+  ];
+
+  const state = {
+    tab: "home",
+    theme: "dark",
+    cellularTab: "overview",
+    session: "valid",          // valid | soon | expired
+    alertOpen: true,
+    screen: "tabs",            // tabs | client | config | wifi | cellLock | diag | device | firmware | onboard
+    client: "quartzboat",
+    cache: 8000,
+    draft: 8100,
+    apply: null,               // {left, kind}
+    packages: "apps",          // apps | upgradable | installed (历史值：apps=服务)
+    pkgScreen: "center",       // center | directory | system
+    pkgJob: null,              // {phase, done}
+    pkgTimer: null,
+    pkgGroup: null,
+    paused: {},                // mac -> true
+    limits: {},                // mac -> "5 Mbps" etc
+    upgraded: {},              // group -> true
+    reauthReturn: null,
+    wifiScreen: null,          // list | radio | ssid
+    wifiRadios: WIFI_BASE.map(r => JSON.parse(JSON.stringify(r))),
+    wifiEdit: null,            // {kind, radioId, ssidId, data, origin}
+    wifiAdvOpen: false,
+    wifiBackup: null,
+    // 蜂窝：用量三本账 / 锁定安全回滚
+    cellPlan: 100,
+    cellUsed: 80.2,
+    cellLock: "auto",          // auto | n78
+    cellLockBackup: null,
+    // 设备控制：风扇最低转速联锁 + 应用回退
+    fanSaved: {profile:"均衡", min:40},
+    fanDraft: {profile:"均衡", min:40},
+    fanBackup: null,
+    // 固件三态：ok | update | fail
+    fwState: "ok",
+    diagAt: "10:32"
+  };
+  const clients = [
+    {mac:"00:11:22:33:44:55", name:"quartzboat", ip:"192.168.1.172", rx:"6.9 KB/s", tx:"235 B/s", total:"9.78 GB", pct:"58.7%", acc:"br-lan"},
+    {mac:"00:11:22:33:44:66", name:"REDMI-K80", ip:"192.168.1.211", rx:"7.5 KB/s", tx:"2.3 KB/s", total:"2.45 GB", pct:"14.7%", acc:"br-lan"},
+    {mac:"00:11:22:33:44:77", name:"Xiaomi-13", ip:"192.168.1.142", rx:"0 B/s", tx:"0 B/s", total:"2.37 GB", pct:"13.7%", acc:"br-lan"}
+  ];
+  const svg = (id, sz) => `<svg width="${sz||18}" height="${sz||18}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>toastEl.classList.remove("show"), 2200);
+  }
+  function sessionChip(){
+    if(state.session==="expired") return `<span class="pill err"><span class="dot err"></span> 已过期</span>`;
+    if(state.session==="soon") return `<span class="pill warn"><span class="dot warn"></span> 43 分钟后过期</span>`;
+    return `<span class="pill ok"><span class="dot"></span> 有效 · 11h 42m</span>`;
+  }
+
+  function appbar(title, opts){
+    opts = opts || {};
+    const left = opts.back
+      ? `<div style="display:flex;align-items:center;gap:2px;min-width:0"><button class="back" data-act="back">${svg("i-back",18)} 返回</button>${title?`<h2 style="font-size:19px;margin:0 0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</h2>`:""}</div>`
+      : `<h2>${esc(title)}</h2>`;
+    const right = opts.right || `<span class="sub">${esc(opts.sub||"")}</span>`;
+    return `<div class="appbar">${left}<div style="display:flex;gap:8px;align-items:center">${right}</div></div>`;
+  }
+
+  function healthBanner(){
+    if(!state.alertOpen) return "";
+    return `<div class="health warn">
+      <span class="dot"></span>
+      <div class="txt">
+        <div class="t1">网络可用 · 1 项需要处理</div>
+        <div class="t2">62 个软件包可升级（含系统组件）</div>
+      </div>
+      <button class="btn sm ghost" data-act="alert">去处理</button>
+    </div>`;
+  }
+
+  function home(){
+    return `
+      ${appbar("首页",{sub:"已配对 · 局域网"})}
+      <div class="health">
+        <span class="dot"></span>
+        <div class="txt">
+          <div class="t1">网络正常</div>
+          <div class="t2">主上行 5G SA · 中国联通 · 信号良好（-87 dBm）</div>
+        </div>
+        <span class="pill ok">已连接</span>
+      </div>
+      <div class="statstrip">
+        <div class="statcell"><div class="k">在线设备</div><div class="v">3 <small>台</small></div></div>
+        <div class="statcell"><div class="k">下行</div><div class="v">1.4 <small>Mbps</small></div></div>
+        <div class="statcell"><div class="k">上行</div><div class="v">229 <small>Kbps</small></div></div>
+        <div class="statcell"><div class="k">信号</div><div class="v">-87 <small>dBm</small></div></div>
+      </div>
+      ${state.alertOpen ? `<div class="card" style="border-color:rgba(255,176,46,.3);background:rgba(255,176,46,.06)">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span class="pill warn" style="margin-top:1px">注意</span>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:650">62 个软件包可升级</div>
+            <div class="muted" style="margin-top:3px">其中 6 个为系统组件；建议先升级系统组，再重启。</div>
+          </div>
+          <button class="btn sm ghost" data-act="goto-packages">查看</button>
+        </div>
+      </div>` : ""}
+      <div class="quick">
+        <button data-act="goto-wireless">${svg("i-wifi",18)}无线</button>
+        <button data-act="goto-clients">${svg("i-router",18)}设备</button>
+        <button data-act="goto-packages">${svg("i-package",18)}更新</button>
+        <button data-act="reboot">${svg("i-refresh",18)}重启</button>
+      </div>
+      <div class="hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="host">quartzwrt</div>
+            <div class="meta">NLnet XiGuaPi V3 · QuartzWrt v0.2.7<br>Linux 6.12.112 · 运行 9:35</div>
+          </div>
+          <span class="pill accent">主上行</span>
+        </div>
+        <div class="kv" style="border-bottom:0;padding-bottom:0;margin-top:12px">
+          <div class="k">5G SA · n78 · eth2</div>
+          <div class="v">10.11.*.*</div>
+        </div>
+        <div style="display:flex;gap:18px;margin-top:10px;align-items:flex-end">
+          <div><div class="muted">下行</div><div class="big" style="color:var(--accent)">1.4 <small>Mbps</small></div></div>
+          <div><div class="muted">上行</div><div class="big">229 <small>Kbps</small></div></div>
+          <div style="margin-left:auto;text-align:right"><div class="muted">2 分钟峰值</div><div class="v" style="font-family:var(--mono);font-size:12px;line-height:1.5">↓97.3M ↑11.4M</div></div>
+        </div>
+        <svg class="spark" viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,36 C18,36 24,12 44,10 C64,8 70,30 92,33 C114,36 120,20 142,18 C164,16 170,38 196,38 C222,38 226,24 250,22 C274,20 282,34 320,34 L320,44 L0,44 Z" fill="rgba(91,157,255,.14)"/>
+          <path d="M0,36 C18,36 24,12 44,10 C64,8 70,30 92,33 C114,36 120,20 142,18 C164,16 170,38 196,38 C222,38 226,24 250,22 C274,20 282,34 320,34" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>摘要 <a data-act="goto-clients">设备 →</a></h3>
+        <div class="kv"><span class="k">在线设备</span><span class="v">3 台 · 3 活跃</span></div>
+        <div class="kv"><span class="k">系统</span><span class="v">CPU 1.8% · 32.5 °C</span></div>
+      </div>`;
+  }
+
+  function network(){
+    return `
+      ${appbar("网络",{sub:"3 在线 · 3 活跃"})}
+      <div class="card">
+        <h3>在线设备 <a data-act="goto-clients">查看全部 →</a></h3>
+        <div class="rowlist">
+          ${clients.slice(0,2).map(c=>`
+            <div class="row" data-act="client" data-mac="${c.mac}">
+              <div class="ico">${svg("i-router",18)}</div>
+              <div class="main">
+                <div class="t1">${esc(c.name)} ${state.paused[c.mac]?`<span class="pill warn">已暂停</span>`:""}</div>
+                <div class="t2">${c.ip} · 累计 ${c.total} · ${c.pct}</div>
+              </div>
+              <div class="right"><div class="num">↓${c.rx}</div><div class="lbl">↑${c.tx}</div></div>
+            </div>`).join("")}
+        </div>
+        <div class="btnrow"><button class="btn" data-act="goto-clients">管理全部 3 台设备</button></div>
+      </div>
+      <div class="card">
+        <h3>拓扑 <span class="sub" style="font-family:var(--mono)">eth2 · static</span></h3>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0 2px">
+          <div class="pill" style="min-width:170px;text-align:center;padding:8px 12px">${svg("i-globe",14)} 互联网 · IPv4 / IPv6</div>
+          <div style="width:1px;height:8px;background:var(--line)"></div>
+          <div class="pill accent" style="min-width:190px;text-align:center;padding:8px 12px">${svg("i-cell",14)} 主上行 · 5G SA · 10.11.*.*</div>
+          <div style="width:1px;height:8px;background:var(--line)"></div>
+          <div class="pill" style="min-width:170px;text-align:center;padding:8px 12px">${svg("i-router",14)} quartzwrt · 在线</div>
+          <div style="width:1px;height:8px;background:var(--line)"></div>
+          <div class="pill" style="min-width:190px;text-align:center;padding:8px 12px">${svg("i-wifi",14)} 局域网 · 3 在线 · 3 活跃</div>
+        </div>
+        <div style="display:flex;gap:18px;margin-top:12px">
+          <div><div class="muted">下行</div><div class="big" style="color:var(--accent)">1.9 <small>Mbps</small></div></div>
+          <div><div class="muted">上行</div><div class="big">85.4 <small>Kbps</small></div></div>
+        </div>
+        <svg class="spark" viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,38 C20,38 26,14 48,12 C70,10 76,32 100,34 C124,36 130,18 154,16 C178,14 184,36 210,36 C236,36 240,26 264,24 C288,22 298,34 320,34 L320,44 L0,44 Z" fill="rgba(91,157,255,.14)"/>
+          <path d="M0,38 C20,38 26,14 48,12 C70,10 76,32 100,34 C124,36 130,18 154,16 C178,14 184,36 210,36 C236,36 240,26 264,24 C288,22 298,34 320,34" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="muted" style="margin-top:4px">中国联通 · 5G SA · 主上行</div>
+        <div class="muted">2 分钟峰值 ↓97.3 Mbps · ↑11.4 Mbps</div>
+      </div>
+      <div class="grouphd"><b>配置</b></div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("接口","LAN 192.168.1.1/24 · WAN eth2","goto-interfaces")}
+        ${linkRow("无线","3 个频段 · 3 个 SSID","goto-wireless")}
+        ${linkRow("DHCP 与 DNS","地址池 100 · 租期 12h","goto-dhcp")}
+        ${linkRow("静态路由","0 条规则","goto-routes")}
+      </div>
+      <div class="grouphd"><b>安全</b></div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("防火墙","3 区域 · FullCone NAT · 软件卸载","goto-firewall")}
+      </div>
+      <div class="grouphd"><b>工具</b></div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("网络诊断","Ping / Traceroute / DNS","goto-diag")}
+        ${linkRow("信道分析","2.4 / 5 / 6 GHz 扫描","goto-channel")}
+        ${linkRow("进程","190 个进程（只读）","goto-proc")}
+      </div>`;
+  }
+  function linkRow(title, sub, act){
+    return `<div class="listlink" data-act="${act}">
+      <div class="l"><div><div>${esc(title)}</div><div class="s">${esc(sub)}</div></div></div>
+      ${svg("i-chev",16)}
+    </div>`;
+  }
+
+  // ── WiFi 配置（三 radio / 三 SSID 的移动端重做草稿） ──────────────
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const ENC_OPTS = [
+    ["sae-mixed","WPA2/WPA3 混合","推荐；新旧设备都能连接"],
+    ["sae","WPA3 个人版","最安全；老旧设备可能不支持"],
+    ["psk2","WPA2 个人版","兼容性好"],
+    ["psk-mixed","WPA/WPA2 混合","兼容很旧的设备，安全性较低"],
+    ["psk","WPA 个人版（旧）","不推荐"],
+    ["none","无密码（开放网络）","任何人可连接；不推荐"]
+  ];
+  function encName(e){
+    const hit = ENC_OPTS.find(x=>x[0]===e);
+    return hit ? hit[1] : e;
+  }
+  function channelText(r){ return r.channel==="auto" ? "自动" : r.channel; }
+  function wifiRadioById(id){ return state.wifiRadios.find(r=>r.id===id) || state.wifiRadios[0]; }
+  function conflictPair(){
+    const list = state.wifiRadios.filter(r=>r.enabled && r.channel!=="auto");
+    for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
+      if(list[i].band===list[j].band && list[i].channel===list[j].channel) return [list[i],list[j]];
+    }
+    return null;
+  }
+  function openRadioEdit(id){
+    const r = wifiRadioById(id);
+    state.wifiEdit = {kind:"radio", radioId:id, data:clone(r), origin:clone(r)};
+    state.wifiScreen = "radio";
+    state.wifiAdvOpen = false;
+    render(); body.scrollTop = 0;
+  }
+  function openSsidEdit(rid, sid){
+    const r = wifiRadioById(rid);
+    const s = r.ssids.find(x=>x.id===sid) || r.ssids[0];
+    state.wifiEdit = {kind:"ssid", radioId:rid, ssidId:s.id, data:clone(s), origin:clone(s)};
+    state.wifiScreen = "ssid";
+    state.wifiAdvOpen = false;
+    render(); body.scrollTop = 0;
+  }
+  function syncWifiEdit(){
+    const e = state.wifiEdit; if(!e) return;
+    const r = wifiRadioById(e.radioId);
+    if(e.kind==="radio"){ e.data=clone(r); e.origin=clone(r); return; }
+    const s = r.ssids.find(x=>x.id===e.ssidId);
+    if(s){ e.data=clone(s); e.origin=clone(s); }
+  }
+  function wifiChanges(){
+    const e = state.wifiEdit; if(!e) return [];
+    const txt = v => typeof v==="boolean" ? (v?"开":"关") : String(v ?? "");
+    const fields = e.kind==="radio"
+      ? [["enabled","启用此频段",v=>v?"启用":"停用"],["channel","信道",v=>v==="auto"?"自动":v],["width","频宽"],["tx","发射功率"],["country","国家/地区"],["density","小区密度"],["distance","距离"]]
+      : [["name","网络名称"],["enc","安全性",encName],["key","密码",null,true],["enabled","启用此网络",v=>v?"启用":"停用"],["hidden","隐藏 SSID"],["isolate","客户端隔离"],["wmm","WMM"]];
+    const out = [];
+    for(const [key,label,fmt,sensitive] of fields){
+      if(key==="key" && e.data.enc==="none") continue;
+      const a = e.origin[key], b = e.data[key];
+      if(a===b) continue;
+      if(sensitive){ out.push({label, old:"已设置", new:"已修改"}); continue; }
+      const show = v => fmt ? fmt(v) : txt(v);
+      out.push({label, old:show(a), new:show(b)});
+    }
+    return out;
+  }
+  function pickerRow(act, v, title, desc, tags){
+    return `<div class="pickrow" data-act="${act}" data-v="${esc(v)}"><div style="min-width:0"><div class="p1">${title}${tags?` ${tags}`:""}</div>${desc?`<div class="p2">${esc(desc)}</div>`:""}</div><span class="chev">${svg("i-chev",16)}</span></div>`;
+  }
+  function wifiList(){
+    const pair = conflictPair();
+    const enabledRadios = state.wifiRadios.filter(r=>r.enabled).length;
+    const ssids = state.wifiRadios.reduce((n,r)=>n+r.ssids.length,0);
+    return `
+      ${appbar("无线",{back:true,right:`<span class="sub" style="color:var(--accent);cursor:pointer" data-act="wifi-scan">信道分析</span>`})}
+      <div class="health">
+        <span class="dot"></span>
+        <div class="txt">
+          <div class="t1">无线运行正常</div>
+          <div class="t2">${enabledRadios} 个频段 · ${ssids} 个网络 · 0 台设备</div>
+        </div>
+        <span class="pill ok">运行中</span>
+      </div>
+      ${pair ? `<div class="card" style="border-color:rgba(255,176,46,.3);background:rgba(255,176,46,.06)">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span class="pill warn" style="margin-top:1px">注意</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13.5px;font-weight:650">${esc(pair[0].label)} 信道冲突</div>
+            <div class="muted" style="margin-top:3px;line-height:1.5">${esc(pair[0].role)} 与 ${esc(pair[1].role)} 均使用信道 ${esc(pair[0].channel)}，可能互相干扰。建议改为自动或 149。</div>
+          </div>
+          <button class="btn sm ghost" data-act="wifi-open-radio" data-id="${pair[1].id}">查看</button>
+        </div>
+      </div>` : ""}
+      <div class="card" style="padding:0 14px">
+        ${state.wifiRadios.map(r=>{
+          const s = r.ssids[0];
+          const short = r.title.split(" · ").slice(1).join(" · ");
+          return `<div class="row" data-act="wifi-open-radio" data-id="${r.id}" style="padding:14px 0">
+            <div class="radioicon">${svg("i-wifi",18)}</div>
+            <div class="main">
+              <div class="t1" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:8px;min-width:0"><span class="bandbadge ${r.band==='2.4g'?'g':''}">${r.label}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(short)}</span></span>${r.enabled?'<span class="pill ok">运行中</span>':'<span class="pill">已停用</span>'}</div>
+              <div class="t2" style="margin-top:6px;white-space:normal">${esc(s?s.name:"未配置网络")}${s?` · ${encName(s.enc)}`:""}</div>
+              <div class="t2" style="font-family:var(--mono);white-space:normal">信道 ${channelText(r)} · ${esc(r.width)} · ${esc(r.tx)}</div>
+            </div>
+            <span class="chev">${svg("i-chev",16)}</span>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="card">
+        <div class="muted" style="line-height:1.6">点入频段可查看该频段的网络与无线参数。更改信道、频宽、SSID 或密码会短暂断开无线连接；应用后 90 秒内未确认将自动回滚。</div>
+      </div>`;
+  }
+  function wifiRadio(){
+    const e = state.wifiEdit; if(!e) return wifiList();
+    const r = e.data;
+    const saved = wifiRadioById(e.radioId);
+    const changes = wifiChanges();
+    return `
+      ${appbar(r.title,{back:true,right: changes.length?`<span class="pill warn">未保存</span>`:""})}
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="bandbadge ${r.band==='2.4g'?'g':''}">${r.label}</span>
+          ${r.enabled?'<span class="pill ok"><span class="dot"></span> 运行中</span>':'<span class="pill">已停用</span>'}
+          <span class="muted" style="margin-left:auto;font-family:var(--mono)">${esc(r.phy)} · ${esc(r.id)}</span>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:18px;margin-top:12px">
+          <div><div class="muted">当前信道</div><div class="bandhero">${channelText(r)}</div></div>
+          <div><div class="muted">频宽</div><div class="bandhero" style="font-size:20px">${esc(r.width)}</div></div>
+          <div style="margin-left:auto;text-align:right"><div class="muted">连接设备</div><div class="bandhero" style="font-size:20px">0</div></div>
+        </div>
+        <div class="muted" style="margin-top:8px">${esc(r.hw)} · ${esc(r.title)}</div>
+      </div>
+      <div class="grouphd"><b>网络（${saved.ssids.length}）</b></div>
+      <div class="card" style="padding:0 14px">
+        ${saved.ssids.map(s=>`<div class="listlink" data-act="wifi-open-ssid" data-rid="${r.id}" data-sid="${s.id}">
+          <div class="l"><span class="dot ${s.enabled?'':'off'}"></span><div><div>${esc(s.name)}</div><div class="s">${encName(s.enc)} · ${s.role} · 0 台连接</div></div></div>
+          ${svg("i-chev",16)}
+        </div>`).join("")}
+      </div>
+      <div class="grouphd"><b>基本设置</b></div>
+      <div class="card">
+        <div class="kv" data-act="wifi-toggle-radio" style="cursor:pointer"><span class="k">启用此频段</span><span class="sw ${r.enabled?"on":""}"><i></i></span></div>
+        <div class="kv" data-act="wifi-channel-sheet" style="cursor:pointer"><span class="k">信道</span><span class="v" style="display:inline-flex;align-items:center;gap:6px">${channelText(r)} ${svg("i-chev",14)}</span></div>
+        <div class="kv" data-act="wifi-width-sheet" style="cursor:pointer"><span class="k">频宽</span><span class="v" style="display:inline-flex;align-items:center;gap:6px">${esc(r.width)} ${svg("i-chev",14)}</span></div>
+        <div class="muted" style="margin-top:8px;line-height:1.6">5 GHz 推荐 80 MHz 或 160 MHz；2.4 GHz 推荐 20/40 MHz。更改信道或频宽会短暂断开连接。</div>
+      </div>
+      <div class="grouphd"><b>高级设置</b></div>
+      <div class="card" style="padding:0 14px">
+        <div class="disclosure" data-act="wifi-adv"><span>发射功率 · 国家/地区 · 硬件调优</span><span style="display:inline-flex;align-items:center;gap:4px;color:var(--text-3);font-weight:500">${state.wifiAdvOpen?"收起":"展开"} ${svg("i-chev",14)}</span></div>
+        ${state.wifiAdvOpen ? `
+          <div class="pickrow" data-act="wifi-tx-sheet"><div><div class="p1">发射功率</div><div class="p2">当前 ${esc(r.tx)}；自动由驱动按地区上限决定</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+          <div class="pickrow" data-act="wifi-country-sheet"><div><div class="p1">国家/地区</div><div class="p2">${esc(r.country)} · 影响可用信道与最大功率</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+          <div class="pickrow" data-act="wifi-density-sheet"><div><div class="p1">小区密度</div><div class="p2">${esc(r.density)} · 仅在 AP 密集环境调整</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+          <div class="pickrow" data-act="wifi-distance-sheet"><div><div class="p1">距离</div><div class="p2">${esc(r.distance)} · 仅远距离点对点调整</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+          <div class="kv"><span class="k">技术信息</span><span class="v">${esc(r.id)} · ${esc(r.phy)} · ${esc(r.hw)}</span></div>
+        `:""}
+      </div>
+      <div class="stickybar"><button class="btn primary" data-act="wifi-save" ${changes.length?"":"disabled"}>${changes.length?`审阅 ${changes.length} 项更改`:"保存"}</button></div>`;
+  }
+  function wifiSsid(){
+    const e = state.wifiEdit; if(!e) return wifiList();
+    const s = e.data;
+    const r = wifiRadioById(e.radioId);
+    const changes = wifiChanges();
+    return `
+      ${appbar("编辑网络",{back:true,right: changes.length?`<span class="pill warn">未保存</span>`:""})}
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="bandbadge ${r.band==='2.4g'?'g':''}">${r.label}</span><span class="pill accent">${s.role}</span><span class="muted" style="margin-left:auto">${esc(r.title)}</span></div>
+        <div style="font-size:21px;font-weight:650;margin-top:10px">${esc(s.name || "未命名网络")}</div>
+        <div class="muted" style="margin-top:4px">${encName(s.enc)} · ${s.enabled?"已启用":"已停用"}</div>
+      </div>
+      <div class="card">
+        <h3>基本设置</h3>
+        <div style="padding:2px 0 10px">
+          <div class="muted" style="margin-bottom:6px">网络名称（SSID）</div>
+          <input class="field" id="wifiSsidInput" value="${esc(s.name)}" maxlength="32" aria-label="网络名称">
+          <div class="muted" style="margin-top:5px">最多 32 字节；中文名称需路由器端按 UTF-8 校验。</div>
+        </div>
+        <div class="pickrow" data-act="wifi-enc-sheet"><div><div class="p1">安全性</div><div class="p2">${encName(s.enc)}</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+        ${s.enc==="none" ? `<div class="warnbox" style="margin:10px 0 2px">${svg("i-alert",18)}<div>开放网络没有密码，附近任何人都能连接；仅建议用于访客临时网络。</div></div>` : `
+        <div style="padding:10px 0 4px">
+          <div class="muted" style="margin-bottom:6px">密码</div>
+          <input class="field" id="wifiKeyInput" type="text" value="${esc(s.key)}" maxlength="63" aria-label="密码">
+          <div class="muted" style="margin-top:5px">至少 8 位；建议 12 位以上。修改后已连接设备需要重新输入。</div>
+        </div>`}
+        <div class="kv" data-act="wifi-toggle-ssid" style="cursor:pointer;margin-top:6px"><span class="k">启用此网络</span><span class="sw ${s.enabled?"on":""}"><i></i></span></div>
+      </div>
+      <div class="grouphd"><b>高级设置</b></div>
+      <div class="card" style="padding:0 14px">
+        <div class="disclosure" data-act="wifi-adv"><span>隐藏与隔离 · WMM · 绑定网络</span><span style="display:inline-flex;align-items:center;gap:4px;color:var(--text-3);font-weight:500">${state.wifiAdvOpen?"收起":"展开"} ${svg("i-chev",14)}</span></div>
+        ${state.wifiAdvOpen ? `
+          <div class="kv" data-act="wifi-toggle-hidden" style="cursor:pointer"><span class="k">隐藏 SSID</span><span class="sw ${s.hidden?"on":""}"><i></i></span></div>
+          <div class="muted" style="padding-bottom:8px">仅隐藏网络名称，不会提升安全性，可能增加设备连接耗时。</div>
+          <div class="kv" data-act="wifi-toggle-isolate" style="cursor:pointer"><span class="k">客户端隔离</span><span class="sw ${s.isolate?"on":""}"><i></i></span></div>
+          <div class="muted" style="padding-bottom:8px">禁止连接到此 SSID 的设备互相访问。</div>
+          <div class="kv" data-act="wifi-toggle-wmm" style="cursor:pointer"><span class="k">WMM</span><span class="sw ${s.wmm?"on":""}"><i></i></span></div>
+          <div class="muted" style="padding-bottom:8px">保持开启以兼容 802.11n / Wi-Fi 6。</div>
+          <div class="kv"><span class="k">绑定网络</span><span class="v">LAN（网页端可改）</span></div>
+          <div class="kv"><span class="k">模式</span><span class="v">AP（仅接入点）</span></div>
+          <div class="muted" style="padding:8px 0 10px">STA / Mesh / 企业级 WPA 需在网页端配置。</div>
+        `:""}
+      </div>
+      <div class="stickybar"><button class="btn primary" data-act="wifi-save" ${changes.length?"":"disabled"}>${changes.length?`审阅 ${changes.length} 项更改`:"保存"}</button></div>`;
+  }
+  function wifiChannelSheet(){
+    const e = state.wifiEdit; if(!e || e.kind!=="radio") return;
+    const r = e.data;
+    const chans = r.band==="2.4g" ? ["auto","1","6","11","3","9","13"] : ["auto","36","40","44","48","52","56","60","64","100","104","112","116","120","124","128","132","136","140","144","149","153","157","161","165"];
+    let rows = "";
+    for(const ch of chans){
+      const cur = ch===r.channel;
+      const dfs = r.band!=="2.4g" && ch!=="auto" && Number(ch)>=52 && Number(ch)<=144;
+      const other = state.wifiRadios.find(x=>x.id!==e.radioId && x.enabled && x.channel===ch);
+      const rec = !other && (ch==="auto" || (r.band==="2.4g" ? ["1","6","11"].includes(ch) : ["36","44","149"].includes(ch)));
+      let desc = "";
+      if(ch==="auto") desc = "自动选择干扰最少的信道（启动时可能短暂断开）";
+      else if(r.band==="2.4g") desc = ["1","6","11"].includes(ch) ? "2.4 GHz 非重叠推荐信道" : "与相邻信道部分重叠";
+      else if(dfs) desc = "DFS 信道 · 可能受雷达影响，切换后需等待";
+      else if(Number(ch)>=149) desc = "干扰较少，推荐优先使用";
+      else desc = "5 GHz 常用信道";
+      const tags = `${cur?'<span class="pill accent">当前</span>':""} ${rec?'<span class="pill ok">推荐</span>':""} ${other?`<span class="pill warn">与 ${esc(other.label)} 冲突</span>`:""}`;
+      rows += pickerRow("wifi-set-channel", ch, ch==="auto"?"自动":esc(ch), desc, tags);
+    }
+    openSheet(`<h3>信道</h3><p class="desc">${esc(r.title)} · 当前 ${channelText(r)}。更改会短暂断开无线连接。</p><div style="max-height:52vh;overflow:auto">${rows}</div><div class="btnrow"><button class="btn" data-act="close-sheet">取消</button></div>`);
+  }
+  function wifiWidthSheet(){
+    const e = state.wifiEdit; if(!e || e.kind!=="radio") return;
+    const r = e.data;
+    const opts = r.band==="2.4g"
+      ? [["20 MHz","最稳，兼容旧设备"],["40 MHz","速度更快，抗干扰略弱"]]
+      : [["20 MHz","最稳，兼容旧设备"],["40 MHz","平衡"],["80 MHz","推荐，速度与稳定平衡"],["160 MHz","最快，但更易受干扰、可能触发 DFS"]];
+    const rows = opts.map(([v,d])=>pickerRow("wifi-set-width", v, v, d, `${v===r.width?'<span class="pill accent">当前</span>':""} ${v===(r.band==="2.4g"?"40 MHz":"80 MHz")?'<span class="pill ok">推荐</span>':""}`)).join("");
+    openSheet(`<h3>频宽</h3><p class="desc">${esc(r.title)} · 当前 ${esc(r.width)}</p>${rows}<div class="btnrow"><button class="btn" data-act="close-sheet">取消</button></div>`);
+  }
+  function wifiEncSheet(){
+    const e = state.wifiEdit; if(!e || e.kind!=="ssid") return;
+    const rows = ENC_OPTS.map(([v,n,d])=>pickerRow("wifi-set-enc", v, n, d, v===e.data.enc?'<span class="pill accent">当前</span>':"")).join("");
+    openSheet(`<h3>安全性</h3><p class="desc">选择无线加密方式；WPA2/WPA3 混合最适合多数家庭。</p><div style="max-height:52vh;overflow:auto">${rows}</div><div class="muted" style="margin-top:8px">WPA2/WPA3 企业版需在网页端配置 RADIUS。</div><div class="btnrow"><button class="btn" data-act="close-sheet">取消</button></div>`);
+  }
+  function wifiSimpleSheet(title, desc, act, opts, cur){
+    const rows = opts.map(([v,d])=>pickerRow(act, v, v, d, `${v===cur?'<span class="pill accent">当前</span>':""} ${["自动","默认（0）","未设置"].includes(v)?'<span class="pill ok">推荐</span>':""}`)).join("");
+    openSheet(`<h3>${title}</h3><p class="desc">${desc}</p>${rows}<div class="btnrow"><button class="btn" data-act="close-sheet">取消</button></div>`);
+  }
+  function wifiReviewSheet(changes){
+    openSheet(`
+      <h3>审阅无线更改</h3>
+      <p class="desc">以下字段将写入路由器，应用后 90 秒内需确认。</p>
+      <div style="max-height:42vh;overflow:auto">${changes.map(c=>`<div class="reviewrow"><span>${esc(c.label)}</span><span style="white-space:nowrap"><span class="old">${esc(c.old)}</span><span style="margin:0 8px;color:var(--text-3)">→</span><span class="new">${esc(c.new)}</span></span></div>`).join("")}</div>
+      <div class="warnbox" style="margin-top:10px">${svg("i-alert",18)}<div>更改信道、频宽、SSID 或密码会短暂断开无线连接；手机若通过本路由器 Wi-Fi 管理，可能暂时失联。90 秒内未确认将自动回滚。</div></div>
+      <div class="btnrow"><button class="btn" data-act="close-sheet">取消</button><button class="btn primary" data-act="wifi-apply">应用</button></div>`);
+  }
+  function wifiApply(){
+    const e = state.wifiEdit; if(!e) return;
+    state.wifiBackup = clone(state.wifiRadios);
+    const r = wifiRadioById(e.radioId);
+    if(e.kind==="radio"){
+      for(const k of ["enabled","channel","width","htmode","tx","country","density","distance"]) r[k] = e.data[k];
+    } else {
+      const s = r.ssids.find(x=>x.id===e.ssidId);
+      if(s) for(const k of ["name","enc","key","enabled","hidden","isolate","wmm","network","role"]) s[k] = e.data[k];
+    }
+    syncWifiEdit();
+    applyStart("wifi");
+  }
+
+  function cellular(){
+    const t = state.cellularTab;
+    const plan = state.cellPlan ? {pct: Math.round(state.cellUsed / state.cellPlan * 100), remain: Math.max(0, state.cellPlan - state.cellUsed)} : null;
+    let content = "";
+    if(t==="overview"){
+      content = `
+        <div class="card">
+          <h3>QuartzModem · FM350-GL <span style="display:flex;gap:6px"><span class="pill accent">5G SA</span><span class="pill ok">主上行</span></span></h3>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <span class="dot"></span><span style="font-size:13px">已注册 · 中国联通</span>
+            <span class="pill ok" style="margin-left:auto">良好</span>
+          </div>
+          <div class="grid2">
+            <div class="kvbox">
+              <div class="k">信号（RSRP）</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                <div class="v" style="color:var(--ok)">-87</div><div class="muted">dBm</div>
+                <div class="signal" style="margin-left:auto"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+              </div>
+              <div class="s">RSRQ -11 dB · SINR 25 dB · 4/5 格</div>
+            </div>
+            <div class="kvbox">
+              <div class="k">速率</div>
+              <div class="v">54.7 / 60.4</div>
+              <div class="s">Kbps · 下行 / 上行</div>
+            </div>
+            <div class="kvbox">
+              <div class="k">服务小区</div>
+              <div class="v">n78</div>
+              <div class="s">PCI 900 · 100 MHz</div>
+            </div>
+            <div class="kvbox">
+              <div class="k">已连接频段</div>
+              <div class="chips" style="margin:6px 0 0"><span class="bandbadge">LTE B3</span><span class="bandbadge g">5G n78 · 100 MHz</span></div>
+              <div class="s" style="margin-top:6px">Connected bands · 只读</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>用量 <a data-act="cell-usage">设置套餐 →</a></h3>
+          ${plan ? `
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+              <div><span class="big">${state.cellUsed} <small>/ ${state.cellPlan} GB</small></span></div>
+              <span class="pill ${plan.pct>=80?"warn":"ok"}">${plan.pct}% 已用</span>
+            </div>
+            <div class="progress" style="margin-top:8px"><i style="width:${Math.min(100,plan.pct)}%;background:${plan.pct>=80?"var(--warn)":"var(--accent)"}"></i></div>
+            <div class="muted" style="margin-top:7px">周期 12/01–12/31 · 剩余 ${plan.remain.toFixed(1)} GB · 2 天后重置${plan.pct>=80?" · 已达 80% 本地提醒":""}</div>
+          ` : `
+            <div class="big">未设置套餐上限</div>
+            <div class="muted" style="margin-top:6px">不显示假剩余或百分比；仅展示本地统计。</div>
+          `}
+          <div class="muted" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">三本账：套餐估算（本周期 ${state.cellUsed} GB）· 路由器统计（模组累计 15.2 GB）· 运营商账单（未同步）。三者口径不同，不混用。</div>
+        </div>
+        <div class="card" style="padding:0 14px">
+          ${linkRow("频段与小区锁定", state.cellLock==="auto" ? "自动选网 · 预检 → 快照 → 读回 → 自动回滚" : "已锁定 n78 · 预览/回滚保护中", "goto-cell-lock")}
+          ${linkRow("短信与验证码", "本地处理 · 通知不显示正文 · OTP 仅本地识别", "goto-sms")}
+        </div>`;
+    } else if(t==="connection"){
+      content = `
+        <div class="card">
+          <h3>频段与小区锁定 <a data-act="goto-cell-lock">管理 →</a></h3>
+          <div class="kv"><span class="k">当前策略</span><span class="v">${state.cellLock==="auto"?"自动选网":"仅 NR n78"}</span></div>
+          <div class="kv"><span class="k">已连接频段</span><span class="v">LTE B3 · 5G n78</span></div>
+          <div class="kv"><span class="k">锁定读回</span><span class="v ${state.cellLock==="auto"?"muted":""}">${state.cellLock==="auto"?"—": "n78 · 已注册 已连接"}</span></div>
+          <div class="muted" style="margin-top:8px">锁定前先预检能力并保存快照；失联或超时自动恢复，重启后仍生效需明示。</div>
+        </div>
+        <div class="card">
+          <h3>射频参数</h3>
+          <div class="kv"><span class="k">频段</span><span class="v">NR n78</span></div>
+          <div class="kv"><span class="k">频点 (ARFCN)</span><span class="v">620640</span></div>
+          <div class="kv"><span class="k">物理小区 (PCI)</span><span class="v">900</span></div>
+          <div class="kv"><span class="k">上行 / 下行带宽</span><span class="v">100 / 100 MHz</span></div>
+          <div class="kv"><span class="k">子载波间隔</span><span class="v muted">—</span></div>
+          <div class="kv"><span class="k">双工方式</span><span class="v muted">—</span></div>
+        </div>
+        <div class="card">
+          <h3>小区</h3>
+          <div class="kv"><span class="k">MCC / MNC</span><span class="v">460 / 11</span></div>
+          <div class="kv"><span class="k">跟踪区 (TAC)</span><span class="v">1234567</span></div>
+          <div class="kv"><span class="k">小区 ID</span><span class="v">123456789</span></div>
+        </div>
+        <div class="card">
+          <h3>连接</h3>
+          <div class="kv"><span class="k">IPv4</span><span class="v">10.11.*.*</span></div>
+          <div class="kv"><span class="k">CQI / AMBR</span><span class="v muted">—（模组未上报）</span></div>
+          <div class="kv"><span class="k">USB 拨号模式</span><span class="v">rndis</span></div>
+          <div class="kv"><span class="k">网络偏好</span><span class="v">5G</span></div>
+        </div>
+        <div class="card" style="padding:0 14px">
+          ${linkRow("网络配置","网络偏好与频段锁定","goto-cellular-net")}
+          ${linkRow("邻区信息","NR 邻区 1 条（只读）","goto-neighbor")}
+        </div>`;
+    } else if(t==="sim"){
+      content = `
+        <div class="card">
+          <h3>SIM</h3>
+          <div class="kv"><span class="k">状态</span><span class="v">就绪</span></div>
+          <div class="kv"><span class="k">SIM 槽位</span><span class="v">1</span></div>
+          <div class="kv"><span class="k">可切换</span><span class="v">是</span></div>
+          <div class="kv"><span class="k">PIN 保护</span><span class="v">已开启（演示）</span></div>
+        </div>
+        <div class="warnbox" style="margin-bottom:12px">${svg("i-alert",18)}<div><b>PIN / PUK 风险：</b>PIN 连续输错 3 次将要求输入 PUK；PUK 连续输错 10 次将永久锁卡。App 不会自动重试 PUK，需向运营商获取。</div></div>
+        <div class="card" style="padding:0 14px">
+          ${linkRow("短信","收发与本地验证码识别 · 通知不显示正文","goto-sms")}
+          ${linkRow("SIM 管理","状态、槽位切换与换卡安全","goto-sim")}
+        </div>`;
+    } else {
+      content = `
+        <div class="card">
+          <h3>硬件</h3>
+          <div class="kv"><span class="k">厂商</span><span class="v">Fibocom</span></div>
+          <div class="kv"><span class="k">版本</span><span class="v">81600.0000.00.29.24.02</span></div>
+          <div class="kv"><span class="k">AT 端口</span><span class="v">/dev/ttyUSB1</span></div>
+          <div class="kv"><span class="k">电压</span><span class="v muted">—</span></div>
+          <div class="kv"><span class="k">模组温度</span><span class="v muted">—（模组未上报）</span></div>
+          <div class="kv"><span class="k">连接状态</span><span class="v">已连接</span></div>
+        </div>
+        <div class="card" style="padding:0 14px">
+          ${linkRow("AT 调试","端口、预置命令与响应","goto-at")}
+          ${linkRow("模组维护","拨号模式、IMEI、重启、统计","goto-modem")}
+        </div>`;
+    }
+    return `
+      ${appbar("蜂窝",{sub:"模组累计 15.2 GB"})}
+      <div class="tabs">
+        ${[["overview","概览"],["connection","连接"],["sim","SIM 与短信"],["system","系统"]].map(([k,l])=>`<button data-act="celltab" data-v="${k}" class="${t===k?"on":""}">${l}</button>`).join("")}
+      </div>
+      ${content}`;
+  }
+
+  function cellPlanSheet(){
+    const opts = [[50,"50 GB"],[100,"100 GB"],[200,"200 GB"],[null,"未设置上限"]];
+    openSheet(`
+      <h3>套餐与周期</h3>
+      <p class="desc">仅保存在本机用于估算；不替代运营商账单。当前周期 12/01–12/31，已用 ${state.cellUsed} GB。</p>
+      ${opts.map(([v,l])=>`<div class="pickrow" data-act="cell-plan" data-v="${v===null?"":v}">
+        <div><div class="p1">${l}</div><div class="p2">${v===null?"不显示百分比与剩余":"达到 80% / 100% 时本地提醒"}</div></div>
+        ${((v===null&&!state.cellPlan)||v===state.cellPlan)?'<span class="pill accent">当前</span>':`<span class="chev">${svg("i-chev",16)}</span>`}
+      </div>`).join("")}
+      <div class="btnrow"><button class="btn" data-act="close-sheet">关闭</button></div>`);
+  }
+
+  function cellLockScreen(){
+    const locked = state.cellLock !== "auto";
+    return `
+      ${appbar("频段与小区锁定",{back:true,right:`<span class="pill ${locked?"warn":"accent"}">${locked?"已锁定 n78":"自动选网"}</span>`})}
+      <div class="warnbox" style="margin-bottom:12px">${svg("i-alert",18)}<div>应用后将走：<b>预检能力 → 保存快照 → 确认 → 读回 → 健康检查</b>。8 秒（真实 90 秒）内未确认或失联将自动恢复原设置。</div></div>
+      <div class="card">
+        <h3>当前状态</h3>
+        <div class="kv"><span class="k">锁定策略</span><span class="v">${locked?"仅 NR n78":"自动选网"}</span></div>
+        <div class="kv"><span class="k">已连接频段</span><span class="v">LTE B3 · NR n78</span></div>
+        <div class="kv"><span class="k">锁定后读回</span><span class="v ${locked?"":"muted"}">${locked?"n78 · PCI 900 · 已注册":"—"}</span></div>
+        <div class="kv"><span class="k">重启后仍生效</span><span class="v">是（需明示）</span></div>
+      </div>
+      <div class="card">
+        <h3>选择目标</h3>
+        <div class="pickrow" data-act="cell-lock-pick" data-v="auto">
+          <div><div class="p1">自动选网 <span class="pill ok" style="margin-left:4px">推荐</span></div><div class="p2">由模组按信号选择，不留锁定。</div></div>
+          ${!locked?'<span class="pill accent">当前</span>':`<span class="chev">${svg("i-chev",16)}</span>`}
+        </div>
+        <div class="pickrow" data-act="cell-lock-pick" data-v="n78">
+          <div><div class="p1">仅 NR n78（100 MHz）</div><div class="p2">当前服务频段 · 预检通过 · n41/n1 已检测为可用备选。</div></div>
+          ${locked?'<span class="pill warn">当前</span>':`<span class="chev">${svg("i-chev",16)}</span>`}
+        </div>
+        <div class="muted" style="margin-top:8px">锁定后若未注册或无法上网，页面会提示恢复自动选网；不会静默停留。</div>
+      </div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("邻区信息","NR 邻区 1 条 · 只读","goto-neighbor")}
+      </div>`;
+  }
+
+  function cellLockSheet(v){
+    if(v==="auto"){
+      state.cellLock = "auto"; state.cellLockBackup = null; render(); toast("已恢复自动选网（演示）"); return;
+    }
+    openSheet(`
+      <h3>锁定到 5G n78？</h3>
+      <p class="desc">预检通过：模组支持 n78 · 当前服务小区 n78 · 健康检查目标为注册状态与数据连接。</p>
+      <div class="reviewrow"><span>锁定策略</span><span style="white-space:nowrap"><span class="old">自动选网</span><span style="margin:0 8px;color:var(--text-3)">→</span><span class="new">仅 NR n78</span></span></div>
+      <div class="warnbox" style="margin-top:10px">${svg("i-alert",18)}<div>应用后 8 秒（真实 90 秒）内未确认或失联，将自动恢复「自动选网」。快照已保存。</div></div>
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn primary" data-act="cell-lock-apply">保存快照并锁定</button>
+      </div>`);
+  }
+
+  function pkgData(){
+    return [
+      {name:"AdGuard Home", raw:"adguardhome", purpose:"DNS 广告拦截与隐私保护", ver:"2026.10（3682a14 → b1088b5）", rawVer:"1954~3682a14dd5e → 1954~b1088b5661", size:"3.8 MB", source:"官方 OpenWrt 源", sig:"签名已验证", lic:"GPL-2.0", arch:"aarch64_cortex-a53", deps:"无", installed:true, action:"升级", group:"app"},
+      {name:"Tailscale", raw:"tailscale", purpose:"零配置远程访问", ver:"1.104.1 → 1.106.0", rawVer:"1.104.1-r1 → 1.106.0-r1", size:"24.6 MB", source:"官方 OpenWrt 源", sig:"签名已验证", lic:"BSD-3-Clause", arch:"aarch64_cortex-a53", deps:"kmod-tun", installed:true, action:"升级", group:"app"},
+      {name:"OpenClash", raw:"luci-app-openclash", purpose:"代理与分流（第三方）", ver:"0.46.080 → 0.46.082", rawVer:"0.46.080-r1 → 0.46.082-r1", size:"1.2 MB", source:"第三方源 · GitHub Releases", sig:"未验证来源", lic:"GPL-3.0", arch:"all", deps:"ruby, iptables", installed:true, action:"升级", group:"app"},
+      {name:"Bandix", raw:"bandix", purpose:"流量统计与设备限速", ver:"0.12.12 → 0.12.14", rawVer:"0.12.12-r2 → 0.12.14-r1", size:"3.8 MB", source:"Quartz 源", sig:"签名已验证", lic:"MIT", arch:"aarch64_cortex-a53", deps:"无", installed:true, action:"升级", group:"app"},
+      {name:"WireGuard", raw:"wireguard-tools", purpose:"轻量 VPN，内核支持", ver:"1.0.20260223", rawVer:"1.0.20260223-r1", size:"62 KB", source:"官方 OpenWrt 源", sig:"签名已验证", lic:"GPL-2.0", arch:"aarch64_cortex-a53", deps:"kmod-wireguard", installed:false, action:"安装", group:"app"},
+      {name:"Samba", raw:"samba4-server", purpose:"局域网文件共享（需外置存储）", ver:"4.21.4", rawVer:"4.21.4-r2", size:"8.6 MB", source:"官方 OpenWrt 源", sig:"签名已验证", lic:"GPL-3.0", arch:"aarch64_cortex-a53", deps:"libtirpc, libpopt", installed:false, action:"安装", group:"app"},
+      {name:"ath11k-firmware-wcn6855", raw:"ath11k-firmware-wcn6855", purpose:"Qualcomm 无线固件", ver:"20260221 → 20261019", rawVer:"20260221-r1 → 20261019-r3", size:"3.17 MB", source:"官方 OpenWrt 源", sig:"签名已验证", lic:"Proprietary", arch:"aarch64_cortex-a53", deps:"无", installed:true, action:"升级", group:"driver"},
+      {name:"mt7916-firmware", raw:"mt7916-firmware", purpose:"MediaTek 无线固件", ver:"20260221 → 20261019", rawVer:"20260221-r1 → 20261019-r3", size:"2.49 MB", source:"官方 OpenWrt 源", sig:"签名已验证", lic:"Proprietary", arch:"aarch64_cortex-a53", deps:"无", installed:true, action:"升级", group:"driver"}
+    ];
+  }
+
+  function pkgRow(p){
+    const sg = p.sig==="签名已验证";
+    return `<div class="listlink" data-act="pkg-detail" data-name="${esc(p.name)}" style="cursor:pointer">
+      <div class="l"><div class="pkg-ico">${esc(p.name[0])}</div><div style="min-width:0">
+        <div>${esc(p.name)}</div>
+        <div class="s">${esc(p.raw)} · ${esc(p.ver)} · ${esc(p.size)}</div>
+      </div></div>
+      <span class="pill ${sg?"ok":"warn"}">${sg?"已签名":"未验证"}</span>
+    </div>`;
+  }
+
+  function apps(){
+    if(state.packages==="apps"){
+      return `
+        ${appbar("应用",{sub:"4 个服务 · 63 个可更新",right:`<a data-act="pkg-audit" style="color:var(--accent);font-size:12px;font-weight:600">记录</a>`})}
+        <div class="tabs">
+          <button class="on" data-act="seg" data-v="apps">服务</button>
+          <button data-act="seg" data-v="upgradable">软件包</button>
+        </div>
+        <div class="muted" style="margin-bottom:10px">运行中的服务与启停；更新、安装、卸载在「软件包」。</div>
+        <div class="card" style="padding:0 14px">
+          ${serviceRow("Bandix","运行中 · 0.12.12 · 在线 3/4","ok")}
+          ${serviceRow("QuartzModem","运行中 · FM350-GL","ok")}
+          ${serviceRow("Tailscale","运行中 · 1.104.1","ok")}
+          ${serviceRow("OpenClash","已停用 · 0.46.080","off")}
+        </div>
+        <div class="muted">服务由软件包提供（如 Bandix ← bandix 0.12.12）。停止服务不会卸载软件包；卸载入口在包详情，并会说明依赖与配置残留。</div>`;
+    }
+    if(state.pkgScreen==="directory") return pkgDirectory();
+    if(state.pkgScreen==="system") return pkgSystem();
+    const list = pkgData();
+    const appsList = list.filter(p=>p.group==="app");
+    const drivers = list.filter(p=>p.group==="driver");
+    return `
+      ${appbar("软件包",{sub:"63 个可更新", right:`<a data-act="pkg-audit" style="color:var(--accent);font-size:12px;font-weight:600">记录</a>`})}
+      <div class="tabs">
+        <button data-act="seg" data-v="apps">服务</button>
+        <button class="on" data-act="seg" data-v="upgradable">软件包</button>
+      </div>
+      <div class="card">
+        <h3>安全更新 <span class="pill ok">非核心</span></h3>
+        <div style="font-size:16px;font-weight:650">34 个应用与工具可安全更新</div>
+        <div class="muted" style="margin-top:4px">29 个系统组件建议随固件升级，不进入默认批。</div>
+        <div class="muted" style="margin-top:8px">预计下载 12.4 MB · 需要重启服务 2 个 · 无需重启路由器</div>
+        <div class="btnrow"><button class="btn primary" data-act="pkg-preflight">升级可安全更新 (34)</button></div>
+        <div class="btnrow">
+          <button class="btn ghost" data-act="pkg-system">查看系统组件 (29)</button>
+          <button class="btn ghost" data-act="pkg-audit">操作记录</button>
+        </div>
+      </div>
+      ${pkgJobCard()}
+      <div class="grouphd"><b>应用与工具</b><span>34 个 · 默认勾选</span></div>
+      <div class="card" style="padding:0 14px">
+        ${appsList.map(p=>pkgRow(p)).join("")}
+      </div>
+      <div class="grouphd"><b>驱动与固件</b><span>18 个</span></div>
+      <div class="card" style="padding:0 14px">
+        ${drivers.map(p=>pkgRow(p)).join("")}
+      </div>
+      <div class="grouphd"><b>系统组件</b><span>29 个 · 建议随固件升级</span></div>
+      <div class="card">
+        <div class="muted">base-files、dnsmasq、hostapd、ubus、procd 等是系统运行的基础组件，与当前固件配套；在线升级可能导致断网或失联。</div>
+        <div class="btnrow">
+          <button class="btn" data-act="pkg-system">查看系统组件</button>
+          <button class="btn ghost" data-act="goto-fw">前往固件升级</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="listlink" data-act="pkg-directory" style="padding:2px 0;border:0;cursor:pointer">
+          <div class="l"><div class="pkg-ico">＋</div><div><div style="font-size:14px;font-weight:600">安装应用或软件包</div><div class="s">分类与别名搜索 · 来源与签名状态</div></div></div>
+          <span class="chev">${svg("i-chev",16)}</span>
+        </div>
+      </div>`;
+  }
+
+  function pkgDirectory(){
+    const list = pkgData().filter(p=>p.group==="app");
+    return `
+      ${appbar("应用目录",{back:true,right:`<span class="pill accent">${list.length} 个应用</span>`})}
+      <div class="muted" style="margin-bottom:8px">面向普通用户：按用途选应用，不暴露底层包表；高级软件包在更新中心底部。</div>
+      <div class="chips">
+        <span class="chip on">全部</span>
+        <span class="chip" data-act="pkg-cat">广告拦截与隐私</span>
+        <span class="chip" data-act="pkg-cat">远程访问与 VPN</span>
+        <span class="chip" data-act="pkg-cat">网络工具</span>
+        <span class="chip" data-act="pkg-cat">存储与共享</span>
+      </div>
+      <div class="card" style="padding:4px 14px">
+        ${list.map(p=>`
+          <div class="listlink" data-act="pkg-detail" data-name="${esc(p.name)}" style="cursor:pointer">
+            <div class="l"><div class="pkg-ico">${esc(p.name[0])}</div><div>
+              <div>${esc(p.name)} ${p.installed?'<span class="pill ok" style="margin-left:4px">已安装</span>':'<span class="pill accent" style="margin-left:4px">可安装</span>'}</div>
+              <div class="s">${esc(p.purpose)} · ${esc(p.size)}</div>
+            </div></div>
+            <span class="chev">${svg("i-chev",16)}</span>
+          </div>`).join("")}
+      </div>
+      <div class="card">
+        <div class="muted">搜索支持别名：「广告拦截」→ adguardhome / adblock-fast，「远程」→ tailscale / wireguard；原始包名精确搜索仍可用。第三方/未验证包会在确认页固定提示来源风险。</div>
+        <div class="btnrow"><button class="btn ghost" data-act="pkg-back">返回更新中心</button></div>
+      </div>`;
+  }
+
+  function pkgSystem(){
+    const rows = [
+      ["base-files","1954~3682a14 → 1954~b1088b5","系统基础文件"],
+      ["dnsmasq-full","2.93-r2 → 2.93-r4","DNS 与 DHCP"],
+      ["hostapd-common","2025.08.26-r6 → r9","无线接入点"],
+      ["dropbear","2024.86-r1 → r2","SSH 服务"],
+      ["ubus","2025.10-r1 → r2","系统总线"],
+      ["procd","2025.11-r3 → r4","进程与启动管理"]
+    ];
+    return `
+      ${appbar("系统组件",{back:true,right:`<span class="pill warn">只读</span>`})}
+      <div class="warnbox" style="margin-bottom:12px">${svg("i-alert",18)}<div>系统组件与当前固件版本配套使用。在线升级可能引发依赖冲突、断网或失联，建议通过<b>固件升级</b>获取这些更新。默认不勾选、不提供一键升级。</div></div>
+      <div class="card" style="padding:4px 14px">
+        ${rows.map(r=>`<div class="listlink">
+          <div class="l"><div class="pkg-ico">${esc(r[0][0].toUpperCase())}</div><div><div>${esc(r[0])}</div><div class="s">${esc(r[1])} · ${esc(r[2])}</div></div></div>
+          <span class="pill">随固件升级</span>
+        </div>`).join("")}
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" data-act="goto-fw">前往固件升级</button>
+        <button class="btn ghost" data-act="pkg-back">返回更新中心</button>
+      </div>
+      <div class="muted" style="margin-top:10px">若坚持操作核心组件，需进入风险页并二次确认；失败不自动回滚，请保持供电。</div>`;
+  }
+
+  function pkgJobCard(){
+    const j = state.pkgJob;
+    if(!j) return "";
+    const rows = [
+      {name:"AdGuard Home", st: j.phase===0 ? "下载中 63%" : "成功 · 已生效 · 服务正常", cls: j.phase===0?"":"ok"},
+      {name:"Tailscale", st: j.phase<1 ? "等待" : j.phase===1 ? "安装中 64%" : "成功 · 需重启服务后生效", cls: j.phase>=2?"warn":""},
+      {name:"OpenClash", st: j.done ? "失败 · 依赖冲突（libc 需 ≥ 2.0，源中为 1.9）" : (j.phase<2 ? "等待" : "校验中 82%"), cls: j.done?"err":""}
+    ];
+    const pct = j.done ? 100 : [35,68,92][j.phase];
+    return `<div class="card" style="${j.done?"border-color:rgba(255,176,46,.35)":"border-color:var(--chip-line)"}">
+      <h3>${j.done?"升级结果 · 任务已结束":"升级任务 · 串行队列"} <span class="pill ${j.done?"warn":"accent"}">${j.done?"2 成功 · 1 失败":`${j.phase+1}/3`}</span></h3>
+      ${j.done?"":`<div class="progress" style="margin:0 0 6px"><i style="width:${pct}%;background:var(--accent)"></i></div>`}
+      ${rows.map(r=>`<div class="jobrow">
+        <div><div>${esc(r.name)}</div><div class="js">${esc(r.st)}</div></div>
+        <span class="pill ${r.cls}">${r.cls==="ok"?"成功":r.cls==="warn"?"需重启":r.cls==="err"?"失败":""}</span>
+      </div>`).join("")}
+      ${j.done ? `
+        <div class="warnbox" style="margin-top:10px">${svg("i-alert",18)}<div>Tailscale 版本已更新，但服务尚未读回为新版本。重启服务后生效；若重启后仍异常，请查看原始日志。</div></div>
+        <div class="btnrow">
+          <button class="btn primary" data-act="pkg-restart-svc">重启服务（Tailscale）</button>
+          <button class="btn" data-act="pkg-retry-fail">重试失败项</button>
+        </div>
+        <div class="btnrow">
+          <button class="btn ghost" data-act="pkg-rawlog">查看原始日志</button>
+          <button class="btn ghost" data-act="pkg-job-close">关闭任务</button>
+        </div>` : `
+        <div class="muted" style="margin-top:8px">任务中已锁定其他升级/安装/卸载操作；取消剩余会在当前包完成后跳过等待项，不打断正在写入的包。</div>
+        <div class="btnrow"><button class="btn ghost" data-act="pkg-cancel-rest">取消剩余</button></div>
+      `}
+    </div>`;
+  }
+
+  function pkgPreflightSheet(){
+    openSheet(`
+      <h3>升级可安全更新</h3>
+      <p class="desc">将升级 34 个应用与工具，不包含系统核心组件。</p>
+      <div class="kv"><span class="k">下载大小</span><span class="v">12.4 MB</span></div>
+      <div class="kv"><span class="k">预计占用</span><span class="v">31.8 MB（剩余 42.6 MB）</span></div>
+      <div class="kv"><span class="k">需要重启服务</span><span class="v">2 个</span></div>
+      <div class="kv"><span class="k">需要重启路由器</span><span class="v">否</span></div>
+      <div class="kv"><span class="k">来源</span><span class="v">官方源 · 已签名</span></div>
+      <div class="warnbox" style="margin-top:10px">${svg("i-alert",18)}<div>升级期间网络可能短暂中断；若失联请等待 2 分钟，仍无法连接请改用有线网络重新打开 App。在线升级失败不自动回滚。</div></div>
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn primary" data-act="pkg-start">开始升级</button>
+      </div>`);
+  }
+
+  function pkgDetailSheet(name){
+    const p = pkgData().find(x=>x.name===name);
+    if(!p) return;
+    const sg = p.sig==="签名已验证";
+    openSheet(`
+      <h3>${esc(p.name)}</h3>
+      <p class="desc">${esc(p.raw)} · ${esc(p.purpose)}</p>
+      <div class="chips" style="justify-content:center">
+        <span class="pill ok">${esc(p.source)}</span>
+        <span class="pill ${sg?"ok":"warn"}">${esc(p.sig)}</span>
+        ${p.installed?'<span class="pill">已安装</span>':'<span class="pill accent">未安装</span>'}
+      </div>
+      <div class="kv"><span class="k">可用版本</span><span class="v">${esc(p.ver)}</span></div>
+      <div class="kv"><span class="k">完整版本串</span><span class="v" style="font-size:11.5px">${esc(p.rawVer)}</span></div>
+      <div class="kv"><span class="k">大小</span><span class="v">${esc(p.size)}</span></div>
+      <div class="kv"><span class="k">许可证</span><span class="v">${esc(p.lic)}</span></div>
+      <div class="kv"><span class="k">架构</span><span class="v">${esc(p.arch)}</span></div>
+      <div class="kv"><span class="k">依赖</span><span class="v">${esc(p.deps)}</span></div>
+      ${!sg?`<div class="warnbox" style="margin-top:10px">${svg("i-alert",18)}<div>来源未验证：来自 ${esc(p.source)}，非 OpenWrt 官方签名。仅在信任作者时安装或升级。</div></div>`:""}
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">关闭</button>
+        <button class="btn ${sg?"primary":"danger"}" data-act="pkg-detail-action" data-name="${esc(p.name)}">${esc(p.action)}</button>
+      </div>`);
+  }
+
+  function pkgAuditSheet(){
+    openSheet(`
+      <h3>操作记录</h3>
+      <p class="desc">含友好名 + 原始包名、版本旧 → 新、耗时与重启需求；批量任务作为父记录可展开。</p>
+      <div class="checkitem"><div class="ic" style="background:rgba(53,208,122,.14);color:var(--ok)">✓</div><div class="ct"><div class="t">Bandix · 升级</div><div class="s">bandix · 0.12.12 → 0.12.14 · 成功 · 4.2s · 无需重启 · 手动</div></div></div>
+      <div class="checkitem warn"><div class="ic">!</div><div class="ct"><div class="t">AdGuard Home · 升级</div><div class="s">adguardhome · 0.107.52 → 0.107.55 · 成功 · 需重启服务 · 批量（34 项中的 1 项）</div></div></div>
+      <div class="checkitem err"><div class="ic">×</div><div class="ct"><div class="t">OpenClash · 升级失败</div><div class="s">luci-app-openclash · 0.46.080 → 0.46.082 · 依赖冲突 · 可重试</div></div></div>
+      <div class="chips"><span class="chip on">全部</span><span class="chip">失败</span><span class="chip">升级</span><span class="chip">卸载</span></div>
+      <div class="btnrow"><button class="btn" data-act="close-sheet">关闭</button></div>`);
+  }
+
+  function startPkgJob(){
+    clearInterval(state.pkgTimer);
+    state.pkgJob = {phase:0, done:false};
+    state.pkgScreen = "center";
+    state.packages = "upgradable";
+    render(); body.scrollTop = 0;
+    state.pkgTimer = setInterval(()=>{
+      if(!state.pkgJob){ clearInterval(state.pkgTimer); return; }
+      if(state.pkgJob.phase < 2){ state.pkgJob.phase++; render(); }
+      else { state.pkgJob.done = true; clearInterval(state.pkgTimer); render(); toast("升级结束：2 项成功 · 1 项失败（演示）"); }
+    }, 900);
+  }
+
+  function serviceRow(name, sub, st){
+    return `<div class="listlink" data-act="service" data-name="${esc(name)}" style="cursor:pointer">
+      <div class="l"><span class="dot ${st==="off"?"off":""}"></span><div><div>${esc(name)}</div><div class="s">${esc(sub)}</div></div></div>
+      ${svg("i-chev",16)}
+    </div>`;
+  }
+
+  function diagnosticsScreen(){
+    return `
+      ${appbar("诊断中心",{back:true,right:`<button class="btn sm ghost" data-act="diag-run">重新体检</button>`})}
+      <div class="health warn" style="margin-bottom:12px">
+        <span class="dot warn"></span>
+        <div class="txt"><div class="t1">网络良好 · 1 项可优化</div><div class="t2">外网 IPv4 正常 · 双 5G 同信道需调整 · 检查于 ${esc(state.diagAt)}</div></div>
+        <span class="pill warn">1 项建议</span>
+      </div>
+      <div class="card">
+        <h3>体检结果 <span class="sub" style="font-weight:500">5 项通过 · 1 项建议</span></h3>
+        <div class="checkitem"><div class="ic">✓</div><div class="ct"><div class="t">局域网网关</div><div class="s">192.168.1.1 · 延迟 12 ms · 丢包 0%</div></div><span class="pill ok">正常</span></div>
+        <div class="checkitem"><div class="ic">✓</div><div class="ct"><div class="t">DNS 解析</div><div class="s">223.5.5.5 · A 23 ms · AAAA 31 ms</div></div><span class="pill ok">正常</span></div>
+        <div class="checkitem"><div class="ic">✓</div><div class="ct"><div class="t">外网 IPv4</div><div class="s">1.1.1.1 · 延迟 45 ms · 丢包 0% · 抖动 4 ms</div></div><span class="pill ok">正常</span></div>
+        <div class="checkitem warn"><div class="ic">!</div><div class="ct"><div class="t">外网 IPv6</div><div class="s">2400:3200::1 不可达 · 蜂窝未下发全局地址</div></div><span class="pill warn" data-act="diag-ipv6">查看原因</span></div>
+        <div class="checkitem warn"><div class="ic">!</div><div class="ct"><div class="t">Wi-Fi 信道</div><div class="s">radio0 与 radio2 均为 5 GHz 信道 36（80/160 MHz）</div></div><span class="pill accent" data-act="goto-wireless">去优化</span></div>
+        <div class="checkitem"><div class="ic">✓</div><div class="ct"><div class="t">系统状态</div><div class="s">负载 0.42 · 内存 58% · 温度 48°C · 存储剩余 42.6 MB</div></div><span class="pill ok">正常</span></div>
+      </div>
+      <div class="card">
+        <h3>常用工具</h3>
+        <div class="listlink" data-act="diag-ping" style="cursor:pointer"><div><div>Ping</div><div class="s">延迟 / 丢包 / 抖动摘要 + 原始输出</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+        <div class="listlink" data-act="diag-trace" style="cursor:pointer"><div><div>Traceroute</div><div class="s">逐跳耗时与超时</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+        <div class="listlink" data-act="diag-dns" style="cursor:pointer"><div><div>DNS 查询</div><div class="s">A / AAAA / CNAME 解析结果</div></div><span class="chev">${svg("i-chev",16)}</span></div>
+      </div>
+      <div class="card">
+        <h3>原始输出与历史</h3>
+        <div class="muted">Ping 1.1.1.1：4 发 4 收，平均 45 ms；单项失败不拖垮整体体检，可单独重试。</div>
+        <div class="btnrow">
+          <button class="btn" data-act="diag-copy">复制诊断报告</button>
+          <button class="btn ghost" data-act="diag-raw">查看原始输出</button>
+        </div>
+      </div>`;
+  }
+
+  function deviceScreen(){
+    const draft = state.fanDraft, saved = state.fanSaved;
+    const dirty = draft.profile!==saved.profile || draft.min!==saved.min;
+    const curve = draft.profile==="静音" ? "45°C → 30% · 65°C → 80% · 最低 30" : draft.profile==="均衡" ? "45°C → 40% · 70°C → 100% · 最低 40" : "40°C → 60% · 60°C → 100% · 最低 60";
+    return `
+      ${appbar("设备控制",{back:true,right:`<span class="pill ok">能力已匹配</span>`})}
+      <div class="card">
+        <h3>风扇控制 <span class="sub" style="font-weight:500">温度 48°C · 当前 62%</span></h3>
+        <div class="kv"><span class="k">当前策略</span><span class="v">${esc(saved.profile)} · 最低 ${saved.min}</span></div>
+        <div class="kv"><span class="k">读回</span><span class="v">62% · 48°C · 曲线生效</span></div>
+        <div class="chips" style="margin-top:10px">
+          ${[["静音",30],["均衡",40],["性能",60]].map(([p,m])=>`<span class="chip ${draft.profile===p?"on":""}" data-act="fan-profile" data-p="${p}" data-m="${m}">${p} · 最低 ${m}</span>`).join("")}
+        </div>
+        <div class="muted" style="margin-top:4px">预览：${curve}。最低转速联锁 ≥ 30：风扇起始/最大转速为 0 会被拒绝，避免停转过热。</div>
+        <div class="btnrow">
+          <button class="btn primary" data-act="device-review" ${dirty?"":"disabled"}>${dirty?"审阅并应用":"当前已应用"}</button>
+        </div>
+        <div class="muted" style="margin-top:8px">应用前展示旧 → 新 diff；写入后读回校验，8 秒（真实 90 秒）未确认或失败/超时自动恢复旧值。</div>
+      </div>
+      <div class="card">
+        <h3>CPU 频率 <span class="sub" style="font-weight:500">RK3568 · 4 核</span></h3>
+        <div class="kv"><span class="k">当前频率</span><span class="v">1.8 GHz</span></div>
+        <div class="kv"><span class="k">调频策略</span><span class="v">schedutil（建议）</span></div>
+        <div class="chips">
+          <span class="chip" data-act="cpu-preset">省电 1.0 GHz</span>
+          <span class="chip on" data-act="cpu-preset">均衡 1.8 GHz</span>
+          <span class="chip" data-act="cpu-preset">性能 2.0 GHz</span>
+        </div>
+        <div class="muted">预设通过受审阅配置写入并读回；机型不支持时隐藏并解释原因。</div>
+      </div>
+      <div class="card">
+        <h3>屏幕显示 <span class="sub" style="font-weight:500">本机型支持</span></h3>
+        <div class="kv"><span class="k">亮度</span><span class="v">自动 · 60%</span></div>
+        <div class="kv"><span class="k">自动锁屏</span><span class="v">30 秒</span></div>
+        <div class="kv"><span class="k">常亮</span><span class="v">关</span></div>
+      </div>`;
+  }
+
+  function firmwareScreen(){
+    const st = state.fwState;
+    return `
+      ${appbar("固件更新",{back:true,right:`<span class="pill ${st==="update"?"warn":st==="fail"?"err":"ok"}">${st==="update"?"有新版本":st==="fail"?"检查失败":"已是最新"}</span>`})}
+      <div class="card">
+        <h3>当前固件</h3>
+        <div class="kv"><span class="k">版本</span><span class="v">QuartzWrt v0.2.7</span></div>
+        <div class="kv"><span class="k">设备</span><span class="v">NL68K · RK3568</span></div>
+        <div class="kv"><span class="k">通道</span><span class="v">稳定版</span></div>
+        <div class="kv"><span class="k">检查源</span><span class="v">sources.quartzwrt.org 签名清单</span></div>
+        <div class="btnrow">
+          <button class="btn" data-act="fw-check">${st==="ok"?"检查更新":st==="update"?"重新检查":"重试检查"}</button>
+        </div>
+        ${st==="fail"?`<div class="warnbox" style="margin-top:10px">${svg("i-alert",18)}<div>检查失败：无法连接更新源（网络不可达或超时）。不会误报「已是最新」，可重试；不再依赖 GitHub API 限流。</div></div>`:""}
+      </div>
+      ${st==="ok"?`<div class="health"><span class="dot"></span><div class="txt"><div class="t1">已是最新 · v0.2.7</div><div class="t2">签名 OTA 清单校验通过 · 最近检查 刚刚</div></div></div>`:""}
+      ${st==="update"?`
+        <div class="card">
+          <h3>v0.2.8 · 稳定版 <span class="pill ok">签名已验证</span></h3>
+          <div class="muted" style="margin-bottom:8px">2026-12-16 发布 · 适用于 NL68K / SW799</div>
+          <div class="kv"><span class="k">大小</span><span class="v">42.3 MB</span></div>
+          <div class="kv"><span class="k">校验</span><span class="v">SHA-256 已签名匹配</span></div>
+          <div class="kv"><span class="k">升级方式</span><span class="v">sysupgrade · 保留配置</span></div>
+          <div class="kv"><span class="k">预计耗时</span><span class="v">3–5 分钟 · 重启 1 次</span></div>
+          <div class="muted" style="margin-top:8px">更新说明：修正 IPv6 默认路由续期；蜂窝页新增用量三本账；软件包更新增加系统组件保护。</div>
+          <div class="btnrow">
+            <button class="btn primary" data-act="fw-upgrade">升级并保留配置</button>
+            <button class="btn ghost" data-act="fw-later">稍后</button>
+          </div>
+          <div class="muted" style="margin-top:8px">升级期间会断网并自动重启；请保持供电。完成后会回归检查 WAN / 蜂窝 / 无线与设备身份。</div>
+        </div>`:""}
+      <div class="card">
+        <h3>升级后回归</h3>
+        <div class="muted">升级完成自动检查：固件版本、WAN/蜂窝连通、无线 SSID 数量、配置保留、设备证书指纹未变；异常时给排查步骤。</div>
+      </div>`;
+  }
+
+  function onboardingScreen(){
+    return `
+      ${appbar("首次连接",{back:true,right:`<span class="pill accent">本地优先</span>`})}
+      <div class="card">
+        <h3>连接你的 QuartzWrt 路由器</h3>
+        <div style="font-size:18px;font-weight:650;margin-bottom:6px">不用先注册账号</div>
+        <div class="muted">首次连接会验证路由器身份；确认后才保存配对，指纹变化将阻断并提示重新配对。</div>
+        <div style="margin-top:10px">
+          <div class="chkprep"><span>①</span><span><b>路由器已通电</b>，指示灯稳定常亮</span></div>
+          <div class="chkprep"><span>②</span><span>手机已连接家庭 Wi-Fi 或与路由器同一网络</span></div>
+          <div class="chkprep"><span>③</span><span>建议关闭省电模式，避免发现过程被中断</span></div>
+        </div>
+      </div>
+      <div class="grouphd"><b>发现的设备</b><span>1 台局域网 · 1 台远程</span></div>
+      <div class="card" style="padding:4px 14px">
+        <div class="listlink" data-act="onboard-pick" data-name="quartzwrt" data-addr="192.168.1.1 · 局域网" style="cursor:pointer">
+          <div class="l"><div class="pkg-ico">${svg("i-router",18)}</div><div><div>quartzwrt <span class="pill ok" style="margin-left:4px">推荐</span></div><div class="s">192.168.1.1 · 通过 mDNS 自动发现</div></div></div>
+          <span class="chev">${svg("i-chev",16)}</span>
+        </div>
+        <div class="listlink" data-act="onboard-pick" data-name="quartzwrt" data-addr="100.64.0.10:443 · 远程" style="cursor:pointer">
+          <div class="l"><div class="pkg-ico">${svg("i-router",18)}</div><div><div>quartzwrt · 远程 <span class="pill accent" style="margin-left:4px">Tailscale</span></div><div class="s">100.64.0.10:443 · 上次配对记录</div></div></div>
+          <span class="chev">${svg("i-chev",16)}</span>
+        </div>
+        <div class="listlink" data-act="onboard-manual" style="cursor:pointer">
+          <div class="l"><div class="pkg-ico">＋</div><div><div>手动输入地址</div><div class="s">IP 或域名 · 扫码在高级选项</div></div></div>
+          <span class="chev">${svg("i-chev",16)}</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>配对生命周期</h3>
+        <div class="muted">已在其他手机配对？可在路由器上生成一次性二维码（限时），新手机通过二维码加入，或使用本机已配对凭证；旧记录可命名、吊销、清理。无需登录云端账号。</div>
+      </div>`;
+  }
+
+  function deviceReviewSheet(){
+    const saved = state.fanSaved, draft = state.fanDraft;
+    openSheet(`
+      <h3>应用风扇设置？</h3>
+      <p class="desc">写入前已保存旧值快照；应用后读回硬件状态。</p>
+      <div class="reviewrow"><span>风扇策略</span><span style="white-space:nowrap"><span class="old">${esc(saved.profile)} · 最低 ${saved.min}</span><span style="margin:0 8px;color:var(--text-3)">→</span><span class="new">${esc(draft.profile)} · 最低 ${draft.min}</span></span></div>
+      <div class="warnbox" style="margin-top:10px">${svg("i-alert",18)}<div>8 秒（真实 90 秒）内未确认、写入失败或失联，将自动恢复旧值并读回确认。</div></div>
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn primary" data-act="device-apply">应用并读回</button>
+      </div>`);
+  }
+
+  function onboardPickSheet(name, addr){
+    openSheet(`
+      <h3>首次连接，将信任此路由器</h3>
+      <p class="desc">${esc(name)} · ${esc(addr)}</p>
+      <div class="chips" style="justify-content:center"><span class="pill accent">首次连接</span><span class="pill ok">本地验证</span></div>
+      <details class="fp"><summary>展开设备证书指纹</summary><code>SHA-256: 9F:4C:2A:…:A1:B2:3C:4D:…:E7:90<br>配对后本机记住该指纹；若变化将阻断并要求重新配对，不会静默信任。</code></details>
+      <div class="muted" style="margin:8px 0 6px">路由器管理密码（root）</div>
+      <input class="field" id="pairPwd" type="password" placeholder="用于首次验证身份" autocomplete="current-password">
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn primary" data-act="onboard-pair">配对并继续</button>
+      </div>
+      <div class="muted" style="margin-top:8px">配对成功后自动检查 WAN、固件版本与远程访问；失败会按阶段给原因并保留输入。</div>`);
+  }
+
+  function onboardManualSheet(){
+    openSheet(`
+      <h3>手动输入地址</h3>
+      <p class="desc">输入路由器的局域网 IP、域名或远程地址；支持扫码解析二维码。</p>
+      <input class="field" id="manualAddr" placeholder="例如 192.168.1.1 或 https://…" aria-label="路由器地址">
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn primary" data-act="onboard-manual-go">下一步</button>
+      </div>`);
+  }
+
+  function settings(){
+    const sess = state.session;
+    return `
+      ${appbar("设置",{sub:""})}
+      <div class="grouphd"><b>系统设置 · 路由器</b></div>
+      <div class="card" style="padding:0 14px">
+        <div class="listlink" style="align-items:flex-start">
+          <div class="l" style="align-items:flex-start"><span class="dot" style="margin-top:5px"></span>
+            <div><div>quartzwrt</div><div class="s">已配对 · 局域网 · a1b2c3d4 … 9f0e</div>
+              <div class="sess">配置会话 ${sessionChip()}</div>
+            </div>
+          </div>
+          <span style="color:var(--accent);font-size:12px" data-act="session">${sess==="expired"?"重新验证":"管理"}</span>
+        </div>
+        ${linkRow("远程管理","100.64.0.10:443 · Tailscale 运行中","goto-remote")}
+        ${linkRow("已配对设备","5 条记录 · 1 台在线","goto-paired")}
+        ${linkRow("添加路由器","按地址或局域网发现","goto-add")}
+      </div>
+      <div class="grouphd"><b>路由器系统</b></div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("系统","主机名、时间与日志","goto-system")}
+        ${linkRow("管理权","密码与 SSH","goto-admin")}
+        ${linkRow("启动项","开机自启与服务控制","goto-init")}
+        ${linkRow("挂载点","磁盘与交换分区","goto-mounts")}
+        ${linkRow("计划任务","定时执行命令","goto-cron")}
+        ${linkRow("LED 配置","指示灯与触发器","goto-led")}
+      </div>
+      <div class="grouphd"><b>设备</b></div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("设备控制","风扇曲线 · CPU 频率 · 屏幕显示","goto-device")}
+      </div>
+      <div class="grouphd"><b>诊断与维护</b></div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("诊断中心","一键体检 · Ping / DNS / 外网 / Wi-Fi","goto-diag")}
+        ${linkRow("固件","v0.2.7 · 签名 OTA 清单 · 点击检查更新","goto-fw")}
+        ${linkRow("首次连接引导","准备清单、发现列表与信任确认","goto-onboard")}
+        ${linkRow("重启路由器","","reboot")}
+        ${linkRow("重启服务…","","goto-svc")}
+        ${linkRow("配置记录","最近 0 条","goto-configlog")}
+      </div>
+      <div class="grouphd"><b>应用设置 · 本机</b></div>
+      <div class="card" style="padding:0 14px">
+        ${linkRow("应用更新","已是最新 · v0.11.0","goto-update")}
+        ${linkRow("外观","跟随系统 · 100% · 20px","goto-appearance")}
+        ${linkRow("语言","中文 / English","goto-lang")}
+      </div>
+      <div class="card">
+        <h3>关于</h3>
+        <div class="kv"><span class="k">应用版本</span><span class="v">0.11.0 (27)</span></div>
+        <div class="kv"><span class="k">API</span><span class="v">quartz-app-api v1</span></div>
+      </div>`;
+  }
+
+  function clientScreen(){
+    const c = clients.find(x=>x.mac===state.client) || clients[0];
+    const paused = !!state.paused[c.mac];
+    const lim = state.limits[c.mac];
+    return `
+      ${appbar("",{back:true,right:`<span class="pill ${paused?"warn":"ok"}"><span class="dot ${paused?"warn":""}"></span> ${paused?"已暂停":"在线"}</span>`})}
+      <div style="padding:2px 0 8px">
+        <div style="font-size:24px;font-weight:650">${esc(c.name)}</div>
+        <div class="muted" style="margin-top:4px">${c.ip} · ${c.mac}</div>
+        <div class="muted">接入 ${c.acc} · 最近 刚刚</div>
+      </div>
+      <div class="card">
+        <h3>流量 <span class="sub">1H / 1D / 1W / 1M</span></h3>
+        <div style="display:flex;gap:18px;align-items:flex-end">
+          <div style="min-width:0"><div class="muted">当前</div><div class="big" style="color:var(--accent);font-size:22px">${c.rx}</div><div class="muted">下行</div></div>
+          <div style="min-width:0"><div class="muted">当前</div><div class="big" style="font-size:22px">${c.tx}</div><div class="muted">上行</div></div>
+          <div style="margin-left:auto;text-align:right;white-space:nowrap"><div class="muted">累计</div><div class="v" style="font-family:var(--mono);font-size:15px">${c.total}</div><div class="muted">${c.pct} 份额</div></div>
+        </div>
+        <svg class="spark" viewBox="0 0 320 48" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,42 C16,42 20,16 40,14 C60,12 64,34 86,36 C108,38 112,20 134,18 C156,16 160,40 184,40 C208,40 212,26 236,24 C260,22 268,36 320,36 L320,48 L0,48 Z" fill="rgba(91,157,255,.13)"/>
+          <path d="M0,42 C16,42 20,16 40,14 C60,12 64,34 86,36 C108,38 112,20 134,18 C156,16 160,40 184,40 C208,40 212,26 236,24 C260,22 268,36 320,36" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>策略</h3>
+        <div class="kv"><span class="k">当前</span><span class="v">${paused?"暂停上网":lim?`限速 ${lim}`:"默认 · 不限速"}</span></div>
+        <div class="kv"><span class="k">白名单</span><span class="v">关</span></div>
+        <div class="btnrow">
+          <button class="btn ${paused?"":"danger"}" data-act="pause">${paused?"恢复上网":"暂停 1 小时"}</button>
+          <button class="btn" data-act="limit">限速…</button>
+        </div>
+        <div class="btnrow"><button class="btn ghost" data-act="whitelist">加入限速白名单</button></div>
+      </div>
+      <div class="card">
+        <h3>识别</h3>
+        <div class="kv"><span class="k">主机名</span><span class="v">${esc(c.name)}</span></div>
+        <div class="kv"><span class="k">MAC</span><span class="v">${c.mac}</span></div>
+        <div class="kv"><span class="k">厂商</span><span class="v">—（未识别）</span></div>
+      </div>`;
+  }
+
+  function configScreen(){
+    return `
+      ${appbar("DHCP 与 DNS",{back:true,right:`<span class="dot ${state.cache===state.draft?"":"warn"}"></span><span class="sub" style="margin-left:6px">${state.cache===state.draft?"已保存":"未保存"}</span>`})}
+      <div class="card">
+        <h3>DNS 与 DHCP（dnsmasq）</h3>
+        <div class="kv"><span class="k">域名</span><span class="v">lan</span></div>
+        <div class="kv"><span class="k">本地域</span><span class="v">/lan/</span></div>
+        <div class="kv"><span class="k">强制本地域名</span><span class="v">开</span></div>
+        <div class="kv"><span class="k">重绑定保护</span><span class="v">开</span></div>
+        <div style="padding:12px 0 4px">
+          <div class="muted" style="margin-bottom:6px">缓存大小</div>
+          <input class="field" id="cacheInput" value="${state.draft}" inputmode="numeric" aria-label="缓存大小">
+        </div>
+      </div>
+      <div class="card">
+        <h3>DHCP 服务器 · lan</h3>
+        <div class="kv"><span class="k">起始地址（末段）</span><span class="v">100</span></div>
+        <div class="kv"><span class="k">地址池大小</span><span class="v">150</span></div>
+        <div class="kv"><span class="k">租期</span><span class="v">12h</span></div>
+      </div>
+      <button class="btn primary" data-act="save-config" style="margin-top:4px">保存</button>
+      <div class="muted" style="margin-top:10px">保存后进入「审阅变更」；应用后 90 秒内需确认，否则自动回滚。</div>`;
+  }
+
+  function render(){
+    document.documentElement.dataset.theme = state.theme;
+    $("#themeBtn").innerHTML = state.theme==="dark" ? `<svg width="14" height="14"><use href="#i-moon"/></svg>` : `<svg width="14" height="14"><use href="#i-sun"/></svg>`;
+    if(state.screen==="wifi"){
+      body.innerHTML = state.wifiScreen==="radio" ? wifiRadio() : state.wifiScreen==="ssid" ? wifiSsid() : wifiList();
+    }
+    else if(state.screen==="cellLock") body.innerHTML = cellLockScreen();
+    else if(state.screen==="diag") body.innerHTML = diagnosticsScreen();
+    else if(state.screen==="device") body.innerHTML = deviceScreen();
+    else if(state.screen==="firmware") body.innerHTML = firmwareScreen();
+    else if(state.screen==="onboard") body.innerHTML = onboardingScreen();
+    else if(state.screen==="client") body.innerHTML = clientScreen();
+    else if(state.screen==="config") body.innerHTML = configScreen();
+    else {
+      body.innerHTML = state.tab==="home" ? home() : state.tab==="network" ? network() : state.tab==="cellular" ? cellular() : state.tab==="apps" ? apps() : settings();
+    }
+    const activeTab = state.screen==="wifi" ? "network"
+      : state.screen==="cellLock" ? "cellular"
+      : ["diag","device","firmware","onboard"].includes(state.screen) ? "settings"
+      : state.screen==="tabs" ? state.tab : null;
+    document.querySelectorAll("#tabbar button").forEach(b=>{
+      b.classList.toggle("on", b.dataset.tab===activeTab);
+    });
+    const ab = $("#applyBar");
+    document.querySelector(".screen").classList.toggle("applying", !!state.apply);
+    if(state.apply){
+      ab.classList.add("show");
+      body.style.paddingTop = "170px";
+      $("#applySec").textContent = state.apply.left;
+      const pct = (state.apply.left/8)*100;
+      $("#applyFill").style.transform = `scaleX(${pct/100})`;
+    } else { ab.classList.remove("show"); body.style.paddingTop = "0px"; }
+    body.classList.remove("in");
+    void body.offsetWidth;
+    body.classList.add("in");
+    const inp = $("#cacheInput");
+    if(inp){ inp.addEventListener("input", e=>{ state.draft = parseInt(e.target.value||"0",10)||0; }); }
+    const si = $("#wifiSsidInput");
+    if(si){ si.addEventListener("input", e=>{ if(state.wifiEdit) state.wifiEdit.data.name = e.target.value; refreshWifiSaveBar(); }); }
+    const ki = $("#wifiKeyInput");
+    if(ki){ ki.addEventListener("input", e=>{ if(state.wifiEdit) state.wifiEdit.data.key = e.target.value; refreshWifiSaveBar(); }); }
+  }
+  function refreshWifiSaveBar(){
+    const btn = document.querySelector('[data-act="wifi-save"]');
+    if(!btn) return;
+    const n = wifiChanges().length;
+    btn.disabled = !n;
+    btn.textContent = n ? `审阅 ${n} 项更改` : "保存";
+  }
+
+  function go(tab){ state.screen="tabs"; state.tab=tab; state.wifiScreen=null; state.wifiEdit=null; closeSheet(); render(); body.scrollTop=0; }
+  function openSheet(html){ sheetEl.innerHTML = `<div class="grab"></div>`+html; sheetWrap.classList.add("show"); sheetWrap.setAttribute("aria-hidden","false"); }
+  function closeSheet(){ sheetWrap.classList.remove("show"); sheetWrap.setAttribute("aria-hidden","true"); }
+  function reviewSheet(){
+    openSheet(`
+      <h3>审阅变更</h3>
+      <p class="desc">以下字段将写入路由器。</p>
+      <div class="reviewrow"><span>缓存大小</span><span style="white-space:nowrap"><span class="old">${state.cache}</span><span style="margin:0 8px;color:var(--text-3)">→</span><span class="new">${state.draft}</span></span></div>
+      <div class="muted" style="margin-top:10px">应用后 90 秒内需确认；未确认将自动回滚。</div>
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn primary" data-act="apply-config">继续</button>
+      </div>`);
+  }
+
+  function sessionSheet(){
+    const expired = state.session==="expired";
+    openSheet(`
+      <h3>配置会话</h3>
+      <p class="desc">${expired?"配置会话已过期。输入路由器管理密码即可重新验证，无需重新配对。":"配置会话有效，剩余约 11 小时 42 分。"}</p>
+      <div style="display:flex;justify-content:center;margin-bottom:12px">${sessionChip()}</div>
+      ${expired?`
+        <div class="muted" style="margin-bottom:6px">路由器管理密码</div>
+        <input class="field" id="pwdInput" type="password" placeholder="root 密码" autocomplete="current-password">
+        <div class="btnrow">
+          <button class="btn" data-act="close-sheet">取消</button>
+          <button class="btn primary" data-act="reauth">重新验证</button>
+        </div>`:`
+        <div class="btnrow">
+          <button class="btn" data-act="close-sheet">关闭</button>
+          <button class="btn danger" data-act="expire-session">模拟过期</button>
+        </div>`}`);
+  }
+
+  function pauseSheet(){
+    const c = clients.find(x=>x.mac===state.client)||clients[0];
+    const paused = !!state.paused[c.mac];
+    openSheet(`
+      <h3>${paused?"恢复上网":"暂停上网"}</h3>
+      <p class="desc">${paused?`恢复 ${esc(c.name)} 的网络访问。`:`暂停 ${esc(c.name)} 的互联网访问 1 小时；到期自动恢复，可随时提前恢复。`}</p>
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn ${paused?"primary":"danger"}" data-act="toggle-pause">${paused?"恢复":"暂停 1 小时"}</button>
+      </div>`);
+  }
+
+  function limitSheet(){
+    openSheet(`
+      <h3>限速</h3>
+      <p class="desc">对 ${esc((clients.find(x=>x.mac===state.client)||clients[0]).name)} 设置上下行上限；由 Bandix 执行。</p>
+      <div class="seg" style="margin-bottom:12px">
+        <button data-act="limit-set" data-v="1 Mbps">1 Mbps</button>
+        <button data-act="limit-set" data-v="5 Mbps">5 Mbps</button>
+        <button data-act="limit-set" data-v="10 Mbps">10 Mbps</button>
+        <button data-act="limit-set" data-v="不限">不限</button>
+      </div>
+      <div class="muted">当前：${state.limits[state.client]||"不限"}。完整规则（分时段/配额）在网页 Bandix 页。</div>
+      <div class="btnrow"><button class="btn" data-act="close-sheet">关闭</button></div>`);
+  }
+
+  function pkgSheet(group){
+    const names = {system:"系统组件（6 个）",driver:"驱动与固件（18 个）",app:"应用（38 个）"};
+    openSheet(`
+      <h3>升级${names[group]||"软件包"}</h3>
+      <p class="desc">${group==="system"?"系统组件升级可能重启相关服务；应用后将走 90 秒确认与回滚。":"升级期间请勿断电；失败会保留旧版本。"}</p>
+      <div class="warnbox">${svg("i-alert",18)}<div>这是演示流程：真实 App 会调用 <span style="font-family:var(--mono)">packages.upgrade</span>，并展示每个包的结果。</div></div>
+      <div class="btnrow">
+        <button class="btn" data-act="close-sheet">取消</button>
+        <button class="btn ${group==="system"?"danger":"primary"}" data-act="do-upgrade" data-group="${group}">确认升级</button>
+      </div>`);
+  }
+
+  function applyStart(kind="config"){
+    closeSheet();
+    state.apply = {left:8, kind};
+    body.scrollTop = 0;
+    render();
+    body.scrollTop = 0;
+    clearInterval(applyStart._t);
+    applyStart._t = setInterval(()=>{
+      if(!state.apply) return;
+      state.apply.left -= 1;
+      if(state.apply.left<=0){
+        clearInterval(applyStart._t);
+        const k = state.apply.kind;
+        state.apply = null;
+        if(k==="wifi"){
+          if(state.wifiBackup){ state.wifiRadios = state.wifiBackup; state.wifiBackup = null; }
+          syncWifiEdit();
+          render();
+          toast("已自动回滚无线设置");
+        } else if(k==="lock"){
+          state.cellLock = state.cellLockBackup || "auto";
+          state.cellLockBackup = null;
+          render();
+          toast("已自动回滚到自动选网");
+        } else if(k==="device"){
+          if(state.fanBackup){ state.fanSaved = {...state.fanBackup}; state.fanDraft = {...state.fanBackup}; state.fanBackup = null; }
+          render();
+          toast("已自动恢复旧风扇设置");
+        } else {
+          state.cache = 8000;
+          state.draft = 8000;
+          render();
+          toast("已自动回滚到 8000");
+        }
+      } else {
+        $("#applySec").textContent = state.apply.left;
+        $("#applyFill").style.transform = `scaleX(${state.apply.left/8})`;
+      }
+    },1000);
+  }
+
+  function handle(act, el){
+    switch(act){
+      case "back": {
+        if(state.apply){ toast("请先确认或回滚当前更改"); break; }
+        if(state.screen==="wifi"){
+          if(state.wifiScreen==="ssid"){ openRadioEdit(state.wifiEdit?.radioId || state.wifiRadios[0].id); break; }
+          if(state.wifiScreen==="radio"){ state.wifiEdit=null; state.wifiScreen="list"; state.wifiAdvOpen=false; render(); body.scrollTop=0; break; }
+          state.screen="tabs"; state.tab="network"; state.wifiScreen=null; state.wifiEdit=null; render(); break;
+        }
+        if(state.screen==="tabs" && state.tab==="apps" && state.pkgScreen!=="center"){ state.pkgScreen="center"; render(); body.scrollTop=0; break; }
+        if(["cellLock","diag","device","firmware","onboard"].includes(state.screen)){
+          const prev = state.screen;
+          state.screen="tabs"; state.tab = prev==="cellLock" ? "cellular" : "settings";
+          render(); body.scrollTop=0; break;
+        }
+        state.screen="tabs"; render(); break;
+      }
+      case "alert": state.alertOpen=false; render(); toast("已隐藏告警（演示）"); break;
+      case "goto-clients": go("network"); break;
+      case "goto-packages": state.tab="apps"; state.packages="upgradable"; state.pkgScreen="center"; state.screen="tabs"; render(); break;
+      case "goto-wireless":
+        state.screen="wifi"; state.wifiScreen="list"; state.wifiEdit=null; state.wifiAdvOpen=false; state.wifiBackup=null;
+        render(); body.scrollTop=0; break;
+      case "goto-settings": go("settings"); break;
+      case "reboot": toast("重启需二次确认（演示未执行）"); break;
+      case "client": state.client = el.dataset.mac; state.screen="client"; render(); break;
+      case "pause": pauseSheet(); break;
+      case "limit": limitSheet(); break;
+      case "toggle-pause": {
+        const mac = state.client;
+        state.paused[mac] = !state.paused[mac];
+        closeSheet(); render();
+        toast(state.paused[mac] ? "已暂停 1 小时（演示）" : "已恢复上网");
+        break;
+      }
+      case "limit-set": {
+        const v = el.dataset.v;
+        if(v==="不限") delete state.limits[state.client]; else state.limits[state.client]=v;
+        closeSheet(); render(); toast("限速已更新（演示）");
+        break;
+      }
+      case "whitelist": toast("已加入白名单（演示）"); break;
+      case "celltab": state.cellularTab = el.dataset.v; render(); body.scrollTop=0; break;
+      case "seg": state.packages = el.dataset.v; if(el.dataset.v==="upgradable") state.pkgScreen="center"; render(); break;
+      case "pkgseg": state.packages = el.dataset.v; render(); break;
+      case "upgrade-group": state.pkgGroup = el.dataset.group; pkgSheet(el.dataset.group); break;
+      case "do-upgrade": {
+        const g = el.dataset.group;
+        closeSheet();
+        toast("正在升级…（演示）");
+        setTimeout(()=>{ state.upgraded[g]=true; render(); toast("升级完成（演示）"); }, 1200);
+        break;
+      }
+      case "session": sessionSheet(); break;
+      case "expire-session": state.session="expired"; closeSheet(); render(); toast("已模拟会话过期"); break;
+      case "reauth": {
+        const inp = $("#pwdInput");
+        if(!inp || !inp.value){ toast("请输入密码"); return; }
+        state.session="valid"; closeSheet(); render(); toast("配置会话已恢复");
+        if(state.reauthReturn==="save"){ state.reauthReturn=null; reviewSheet(); }
+        break;
+      }
+      case "save-config": {
+        if(state.apply){ toast("请先确认或回滚当前更改"); break; }
+        const inp = $("#cacheInput");
+        if(inp) state.draft = parseInt(inp.value||"0",10)||0;
+        if(state.session==="expired"){ state.reauthReturn="save"; sessionSheet(); break; }
+        if(state.draft===state.cache){ toast("没有更改"); break; }
+        reviewSheet();
+        break;
+      }
+      case "apply-config": applyStart("config"); break;
+      case "rollback-now": {
+        clearInterval(applyStart._t);
+        const k = state.apply?.kind;
+        state.apply = null;
+        if(k==="wifi"){
+          if(state.wifiBackup){ state.wifiRadios = state.wifiBackup; state.wifiBackup = null; }
+          syncWifiEdit(); render(); toast("已立即回滚无线设置");
+        } else if(k==="lock"){
+          state.cellLock = state.cellLockBackup || "auto"; state.cellLockBackup = null;
+          render(); toast("已立即回滚到自动选网");
+        } else if(k==="device"){
+          if(state.fanBackup){ state.fanSaved = {...state.fanBackup}; state.fanDraft = {...state.fanBackup}; state.fanBackup = null; }
+          render(); toast("已恢复旧风扇设置");
+        } else {
+          state.cache=8000; state.draft=8000; render(); toast("已立即回滚");
+        }
+        break;
+      }
+      case "keep-now": {
+        clearInterval(applyStart._t);
+        const k = state.apply?.kind;
+        state.apply = null;
+        if(k==="wifi"){ state.wifiBackup = null; render(); toast("无线设置已保存"); }
+        else if(k==="lock"){ state.cellLockBackup = null; render(); toast("已保留：锁定 n78"); }
+        else if(k==="device"){ state.fanBackup = null; render(); toast("设备设置已生效并读回"); }
+        else { state.cache=state.draft; render(); toast("已保留更改"); }
+        break;
+      }
+      case "wifi-open-radio": openRadioEdit(el.dataset.id); break;
+      case "wifi-open-ssid": openSsidEdit(el.dataset.rid, el.dataset.sid); break;
+      case "wifi-adv": state.wifiAdvOpen = !state.wifiAdvOpen; render(); break;
+      case "wifi-scan": toast("信道分析需手动扫描（原型未接实时数据）"); break;
+      case "wifi-toggle-radio": if(state.apply){ toast("请先确认或回滚"); break; } state.wifiEdit.data.enabled = !state.wifiEdit.data.enabled; render(); break;
+      case "wifi-toggle-ssid": if(state.apply){ toast("请先确认或回滚"); break; } state.wifiEdit.data.enabled = !state.wifiEdit.data.enabled; render(); break;
+      case "wifi-toggle-hidden": state.wifiEdit.data.hidden = !state.wifiEdit.data.hidden; render(); break;
+      case "wifi-toggle-isolate": state.wifiEdit.data.isolate = !state.wifiEdit.data.isolate; render(); break;
+      case "wifi-toggle-wmm": state.wifiEdit.data.wmm = !state.wifiEdit.data.wmm; render(); break;
+      case "wifi-channel-sheet": if(state.apply){ toast("请先确认或回滚"); break; } wifiChannelSheet(); break;
+      case "wifi-width-sheet": if(state.apply){ toast("请先确认或回滚"); break; } wifiWidthSheet(); break;
+      case "wifi-enc-sheet": if(state.apply){ toast("请先确认或回滚"); break; } wifiEncSheet(); break;
+      case "wifi-tx-sheet": wifiSimpleSheet("发射功率", `${esc(state.wifiEdit.data.title)} · 自动由驱动按地区上限决定`, "wifi-set-field", [["自动","推荐 · 由驱动选择合适功率"],["低（10 dBm）","覆盖小，干扰少"],["中（17 dBm）","均衡"],["高（23 dBm）","覆盖更广"],["最大（30 dBm）","以硬件与地区上限为准"]], state.wifiEdit.data.tx); break;
+      case "wifi-country-sheet": wifiSimpleSheet("国家/地区", "会影响可用信道与最大发射功率，请按实际所在地选择。", "wifi-set-field", [["中国（CN）","推荐 · 当前所在地区"],["美国（US）",""],["欧洲（EU）",""],["日本（JP）",""],["澳大利亚（AU）",""]], state.wifiEdit.data.country); break;
+      case "wifi-density-sheet": wifiSimpleSheet("小区密度", "仅在 AP 密集环境调整；普通家庭保持默认。", "wifi-set-field", [["默认（0）","推荐"],["低（1）",""],["中（2）",""],["高（3）",""],["很高（4）",""]], state.wifiEdit.data.density); break;
+      case "wifi-distance-sheet": wifiSimpleSheet("距离", "仅远距离点对点调整；过大会增加空口等待并降低吞吐。", "wifi-set-field", [["未设置","推荐"],["室内 10 m",""],["室外 50 m",""],["室外 200 m",""]], state.wifiEdit.data.distance); break;
+      case "wifi-set-channel": {
+        state.wifiEdit.data.channel = el.dataset.v; closeSheet(); render(); break;
+      }
+      case "wifi-set-width": {
+        const w = el.dataset.v;
+        const band = state.wifiEdit.data.band;
+        const map = w==="20 MHz" ? "HE20" : w==="40 MHz" ? "HE40" : w==="80 MHz" ? "HE80" : "HE160";
+        state.wifiEdit.data.width = w;
+        state.wifiEdit.data.htmode = map;
+        closeSheet(); render(); break;
+      }
+      case "wifi-set-enc": {
+        state.wifiEdit.data.enc = el.dataset.v; closeSheet(); render(); break;
+      }
+      case "wifi-set-field": {
+        const map = {"自动":"tx","低（10 dBm）":"tx","中（17 dBm）":"tx","高（23 dBm）":"tx","最大（30 dBm）":"tx","中国（CN）":"country","美国（US）":"country","欧洲（EU）":"country","日本（JP）":"country","澳大利亚（AU）":"country","默认（0）":"density","低（1）":"density","中（2）":"density","高（3）":"density","很高（4）":"density","未设置":"distance","室内 10 m":"distance","室外 50 m":"distance","室外 200 m":"distance"};
+        const key = map[el.dataset.v];
+        if(key) state.wifiEdit.data[key] = el.dataset.v;
+        closeSheet(); render(); break;
+      }
+      case "wifi-save": {
+        if(state.apply){ toast("请先确认或回滚当前更改"); break; }
+        const e = state.wifiEdit; if(!e) break;
+        const si = $("#wifiSsidInput"); if(si && e.kind==="ssid") e.data.name = si.value.trim();
+        const ki = $("#wifiKeyInput"); if(ki && e.kind==="ssid") e.data.key = ki.value;
+        if(e.kind==="ssid"){
+          if(!e.data.name){ toast("请输入网络名称"); break; }
+          if(e.data.enc!=="none" && e.data.key.length<8){ toast("密码至少 8 位"); break; }
+        }
+        const changes = wifiChanges();
+        if(!changes.length){ toast("没有更改"); break; }
+        wifiReviewSheet(changes);
+        break;
+      }
+      case "wifi-apply": wifiApply(); break;
+      case "cell-usage": cellPlanSheet(); break;
+      case "cell-plan": {
+        const v = el.dataset.v;
+        state.cellPlan = v ? parseInt(v,10) : null;
+        closeSheet(); render(); toast(state.cellPlan ? `套餐设为 ${state.cellPlan} GB（本地估算）` : "已清除套餐上限");
+        break;
+      }
+      case "goto-cell-lock": state.screen="cellLock"; render(); body.scrollTop=0; break;
+      case "cell-lock-pick": cellLockSheet(el.dataset.v); break;
+      case "cell-lock-apply": {
+        closeSheet();
+        state.cellLockBackup = state.cellLock;
+        state.cellLock = "n78";
+        applyStart("lock");
+        break;
+      }
+      case "pkg-preflight": pkgPreflightSheet(); break;
+      case "pkg-start": closeSheet(); startPkgJob(); break;
+      case "pkg-system": state.pkgScreen="system"; render(); body.scrollTop=0; break;
+      case "pkg-directory": state.pkgScreen="directory"; render(); body.scrollTop=0; break;
+      case "pkg-back": state.pkgScreen="center"; render(); body.scrollTop=0; break;
+      case "pkg-detail": pkgDetailSheet(el.dataset.name); break;
+      case "pkg-detail-action": {
+        const nm = el.dataset.name;
+        closeSheet(); toast(`${nm} 已加入队列（演示：真实流程会进入串行任务并读回确认）`);
+        break;
+      }
+      case "pkg-audit": pkgAuditSheet(); break;
+      case "pkg-cat": toast("分类筛选（演示）"); break;
+      case "pkg-cancel-rest": toast("演示：取消剩余会在当前包完成后跳过等待项"); break;
+      case "pkg-restart-svc": toast("已重启服务并读回：Tailscale 1.106.0 运行正常"); break;
+      case "pkg-retry-fail": toast("已重试失败项（演示）"); break;
+      case "pkg-rawlog": openSheet(`
+        <h3>原始日志 · OpenClash</h3>
+        <p class="desc">仅按需展开，可复制；UI 默认给出人话原因。</p>
+        <code style="display:block;font-family:var(--mono);font-size:11.5px;line-height:1.7;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;color:var(--text-2)">ERROR: unsatisfied dependency: luci-app-openclash requires libc >= 2.0, available 1.9\napk: failed to install luci-app-openclash (exit code 1)</code>
+        <div class="btnrow">
+          <button class="btn" data-act="diag-copy">复制日志</button>
+          <button class="btn ghost" data-act="close-sheet">关闭</button>
+        </div>`); break;
+      case "pkg-job-close": clearInterval(state.pkgTimer); state.pkgJob=null; render(); toast("任务卡已关闭"); break;
+      case "goto-diag": state.screen="diag"; render(); body.scrollTop=0; break;
+      case "diag-run": state.diagAt="刚刚"; render(); toast("已重新体检（演示）"); break;
+      case "diag-ipv6": openSheet(`
+        <h3>外网 IPv6 不可达</h3>
+        <p class="desc">测试目标：2400:3200::1</p>
+        <div class="kv"><span class="k">蜂窝接口</span><span class="v">eth2 · 无全局 IPv6</span></div>
+        <div class="kv"><span class="k">原因</span><span class="v">运营商未下发前缀/RA</span></div>
+        <div class="muted" style="margin-top:8px">IPv6 未启用不影响 IPv4 上网。可在蜂窝 → 连接查看详情，或稍后重试。</div>
+        <div class="btnrow"><button class="btn" data-act="close-sheet">知道了</button></div>`); break;
+      case "diag-ping": openSheet(`
+        <h3>Ping 1.1.1.1</h3>
+        <p class="desc">4 发 4 收 · 平均 45 ms · 最小 41 ms · 最大 52 ms · 抖动 4 ms · 丢包 0%</p>
+        <code style="display:block;font-family:var(--mono);font-size:11.5px;line-height:1.7;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;color:var(--text-2)">64 bytes from 1.1.1.1: seq=0 time=41.2 ms\n64 bytes from 1.1.1.1: seq=1 time=45.8 ms\n64 bytes from 1.1.1.1: seq=2 time=52.1 ms\n64 bytes from 1.1.1.1: seq=3 time=43.0 ms</code>
+        <div class="btnrow"><button class="btn ghost" data-act="close-sheet">关闭</button></div>`); break;
+      case "diag-trace": openSheet(`
+        <h3>Traceroute 1.1.1.1</h3>
+        <p class="desc">最大 30 跳 · 摘要与原始输出一致。</p>
+        <code style="display:block;font-family:var(--mono);font-size:11.5px;line-height:1.7;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;color:var(--text-2)">1  192.168.1.1   0.8 ms\n2  10.11.0.1     12 ms\n3  1.1.1.1       44 ms</code>
+        <div class="btnrow"><button class="btn ghost" data-act="close-sheet">关闭</button></div>`); break;
+      case "diag-dns": openSheet(`
+        <h3>DNS 查询</h3>
+        <p class="desc">名称：www.qq.com · 服务器 223.5.5.5</p>
+        <div class="kv"><span class="k">A</span><span class="v">23 ms · 2 条</span></div>
+        <div class="kv"><span class="k">AAAA</span><span class="v">31 ms · 1 条</span></div>
+        <div class="muted" style="margin-top:8px">结果可复制；原始输出按需展开。</div>
+        <div class="btnrow"><button class="btn ghost" data-act="close-sheet">关闭</button></div>`); break;
+      case "diag-copy": toast("已复制（演示）"); break;
+      case "diag-raw": openSheet(`
+        <h3>原始输出</h3>
+        <p class="desc">体检 5 项通过 · 1 项建议 · 单项失败不拖垮整体。</p>
+        <code style="display:block;font-family:var(--mono);font-size:11.5px;line-height:1.7;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;color:var(--text-2)">gateway: 192.168.1.1 avg=12ms loss=0%\ndns: 223.5.5.5 A=23ms AAAA=31ms\nwan.v4: 1.1.1.1 avg=45ms loss=0% jitter=4ms\nwan.v6: unreachable\nwifi.channel: radio0=36 radio2=36 conflict\ntemp=48C mem=58% storage_free=42.6MB</code>
+        <div class="btnrow"><button class="btn ghost" data-act="close-sheet">关闭</button></div>`); break;
+      case "goto-device": state.screen="device"; render(); body.scrollTop=0; break;
+      case "fan-profile": state.fanDraft = {profile: el.dataset.p, min: parseInt(el.dataset.m,10)}; render(); break;
+      case "device-review": deviceReviewSheet(); break;
+      case "device-apply": {
+        closeSheet();
+        state.fanBackup = {...state.fanSaved};
+        state.fanSaved = {...state.fanDraft};
+        applyStart("device");
+        break;
+      }
+      case "cpu-preset": toast("CPU 预设需预检并审阅写入（演示）"); break;
+      case "goto-fw": state.screen="firmware"; render(); body.scrollTop=0; break;
+      case "fw-check": {
+        state.fwState = state.fwState==="ok" ? "update" : state.fwState==="update" ? "fail" : "ok";
+        render();
+        toast(state.fwState==="update" ? "发现新版本 v0.2.8（演示）" : state.fwState==="fail" ? "检查失败（演示）" : "已是最新（演示）");
+        break;
+      }
+      case "fw-later": toast("已稍后提醒"); break;
+      case "fw-upgrade": openSheet(`
+        <h3>升级到 v0.2.8？</h3>
+        <p class="desc">将下载并校验签名固件，保留配置；约 3–5 分钟，期间断网并自动重启 1 次。</p>
+        <div class="warnbox">${svg("i-alert",18)}<div>请保持供电。完成后自动回归检查 WAN / 蜂窝 / 无线与设备身份。</div></div>
+        <div class="btnrow">
+          <button class="btn" data-act="close-sheet">取消</button>
+          <button class="btn primary" data-act="fw-confirm">开始升级</button>
+        </div>`); break;
+      case "fw-confirm": closeSheet(); toast("已开始下载并校验 v0.2.8（演示，完成后自动重启）"); break;
+      case "goto-onboard": state.screen="onboard"; render(); body.scrollTop=0; break;
+      case "onboard-pick": onboardPickSheet(el.dataset.name, el.dataset.addr); break;
+      case "onboard-pair": {
+        const inp = $("#pairPwd");
+        if(!inp || !inp.value){ toast("请输入路由器管理密码"); break; }
+        closeSheet(); toast("已配对 · 正在检查 WAN/固件/远程（演示）");
+        break;
+      }
+      case "onboard-manual": onboardManualSheet(); break;
+      case "onboard-manual-go": {
+        const inp = $("#manualAddr");
+        if(!inp || !inp.value.trim()){ toast("请输入地址"); break; }
+        closeSheet(); toast("正在连接 " + inp.value.trim() + "（演示）");
+        break;
+      }
+      case "goto-dhcp": state.screen="config"; state.draft=state.cache; render(); break;
+      case "close-sheet": closeSheet(); break;
+      case "goto-paired": toast("已配对设备（示例）"); break;
+      case "goto-remote": toast("远程管理（示例）"); break;
+      default: toast("示例交互");
+    }
+  }
+
+  document.addEventListener("click", (e)=>{
+    const el = e.target.closest("[data-act]");
+    if(!el) return;
+    if(el.dataset.act==="close-sheet" || el.dataset.close==="1"){ closeSheet(); return; }
+    if(el.dataset.act==="back" && state.apply){ toast("请先确认或回滚"); return; }
+    handle(el.dataset.act, el);
+  });
+  $("#tabbar").addEventListener("click",(e)=>{
+    const b = e.target.closest("button[data-tab]");
+    if(!b) return;
+    if(state.apply){ toast("请先确认或回滚当前更改"); return; }
+    go(b.dataset.tab);
+  });
+  $("#themeBtn").addEventListener("click",()=>{ state.theme = state.theme==="dark"?"light":"dark"; render(); });
+  $("#rollbackNow").addEventListener("click",()=>handle("rollback-now",null));
+  $("#keepNow").addEventListener("click",()=>handle("keep-now",null));
+  sheetWrap.addEventListener("click",(e)=>{ if(e.target.dataset.close==="1") closeSheet(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -96,7 +96,7 @@ class _DeviceSelectPageState extends ConsumerState<DeviceSelectPage> {
 
 // ============================================================ 局域网
 
-enum _ProbeState { online, offline, needRepair }
+enum _ProbeState { online, offline, needRepair, unknown }
 
 class _LanTab extends ConsumerStatefulWidget {
   const _LanTab({super.key, required this.active});
@@ -165,9 +165,11 @@ class _LanTabState extends ConsumerState<_LanTab> {
         if (e.code == 'bad_certificate' || e.code == 'fingerprint_mismatch') {
           return _ProbeState.needRepair;
         }
-        return _ProbeState.offline;
+        // 有明确 TLS/协议回应但 info 失败：可达性未知，不要判「离线」。
+        return _ProbeState.unknown;
       } catch (_) {
-        return _ProbeState.offline;
+        // 超时/DNS/连接被拒等传输层失败：显示「未知」，点击仍可尝试进入。
+        return _ProbeState.unknown;
       }
     }
 
@@ -185,7 +187,11 @@ class _LanTabState extends ConsumerState<_LanTab> {
     final local = await attempt(
       () => probeEndpoint(r, host: r.host, port: r.port),
     );
-    if (local != _ProbeState.offline || !r.hasRemote) return local;
+    if (local == _ProbeState.online ||
+        local == _ProbeState.needRepair ||
+        !r.hasRemote) {
+      return local;
+    }
     return attempt(
       () => probeEndpoint(
         r,
@@ -329,6 +335,26 @@ class _LanTabState extends ConsumerState<_LanTab> {
     return false;
   }
 
+  Widget _prepRow(String text, QuartzTokens t) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: QzIcon(QzIcons.check, size: 15, color: t.ok),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+          ),
+        ),
+      ],
+    ),
+  );
+
   String _pairedSubtitle(PairedRouter r, AppL10n l10n) {
     final where = r.remoteOnly
         ? '${l10n.devicesRemote} · ${r.remoteHost ?? r.host}'
@@ -351,6 +377,35 @@ class _LanTabState extends ConsumerState<_LanTab> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          if (paired.isEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.discoverWelcomeTitle,
+                    style: QuartzType.heroTitle.copyWith(color: t.text),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.discoverWelcomeBody,
+                    style: QuartzType.sub.copyWith(color: t.muted, height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+            QuartzCard(
+              title: l10n.discoverPrepTitle,
+              child: Column(
+                children: [
+                  _prepRow(l10n.discoverPrepRouter, t),
+                  _prepRow(l10n.discoverPrepNetwork, t),
+                  _prepRow(l10n.discoverPrepBattery, t),
+                ],
+              ),
+            ),
+          ],
           QzSectionLabel(l10n.myDevices),
           if (paired.isEmpty)
             QzEmpty(l10n.deviceNoPaired)
@@ -360,7 +415,7 @@ class _LanTabState extends ConsumerState<_LanTab> {
                 for (final (i, r) in paired.indexed)
                   Builder(
                     builder: (context) {
-                      final state = _status[r.id] ?? _ProbeState.offline;
+                      final state = _status[r.id] ?? _ProbeState.unknown;
                       final isActive = r.id == active?.id;
                       return QzListRow(
                         first: i == 0,
@@ -385,11 +440,7 @@ class _LanTabState extends ConsumerState<_LanTab> {
                                   color: t.warn,
                                 ),
                               )
-                            : _statusTrail(
-                                context,
-                                state == _ProbeState.online,
-                                l10n,
-                              ),
+                            : _statusTrail(context, state, l10n),
                         onTap: state == _ProbeState.needRepair
                             ? () => _rePair(r)
                             : () => _open(r),
@@ -429,10 +480,10 @@ class _LanTabState extends ConsumerState<_LanTab> {
                     ].where((s) => s.isNotEmpty).join(' · '),
                     chip: d.verifiable
                         ? l10n.badgeVerifiable
-                        : l10n.badgeUnverified,
+                        : l10n.pairFirstTime,
                     chipKind: d.verifiable
                         ? QzChipKind.native
-                        : QzChipKind.warn,
+                        : QzChipKind.generic,
                     trailing: Text(
                       '${d.host}:${d.port}',
                       style: QuartzType.caption.copyWith(color: t.faint),
@@ -481,8 +532,15 @@ class _LanTabState extends ConsumerState<_LanTab> {
     );
   }
 
-  Widget _statusTrail(BuildContext context, bool online, AppL10n l10n) {
+  Widget _statusTrail(BuildContext context, _ProbeState state, AppL10n l10n) {
     final t = QuartzTokens.of(context);
+    final online = state == _ProbeState.online;
+    final label = switch (state) {
+      _ProbeState.online => l10n.onlineLabel,
+      _ProbeState.offline => l10n.offlineLabel,
+      _ProbeState.needRepair => l10n.remoteNeedRepair,
+      _ProbeState.unknown => l10n.probeUnknown,
+    };
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -491,7 +549,7 @@ class _LanTabState extends ConsumerState<_LanTab> {
           margin: const EdgeInsets.only(right: 4),
         ),
         Text(
-          online ? l10n.onlineLabel : l10n.offlineLabel,
+          label,
           style: QuartzType.caption.copyWith(color: online ? t.ok : t.faint),
         ),
       ],
@@ -1143,6 +1201,7 @@ class _RemoteTabState extends ConsumerState<_RemoteTab> {
           line(l10n.remoteCheck1),
           line(l10n.remoteCheck2),
           line(l10n.remoteCheck3),
+          line(l10n.remoteCheck4),
         ],
       ),
     );

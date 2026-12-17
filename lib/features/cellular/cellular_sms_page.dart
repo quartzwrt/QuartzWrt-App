@@ -3,6 +3,7 @@
 //
 // 隐私纪律（设计稿 §5.1）：消息只在内存态，退出即清；不落盘、不上传。
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/cellular.dart';
@@ -10,6 +11,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/quartz.dart';
 import 'qmodem_client.dart';
+import 'sms_otp.dart';
 
 class CellularSmsPage extends ConsumerStatefulWidget {
   const CellularSmsPage({super.key, required this.section});
@@ -265,6 +267,37 @@ class _CellularSmsPageState extends ConsumerState<CellularSmsPage> {
                 ),
               ),
             ),
+            if (extractOtpCode(m.content) case final code?) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.cellularSmsOtpDetected(code),
+                      style: QuartzType.caption.copyWith(
+                        color: t.accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  QzButton(
+                    label: l10n.cellularSmsCopyCode,
+                    kind: QzButtonKind.plain,
+                    size: QzButtonSize.small,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: code));
+                      if (mounted) {
+                        showQzToast(
+                          context,
+                          l10n.cellularSmsCodeCopied,
+                          kind: QzToastKind.ok,
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             Row(
               children: [

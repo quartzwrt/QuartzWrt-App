@@ -637,35 +637,45 @@ class QzSegmented<T> extends StatelessWidget {
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: t.segTrack,
-          borderRadius: BorderRadius.circular(QuartzRadii.sm + 1),
+          borderRadius: BorderRadius.circular(QuartzRadii.md),
+          border: Border.all(color: t.border),
         ),
         child: Row(
           children: [
             for (final (i, v) in values.indexed) ...[
-              if (i > 0) const SizedBox(width: 2),
+              if (i > 0) const SizedBox(width: 6),
               Expanded(
                 child: QzPressable(
                   onTap: () => onChanged(v),
-                  borderRadius: BorderRadius.circular(7),
+                  borderRadius: BorderRadius.circular(QuartzRadii.sm + 1),
                   selected: v == selected,
                   child: AnimatedContainer(
                     duration: QuartzMotion.fast,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 7,
+                      horizontal: 4,
+                    ),
                     decoration: v == selected
                         ? BoxDecoration(
-                            color: t.raised,
-                            borderRadius: BorderRadius.circular(7),
+                            color: t.panel,
+                            borderRadius: BorderRadius.circular(
+                              QuartzRadii.sm + 1,
+                            ),
+                            border: Border.all(color: t.border),
                             boxShadow: const [QuartzEffects.segShadow],
                           )
                         : null,
-                    child: Text(
-                      labelOf(v),
-                      textAlign: TextAlign.center,
-                      style: QuartzType.sub.copyWith(
-                        color: v == selected ? t.text : t.muted,
-                        fontWeight: v == selected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        labelOf(v),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: QuartzType.sub.copyWith(
+                          color: v == selected ? t.text : t.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -1118,51 +1128,13 @@ class QzTabs<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = QuartzTokens.of(context);
-    return Container(
+    // 对齐网页原型 .tabs：圆角轨道 + 选中胶囊（非下划线页签）。
+    return QzSegmented<T>(
+      values: values,
+      selected: selected,
+      labelOf: labelOf,
+      onChanged: onChanged,
       margin: margin,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.border)),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final v in values)
-              QzPressable(
-                onTap: () => onChanged(v),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(4),
-                ),
-                selected: v == selected,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 7, 12, 6),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: v == selected ? t.accent : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  child: Text(
-                    labelOf(v),
-                    style: QuartzType.body.copyWith(
-                      fontSize: 13.5,
-                      color: v == selected ? t.text : t.muted,
-                      fontWeight: v == selected
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -119,7 +119,7 @@ class NetworkOverviewCard extends StatelessWidget {
     ].join(' · ');
     final wanSub = up
         ? [
-            mode,
+            snapshot.wanCellular ? ifname : mode,
             ip4.isEmpty ? '' : maskIp(ip4),
           ].where((x) => x.isNotEmpty).join(' · ')
         : l10n.networkTopoNoUplink;
@@ -153,7 +153,12 @@ class NetworkOverviewCard extends StatelessWidget {
           Center(
             child: node(
               icon: QzIcons.navCellular,
-              title: ifname.isEmpty ? 'WAN' : 'WAN · $ifname',
+              title: snapshot.wanCellular
+                  ? [
+                      l10n.networkPrimaryUplink,
+                      mode,
+                    ].where((x) => x.isNotEmpty).join(' · ')
+                  : (ifname.isEmpty ? 'WAN' : 'WAN · $ifname'),
               subtitle: wanSub,
               hot: up,
               bad: !up,

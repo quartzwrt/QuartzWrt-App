@@ -453,7 +453,7 @@ class _CellularAtPageState extends ConsumerState<CellularAtPage> {
     setState(() => _sending = false);
     _append(
       r.ok
-          ? (res.isNotEmpty ? res : l10n.actionDone)
+          ? (res.isNotEmpty ? res : l10n.cellularAtNoResponse)
           : '! ${l10n.actionFailed(r.message)}',
     );
   }

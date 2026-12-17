@@ -131,4 +131,17 @@ void main() {
       expect(blank.hasRemote, isFalse);
     },
   );
+
+  test('rename updates display name only', () async {
+    SharedPreferences.setMockInitialValues({});
+    final reg = RouterRegistry(await SharedPreferences.getInstance());
+    await reg.upsert(_r('dev1'));
+    await reg.rename('dev1', '  客厅主路由  ');
+    expect(reg.byId('dev1')!.name, '客厅主路由');
+    expect(reg.byId('dev1')!.host, '127.0.0.100');
+    expect(reg.byId('dev1')!.fingerprint, '64' * 32);
+    await reg.rename('dev1', '   ');
+    expect(reg.byId('dev1')!.name, '客厅主路由');
+    expect(PairedRouter.fromJson(reg.byId('dev1')!.toJson())!.name, '客厅主路由');
+  });
 }

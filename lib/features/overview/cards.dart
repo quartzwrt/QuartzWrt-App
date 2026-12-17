@@ -11,6 +11,7 @@ import '../../widgets/quartz.dart';
 import '../../widgets/sparkline.dart';
 import '../bandix/bandix_format.dart';
 import '../cellular/cellular_display.dart';
+import '../service_names.dart';
 
 class HeroCard extends StatelessWidget {
   const HeroCard({
@@ -43,10 +44,10 @@ class HeroCard extends StatelessWidget {
     final wan = snapshot?.wan ?? const <String, dynamic>{};
     final up = wan['up'] == true;
     final ip = (wan['ipv4'] as String?) ?? '';
-    final ifname = (wan['ifname'] as String?) ?? '';
     final mode = snapshot?.cellular?.modems.firstOrNull?.networkMode ?? '';
-    // 蜂窝就是主上行时，Hero 明确写 Uplink · 5G SA；以太网 WAN 仍写 WAN。
-    final uplinkLabel = ifname.startsWith('wwan')
+    // 主上行只看 Snapshot.uplinkKind（eth2/RNDIS 蜂窝同样成立）；以太网 WAN 仍写 WAN。
+    final cellularUplink = snapshot?.uplinkKind == UplinkKind.cellular;
+    final uplinkLabel = cellularUplink
         ? '${l10n.heroUplink}${mode.isEmpty ? '' : ' · $mode'}'
         : 'WAN';
 
@@ -382,8 +383,11 @@ Widget networkCard(BuildContext context, Snapshot s) {
     showLabel: l10n.ipClickToReveal,
     hideLabel: l10n.ipClickToHide,
   );
+  final s0 = s.uplinkKind == UplinkKind.cellular
+      ? '${l10n.networkTitle} · ${l10n.networkPrimaryUplink}'
+      : l10n.networkCardTitle;
   return QuartzCard(
-    title: l10n.networkCardTitle,
+    title: s0,
     trailing: QzHeaderAction(
       label: '${l10n.bandixTrafficTitle} →',
       onTap: () => context.push('/apps/bandix'),
@@ -825,21 +829,6 @@ String _seenText(AppL10n l10n, int lastSeen) {
   };
 }
 
-String _prettyService(String id) {
-  const names = {
-    'openclash': 'OpenClash',
-    'qmodem': 'QuartzModem',
-    'bandix': 'Bandix',
-    'dockerd': 'Docker',
-    'tailscale': 'Tailscale',
-    'quartz_daemon': 'Quartz daemon',
-  };
-  return names[id] ??
-      (id.isEmpty
-          ? id
-          : id[0].toUpperCase() + id.substring(1).replaceAll('_', ' '));
-}
-
 Widget appsCard(
   BuildContext context,
   Snapshot s, {
@@ -878,7 +867,7 @@ Widget appsCard(
             StatusDot(dot, margin: const EdgeInsets.only(right: 7)),
             Expanded(
               child: Text(
-                _prettyService(e.$1),
+                serviceDisplayName(e.$1),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: QuartzType.bodyStrong.copyWith(

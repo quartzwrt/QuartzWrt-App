@@ -199,6 +199,12 @@ abstract class AppL10n {
   /// **'Done'**
   String get actionDone;
 
+  /// No description provided for @cellularAtNoResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The modem returned no output (busy, or the command has no echo)'**
+  String get cellularAtNoResponse;
+
   /// No description provided for @actionFailed.
   ///
   /// In en, this message translates to:
@@ -1308,6 +1314,18 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Running'**
   String get appDetailStatusRunning;
+
+  /// No description provided for @appDetailStateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get appDetailStateLabel;
+
+  /// No description provided for @probeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get probeUnknown;
 
   /// No description provided for @coreLabel.
   ///
@@ -3532,13 +3550,13 @@ abstract class AppL10n {
   /// No description provided for @cellularLockbandHint.
   ///
   /// In en, this message translates to:
-  /// **'Band lock uses vendor-specific parameters; locking a wrong band can drop the link. v1 only offers \"unlock\" — use the web UI for full locking.'**
+  /// **'Locking triggers a modem re-scan. Changes are read back and must be confirmed within 90 seconds, otherwise they roll back automatically (also on cellular health-check failure).'**
   String get cellularLockbandHint;
 
   /// No description provided for @cellularLockbandUnlock.
   ///
   /// In en, this message translates to:
-  /// **'Unlock bands'**
+  /// **'Unlock this group'**
   String get cellularLockbandUnlock;
 
   /// No description provided for @cellularAdvanced.
@@ -5161,6 +5179,54 @@ abstract class AppL10n {
   /// **'Configuration session unavailable. Sign in to the router again to enable configuration.'**
   String get configSessionUnavailable;
 
+  /// No description provided for @configSessionExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration session expired'**
+  String get configSessionExpiredTitle;
+
+  /// No description provided for @configSessionExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the router admin password to revalidate. Pairing and the app token are kept.'**
+  String get configSessionExpiredBody;
+
+  /// No description provided for @configSessionReauth.
+  ///
+  /// In en, this message translates to:
+  /// **'Revalidate'**
+  String get configSessionReauth;
+
+  /// No description provided for @configSessionReauthed.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration session restored'**
+  String get configSessionReauthed;
+
+  /// No description provided for @configSessionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration session'**
+  String get configSessionLabel;
+
+  /// No description provided for @configSessionManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check status and revalidate'**
+  String get configSessionManage;
+
+  /// No description provided for @configSessionValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration session is valid'**
+  String get configSessionValid;
+
+  /// No description provided for @configSessionUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This firmware does not support session checks'**
+  String get configSessionUnsupported;
+
   /// No description provided for @configForbidden.
   ///
   /// In en, this message translates to:
@@ -6462,6 +6528,2368 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'URL copied.'**
   String get fwUpdateUrlCopied;
+
+  /// No description provided for @wifiSummaryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{radios} radios · {ssids} networks'**
+  String wifiSummaryCount(int radios, int ssids);
+
+  /// No description provided for @wifiSummaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a radio to view or edit it. Changes are reviewed first and can be rolled back within 90 seconds after applying.'**
+  String get wifiSummaryHint;
+
+  /// No description provided for @wifiRadiosSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Radios'**
+  String get wifiRadiosSection;
+
+  /// No description provided for @wifiConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel conflict detected'**
+  String get wifiConflictTitle;
+
+  /// No description provided for @wifiConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two radios on the same band use the same channel ({detail}), which may interfere with each other. Pick a different channel or Auto.'**
+  String wifiConflictBody(String detail);
+
+  /// No description provided for @wifiConflictWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Same channel as {other}'**
+  String wifiConflictWith(String other);
+
+  /// No description provided for @wifiDisabledTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get wifiDisabledTag;
+
+  /// No description provided for @wifiNoIfaces.
+  ///
+  /// In en, this message translates to:
+  /// **'No network on this radio yet.'**
+  String get wifiNoIfaces;
+
+  /// No description provided for @wifiChannelAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get wifiChannelAuto;
+
+  /// No description provided for @wifiWidthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel width'**
+  String get wifiWidthTitle;
+
+  /// No description provided for @wifiWidthValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{mhz} MHz'**
+  String wifiWidthValue(String mhz);
+
+  /// No description provided for @wifiDfsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'DFS channel (52–144): radar detection may force a channel switch and cause a brief wait.'**
+  String get wifiDfsNote;
+
+  /// No description provided for @wifiRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get wifiRecommended;
+
+  /// No description provided for @wifiAdvancedOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced options'**
+  String get wifiAdvancedOptions;
+
+  /// No description provided for @wifiAdvancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'TX power, country/region, cell density and distance'**
+  String get wifiAdvancedHint;
+
+  /// No description provided for @wifiTxPower.
+  ///
+  /// In en, this message translates to:
+  /// **'TX power'**
+  String get wifiTxPower;
+
+  /// No description provided for @wifiTxPowerAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set (driver default)'**
+  String get wifiTxPowerAuto;
+
+  /// No description provided for @wifiTxPowerDbm.
+  ///
+  /// In en, this message translates to:
+  /// **'{v} dBm'**
+  String wifiTxPowerDbm(int v);
+
+  /// No description provided for @wifiCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country / region'**
+  String get wifiCountry;
+
+  /// No description provided for @wifiCountryCN.
+  ///
+  /// In en, this message translates to:
+  /// **'China (CN)'**
+  String get wifiCountryCN;
+
+  /// No description provided for @wifiCountryUS.
+  ///
+  /// In en, this message translates to:
+  /// **'United States (US)'**
+  String get wifiCountryUS;
+
+  /// No description provided for @wifiCountryDE.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany (DE)'**
+  String get wifiCountryDE;
+
+  /// No description provided for @wifiCountryJP.
+  ///
+  /// In en, this message translates to:
+  /// **'Japan (JP)'**
+  String get wifiCountryJP;
+
+  /// No description provided for @wifiCountryAU.
+  ///
+  /// In en, this message translates to:
+  /// **'Australia (AU)'**
+  String get wifiCountryAU;
+
+  /// No description provided for @wifiCountryGB.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom (GB)'**
+  String get wifiCountryGB;
+
+  /// No description provided for @wifiCellDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell density'**
+  String get wifiCellDensity;
+
+  /// No description provided for @wifiDensityDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get wifiDensityDefault;
+
+  /// No description provided for @wifiDensityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get wifiDensityLow;
+
+  /// No description provided for @wifiDensityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get wifiDensityMedium;
+
+  /// No description provided for @wifiDensityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get wifiDensityHigh;
+
+  /// No description provided for @wifiDensityVeryHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Very high'**
+  String get wifiDensityVeryHigh;
+
+  /// No description provided for @wifiDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (m)'**
+  String get wifiDistance;
+
+  /// No description provided for @wifiDistanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional; only for long-range point-to-point links'**
+  String get wifiDistanceHint;
+
+  /// No description provided for @wifiDistanceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance must be an integer between 0 and 100000.'**
+  String get wifiDistanceInvalid;
+
+  /// No description provided for @wifiSaveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Review {n} changes'**
+  String wifiSaveCount(int n);
+
+  /// No description provided for @wifiDisableWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning this radio off disconnects every network on it. Changes roll back automatically unless confirmed within 90 seconds.'**
+  String get wifiDisableWarning;
+
+  /// No description provided for @wifiBasicSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic settings'**
+  String get wifiBasicSection;
+
+  /// No description provided for @wifiRadioEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable this radio'**
+  String get wifiRadioEnabled;
+
+  /// No description provided for @wifiSsidSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Networks (SSID)'**
+  String get wifiSsidSection;
+
+  /// No description provided for @wifiSsidEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit network'**
+  String get wifiSsidEditTitle;
+
+  /// No description provided for @wifiSsidNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1–32 bytes; Chinese supported; no control characters'**
+  String get wifiSsidNameHint;
+
+  /// No description provided for @wifiSsidEmptyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a network name.'**
+  String get wifiSsidEmptyError;
+
+  /// No description provided for @wifiSsidTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network name is too long (max 32 bytes in UTF-8; about 10 Chinese characters).'**
+  String get wifiSsidTooLongError;
+
+  /// No description provided for @wifiSsidControlError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network name cannot contain control characters.'**
+  String get wifiSsidControlError;
+
+  /// No description provided for @wifiSsidEdgeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network name cannot start or end with spaces.'**
+  String get wifiSsidEdgeError;
+
+  /// No description provided for @wifiSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get wifiSecurity;
+
+  /// No description provided for @wifiSecurityOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open (no encryption)'**
+  String get wifiSecurityOpen;
+
+  /// No description provided for @wifiSecurityPsk2.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA2 Personal (recommended)'**
+  String get wifiSecurityPsk2;
+
+  /// No description provided for @wifiSecuritySae.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA3 Personal (SAE)'**
+  String get wifiSecuritySae;
+
+  /// No description provided for @wifiSecuritySaeMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA2/WPA3 Personal (recommended)'**
+  String get wifiSecuritySaeMixed;
+
+  /// No description provided for @wifiSecurityPskMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA/WPA2 Mixed (legacy)'**
+  String get wifiSecurityPskMixed;
+
+  /// No description provided for @wifiSecurityPsk.
+  ///
+  /// In en, this message translates to:
+  /// **'WPA Personal (legacy)'**
+  String get wifiSecurityPsk;
+
+  /// No description provided for @wifiOpenShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Unencrypted; anyone nearby can connect.'**
+  String get wifiOpenShort;
+
+  /// No description provided for @wifiKeyNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'8–63 characters'**
+  String get wifiKeyNewHint;
+
+  /// No description provided for @wifiKeyRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password.'**
+  String get wifiKeyRequiredError;
+
+  /// No description provided for @wifiKeyLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be 8–63 characters.'**
+  String get wifiKeyLengthError;
+
+  /// No description provided for @wifiOpenWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'An open network is unencrypted and anyone nearby can connect. Changes roll back automatically unless confirmed within 90 seconds.'**
+  String get wifiOpenWarning;
+
+  /// No description provided for @wifiIfaceDisabledWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabling this network disconnects its clients. Changes roll back automatically unless confirmed within 90 seconds.'**
+  String get wifiIfaceDisabledWarning;
+
+  /// No description provided for @wifiSsidEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable this network'**
+  String get wifiSsidEnabled;
+
+  /// No description provided for @wifiModeAp.
+  ///
+  /// In en, this message translates to:
+  /// **'Access point (AP)'**
+  String get wifiModeAp;
+
+  /// No description provided for @wifiModeReadonlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only regular access point mode is available here; use the web UI for STA/Mesh modes.'**
+  String get wifiModeReadonlyHint;
+
+  /// No description provided for @wifiSsidNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed network'**
+  String get wifiSsidNotSet;
+
+  /// No description provided for @pkgSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe updates'**
+  String get pkgSafetyTitle;
+
+  /// No description provided for @pkgSafeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} apps and tools can be updated safely'**
+  String pkgSafeCount(int n);
+
+  /// No description provided for @pkgSystemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} system components are best updated with firmware'**
+  String pkgSystemHint(int n);
+
+  /// No description provided for @pkgSafeMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'About {size} to download · {drivers} drivers/firmware confirmed separately · no system components'**
+  String pkgSafeMeta(String size, int drivers);
+
+  /// No description provided for @pkgUpgradeSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade safe updates ({n})'**
+  String pkgUpgradeSafe(int n);
+
+  /// No description provided for @pkgUpgrading.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrading…'**
+  String get pkgUpgrading;
+
+  /// No description provided for @pkgViewSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'View system components ({n})'**
+  String pkgViewSystem(int n);
+
+  /// No description provided for @pkgGroupApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps & tools ({n})'**
+  String pkgGroupApps(int n);
+
+  /// No description provided for @pkgGroupDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers & firmware ({n})'**
+  String pkgGroupDrivers(int n);
+
+  /// No description provided for @pkgGroupSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System components'**
+  String get pkgGroupSystem;
+
+  /// No description provided for @pkgSystemReadonlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} system components are tied to the current firmware. Online upgrades may disconnect the router; update them through firmware instead.'**
+  String pkgSystemReadonlyBody(int n);
+
+  /// No description provided for @pkgSystemSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System components (read-only)'**
+  String get pkgSystemSheetTitle;
+
+  /// No description provided for @pkgSystemSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'System components are excluded from safe updates. Use firmware upgrade to update them.'**
+  String get pkgSystemSheetHint;
+
+  /// No description provided for @pkgGoFirmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to firmware upgrade'**
+  String get pkgGoFirmware;
+
+  /// No description provided for @pkgDriverWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver and firmware updates may restart Wi-Fi or networking; confirm each one.'**
+  String get pkgDriverWarning;
+
+  /// No description provided for @pkgUpgradeDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade drivers & firmware ({n})'**
+  String pkgUpgradeDrivers(int n);
+
+  /// No description provided for @pkgDriverConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrades {n} driver/firmware packages one by one. Wi-Fi or networking may briefly drop; do not power off.'**
+  String pkgDriverConfirmBody(int n);
+
+  /// No description provided for @pkgSafeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade safe updates?'**
+  String get pkgSafeConfirmTitle;
+
+  /// No description provided for @pkgSafeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrades {n} apps and tools one by one (about {size}); system components and drivers are excluded. The network may briefly drop; failed items can be retried. Do not power off.'**
+  String pkgSafeConfirmBody(int n, String size);
+
+  /// No description provided for @pkgJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade task'**
+  String get pkgJobTitle;
+
+  /// No description provided for @pkgJobCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating {done}/{total} · {name}'**
+  String pkgJobCurrent(int done, int total, String name);
+
+  /// No description provided for @pkgJobDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade finished: {ok} succeeded · {fail} failed'**
+  String pkgJobDone(int ok, int fail);
+
+  /// No description provided for @pkgJobRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry failed items'**
+  String get pkgJobRetryFailed;
+
+  /// No description provided for @pkgJobClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get pkgJobClose;
+
+  /// No description provided for @pkgDetailVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get pkgDetailVersion;
+
+  /// No description provided for @pkgDetailRawVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Full version string'**
+  String get pkgDetailRawVersion;
+
+  /// No description provided for @pkgDetailSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get pkgDetailSize;
+
+  /// No description provided for @pkgDetailLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get pkgDetailLicense;
+
+  /// No description provided for @pkgDetailArch.
+  ///
+  /// In en, this message translates to:
+  /// **'Architecture'**
+  String get pkgDetailArch;
+
+  /// No description provided for @pkgDetailOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get pkgDetailOrigin;
+
+  /// No description provided for @pkgDetailDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get pkgDetailDescription;
+
+  /// No description provided for @pkgDetailInstallNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing new packages is not available in this version; use the router web UI for now (upgrade/remove only here).'**
+  String get pkgDetailInstallNote;
+
+  /// No description provided for @cellularUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data usage'**
+  String get cellularUsageTitle;
+
+  /// No description provided for @cellularUsageSetPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Set plan'**
+  String get cellularUsageSetPlan;
+
+  /// No description provided for @cellularUsageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This modem does not report traffic statistics; no placeholder values are shown.'**
+  String get cellularUsageUnavailable;
+
+  /// No description provided for @cellularUsageNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan limit set'**
+  String get cellularUsageNoPlan;
+
+  /// No description provided for @cellularUsageRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated remaining {size} (calendar month)'**
+  String cellularUsageRemaining(String size);
+
+  /// No description provided for @cellularUsageAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached the {pct}% reminder threshold'**
+  String cellularUsageAlert(int pct);
+
+  /// No description provided for @cellularUsageOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan limit exceeded (local estimate only)'**
+  String get cellularUsageOver;
+
+  /// No description provided for @cellularUsageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Three ledgers: router/modem counter (not the carrier bill) · plan estimate (local, calendar month) · carrier bill (not synced).'**
+  String get cellularUsageNote;
+
+  /// No description provided for @cellularUsagePlanSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set data plan limit'**
+  String get cellularUsagePlanSheetTitle;
+
+  /// No description provided for @cellularUsagePlanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this phone only for local estimates and reminders; it does not replace the carrier bill.'**
+  String get cellularUsagePlanDesc;
+
+  /// No description provided for @cellularUsagePlanNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get cellularUsagePlanNone;
+
+  /// No description provided for @cellularUsagePlanGB.
+  ///
+  /// In en, this message translates to:
+  /// **'{gb} GB'**
+  String cellularUsagePlanGB(int gb);
+
+  /// No description provided for @cellularConnectedBands.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected bands'**
+  String get cellularConnectedBands;
+
+  /// No description provided for @cellularPinPukTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN / PUK safety'**
+  String get cellularPinPukTitle;
+
+  /// No description provided for @cellularPinPukBody.
+  ///
+  /// In en, this message translates to:
+  /// **'3 wrong PIN attempts require the PUK; 10 wrong PUK attempts permanently lock the SIM. The app never retries automatically — get the PUK from your carrier.'**
+  String get cellularPinPukBody;
+
+  /// No description provided for @cellularSmsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS is handled locally; notifications hide message content; OTP detection does not persist messages.'**
+  String get cellularSmsPrivacy;
+
+  /// No description provided for @deviceFanMinInterlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum speed interlock: start and max speed cannot be below 30 (prevents stall and overheating).'**
+  String get deviceFanMinInterlock;
+
+  /// No description provided for @deviceReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply device settings?'**
+  String get deviceReviewTitle;
+
+  /// No description provided for @deviceReadbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-back did not match after writing; previous settings were restored.'**
+  String get deviceReadbackFailed;
+
+  /// No description provided for @diagnosticsCheckup.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkup'**
+  String get diagnosticsCheckup;
+
+  /// No description provided for @diagnosticsHealthResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkup results'**
+  String get diagnosticsHealthResult;
+
+  /// No description provided for @diagnosticsHealthRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running checkup…'**
+  String get diagnosticsHealthRunning;
+
+  /// No description provided for @diagnosticsHealthStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start checkup'**
+  String get diagnosticsHealthStart;
+
+  /// No description provided for @diagnosticsHealthRerun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run again'**
+  String get diagnosticsHealthRerun;
+
+  /// No description provided for @diagnosticsHealthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks gateway, DNS, IPv4/IPv6, Wi-Fi channel and system state; one failed item does not stop the rest.'**
+  String get diagnosticsHealthHint;
+
+  /// No description provided for @diagnosticsHealthOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Network looks good'**
+  String get diagnosticsHealthOk;
+
+  /// No description provided for @diagnosticsHealthAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Network available · {n} item(s) need attention'**
+  String diagnosticsHealthAttention(int n);
+
+  /// No description provided for @diagnosticsCheckGateway.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN gateway'**
+  String get diagnosticsCheckGateway;
+
+  /// No description provided for @diagnosticsCheckDns.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS resolution'**
+  String get diagnosticsCheckDns;
+
+  /// No description provided for @diagnosticsCheckV4.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet IPv4'**
+  String get diagnosticsCheckV4;
+
+  /// No description provided for @diagnosticsCheckV6.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet IPv6'**
+  String get diagnosticsCheckV6;
+
+  /// No description provided for @diagnosticsCheckWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi channels'**
+  String get diagnosticsCheckWifi;
+
+  /// No description provided for @diagnosticsCheckSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System state'**
+  String get diagnosticsCheckSystem;
+
+  /// No description provided for @diagnosticsCheckTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get diagnosticsCheckTools;
+
+  /// No description provided for @diagnosticsStatusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get diagnosticsStatusOk;
+
+  /// No description provided for @diagnosticsStatusWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get diagnosticsStatusWarn;
+
+  /// No description provided for @diagnosticsStatusErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get diagnosticsStatusErr;
+
+  /// No description provided for @diagnosticsPingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} · avg {avg} ms · loss {loss}%'**
+  String diagnosticsPingDetail(String host, String avg, String loss);
+
+  /// No description provided for @diagnosticsDnsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved · {ms} ms'**
+  String diagnosticsDnsOk(String ms);
+
+  /// No description provided for @diagnosticsDnsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution failed; see raw output'**
+  String get diagnosticsDnsFailed;
+
+  /// No description provided for @diagnosticsV6Unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreachable or no global IPv6 address'**
+  String get diagnosticsV6Unreachable;
+
+  /// No description provided for @diagnosticsWifiConflictDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel conflict: {detail}'**
+  String diagnosticsWifiConflictDetail(String detail);
+
+  /// No description provided for @diagnosticsWifiOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} radio(s) · no same-channel conflict'**
+  String diagnosticsWifiOk(int n);
+
+  /// No description provided for @diagnosticsWifiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless config unavailable (skipped)'**
+  String get diagnosticsWifiUnavailable;
+
+  /// No description provided for @diagnosticsSystemDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Load {load} · memory {mem}% · temp {temp} · storage {storage}'**
+  String diagnosticsSystemDetail(
+    String load,
+    String mem,
+    String temp,
+    String storage,
+  );
+
+  /// No description provided for @diagnosticsSystemUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'System snapshot unavailable'**
+  String get diagnosticsSystemUnavailable;
+
+  /// No description provided for @diagnosticsCopyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy report'**
+  String get diagnosticsCopyReport;
+
+  /// No description provided for @diagnosticsReportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics report copied.'**
+  String get diagnosticsReportCopied;
+
+  /// No description provided for @diagnosticsRawOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'View raw output'**
+  String get diagnosticsRawOutput;
+
+  /// No description provided for @diagnosticsNoRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'No raw output yet.'**
+  String get diagnosticsNoRaw;
+
+  /// No description provided for @discoverWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your QuartzWrt router'**
+  String get discoverWelcomeTitle;
+
+  /// No description provided for @discoverWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed. The first connection verifies and remembers the router\'s identity.'**
+  String get discoverWelcomeBody;
+
+  /// No description provided for @discoverPrepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get discoverPrepTitle;
+
+  /// No description provided for @discoverPrepRouter.
+  ///
+  /// In en, this message translates to:
+  /// **'Router is powered on and its LED is steady'**
+  String get discoverPrepRouter;
+
+  /// No description provided for @discoverPrepNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone is on the home Wi-Fi or the same network as the router'**
+  String get discoverPrepNetwork;
+
+  /// No description provided for @discoverPrepBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off battery saver so discovery is not interrupted'**
+  String get discoverPrepBattery;
+
+  /// No description provided for @pairTrustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First connection: trust this router?'**
+  String get pairTrustTitle;
+
+  /// No description provided for @pairTrustBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After confirming, this phone remembers the device certificate; if the fingerprint changes later, the app blocks the connection and asks you to pair again.'**
+  String get pairTrustBody;
+
+  /// No description provided for @pairFingerprintPending.
+  ///
+  /// In en, this message translates to:
+  /// **'First connection · remembered after pairing'**
+  String get pairFingerprintPending;
+
+  /// No description provided for @pairShowFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full fingerprint'**
+  String get pairShowFingerprint;
+
+  /// No description provided for @pairHideFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide full fingerprint'**
+  String get pairHideFingerprint;
+
+  /// No description provided for @pairFirstTime.
+  ///
+  /// In en, this message translates to:
+  /// **'First connection'**
+  String get pairFirstTime;
+
+  /// No description provided for @pairDeviceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get pairDeviceLabel;
+
+  /// No description provided for @pairAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get pairAddressLabel;
+
+  /// No description provided for @pkgInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get pkgInstall;
+
+  /// No description provided for @pkgInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed {name}'**
+  String pkgInstalled(String name);
+
+  /// No description provided for @pkgInstallConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String pkgInstallConfirmTitle(String name);
+
+  /// No description provided for @pkgInstallConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Installs {name} (about {size}) from the configured package source, including dependencies. The router needs network access; do not power off.'**
+  String pkgInstallConfirmBody(String name, String size);
+
+  /// No description provided for @pkgInstallDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation finished'**
+  String get pkgInstallDoneTitle;
+
+  /// No description provided for @fwOtaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks updates from the router\'s signed OTA manifest (same source as the updater; no GitHub API rate limit).'**
+  String get fwOtaHint;
+
+  /// No description provided for @fwOtaChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking signed manifest…'**
+  String get fwOtaChecking;
+
+  /// No description provided for @fwOtaLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version'**
+  String get fwOtaLatest;
+
+  /// No description provided for @fwOtaCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Local version'**
+  String get fwOtaCurrentVersion;
+
+  /// No description provided for @fwOtaSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature verified'**
+  String get fwOtaSigned;
+
+  /// No description provided for @fwOtaSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get fwOtaSignature;
+
+  /// No description provided for @fwOtaSignatureLine.
+  ///
+  /// In en, this message translates to:
+  /// **'usign manifest signature + image SHA-256'**
+  String get fwOtaSignatureLine;
+
+  /// No description provided for @fwOtaTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get fwOtaTarget;
+
+  /// No description provided for @fwOtaDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get fwOtaDevice;
+
+  /// No description provided for @fwOtaImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get fwOtaImage;
+
+  /// No description provided for @fwOtaSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Image size'**
+  String get fwOtaSize;
+
+  /// No description provided for @fwOtaManifestUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Manifest URL'**
+  String get fwOtaManifestUrl;
+
+  /// No description provided for @fwOtaCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get fwOtaCheckFailed;
+
+  /// No description provided for @fwOtaCheckFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get a result from the signed OTA manifest; this is not shown as up to date. Check the router\'s network and retry.'**
+  String get fwOtaCheckFailedBody;
+
+  /// No description provided for @fwOtaUnsupportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Update quartz-app-api on the router (r34+), or check from the router\'s update page.'**
+  String get fwOtaUnsupportedBody;
+
+  /// No description provided for @fwOtaUpToDateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed manifest verified; this firmware is up to date.'**
+  String get fwOtaUpToDateBody;
+
+  /// No description provided for @fwOtaAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed manifest verified; confirm and start the upgrade on the router update page (keep-config optional).'**
+  String get fwOtaAvailableBody;
+
+  /// No description provided for @fwOtaCachedResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful check: {summary}'**
+  String fwOtaCachedResult(String summary);
+
+  /// No description provided for @fwOtaShowLog.
+  ///
+  /// In en, this message translates to:
+  /// **'View check output'**
+  String get fwOtaShowLog;
+
+  /// No description provided for @fwOtaLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OTA check output'**
+  String get fwOtaLogTitle;
+
+  /// No description provided for @fwRegressionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-upgrade checks'**
+  String get fwRegressionTitle;
+
+  /// No description provided for @fwRegressionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After upgrading and rebooting, come back to the app and verify: firmware version, WAN/cellular connectivity, Wi-Fi SSID count, preserved configuration, and unchanged device certificate fingerprint. Use Diagnostics if anything looks wrong.'**
+  String get fwRegressionBody;
+
+  /// No description provided for @wifiLiveSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Live: {ifaces} interfaces · {clients} clients online'**
+  String wifiLiveSummary(int ifaces, int clients);
+
+  /// No description provided for @wifiLiveUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Live wireless status unavailable (showing configuration only)'**
+  String get wifiLiveUnavailable;
+
+  /// No description provided for @wifiClients.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} clients'**
+  String wifiClients(int n);
+
+  /// No description provided for @wifiLiveSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Live status'**
+  String get wifiLiveSection;
+
+  /// No description provided for @wifiLiveChannelWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel / width'**
+  String get wifiLiveChannelWidth;
+
+  /// No description provided for @wifiLiveTxPower.
+  ///
+  /// In en, this message translates to:
+  /// **'TX power'**
+  String get wifiLiveTxPower;
+
+  /// No description provided for @wifiLiveHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware'**
+  String get wifiLiveHardware;
+
+  /// No description provided for @wifiLiveClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected clients'**
+  String get wifiLiveClients;
+
+  /// No description provided for @wifiLiveNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No live interface found for this radio (disabled or not started).'**
+  String get wifiLiveNotFound;
+
+  /// No description provided for @lockGuardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm lock changes'**
+  String get lockGuardTitle;
+
+  /// No description provided for @lockGuardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are applied. They roll back automatically unless confirmed within {seconds}s, or if the cellular health check fails.'**
+  String lockGuardBody(int seconds);
+
+  /// No description provided for @lockGuardCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s until automatic rollback'**
+  String lockGuardCountdown(int seconds);
+
+  /// No description provided for @lockGuardHealthOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem registered · data connection healthy'**
+  String get lockGuardHealthOk;
+
+  /// No description provided for @lockGuardHealthBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem not registered or data connection failed; health check will roll back'**
+  String get lockGuardHealthBad;
+
+  /// No description provided for @lockGuardChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking cellular health…'**
+  String get lockGuardChecking;
+
+  /// No description provided for @lockGuardKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep changes'**
+  String get lockGuardKeep;
+
+  /// No description provided for @lockGuardRollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll back now'**
+  String get lockGuardRollback;
+
+  /// No description provided for @lockGuardRollbackHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Cellular health check failed; previous settings restored'**
+  String get lockGuardRollbackHealth;
+
+  /// No description provided for @lockGuardRollbackTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed in time; previous settings restored'**
+  String get lockGuardRollbackTimeout;
+
+  /// No description provided for @lockGuardRolledBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes rolled back'**
+  String get lockGuardRolledBack;
+
+  /// No description provided for @lockGuardKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes kept'**
+  String get lockGuardKept;
+
+  /// No description provided for @lockPreflightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply lock settings?'**
+  String get lockPreflightTitle;
+
+  /// No description provided for @lockPreflightWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Locking triggers a modem re-scan and may briefly interrupt data. Make sure you can still reach the router over LAN/Wi-Fi.'**
+  String get lockPreflightWarning;
+
+  /// No description provided for @lockPreflightCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get lockPreflightCurrent;
+
+  /// No description provided for @lockPreflightTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get lockPreflightTarget;
+
+  /// No description provided for @lockUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked (auto)'**
+  String get lockUnlocked;
+
+  /// No description provided for @lockReadbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-back did not match; previous settings restored.'**
+  String get lockReadbackFailed;
+
+  /// No description provided for @cellularLockbandManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose bands…'**
+  String get cellularLockbandManage;
+
+  /// No description provided for @cellularLockbandLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock selected bands'**
+  String get cellularLockbandLock;
+
+  /// No description provided for @cellularLockbandSelectClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Band group'**
+  String get cellularLockbandSelectClass;
+
+  /// No description provided for @cellularLockbandAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available bands'**
+  String get cellularLockbandAvailable;
+
+  /// No description provided for @cellularLockbandNoneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No bands selected'**
+  String get cellularLockbandNoneSelected;
+
+  /// No description provided for @cellularLockbandAfterLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Result: lock to {bands}'**
+  String cellularLockbandAfterLock(String bands);
+
+  /// No description provided for @cellularLockbandNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This modem did not report available bands for band locking.'**
+  String get cellularLockbandNotSupported;
+
+  /// No description provided for @cellularCellLockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock this cell'**
+  String get cellularCellLockAction;
+
+  /// No description provided for @cellularCellLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell lock'**
+  String get cellularCellLockTitle;
+
+  /// No description provided for @cellularCellLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock cell'**
+  String get cellularCellLockUnlock;
+
+  /// No description provided for @cellularCellLockCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current lock'**
+  String get cellularCellLockCurrent;
+
+  /// No description provided for @cellularCellLockTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target cell'**
+  String get cellularCellLockTarget;
+
+  /// No description provided for @cellularCellLockReadbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-back did not match; previous cell lock restored.'**
+  String get cellularCellLockReadbackFailed;
+
+  /// No description provided for @cellularCellLockNeedsReboot.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell lock recorded. This modem (FM350) only applies it after a modem reset.'**
+  String get cellularCellLockNeedsReboot;
+
+  /// No description provided for @cellularCellLockRebootNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset modem now'**
+  String get cellularCellLockRebootNow;
+
+  /// No description provided for @cellularCellLockRebootLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get cellularCellLockRebootLater;
+
+  /// No description provided for @cellularCellLockPendingReboot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending modem reset to take effect'**
+  String get cellularCellLockPendingReboot;
+
+  /// No description provided for @cellularNeighborLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock/unlock uses preflight → snapshot → read-back → 90s confirm / health-check rollback.'**
+  String get cellularNeighborLockHint;
+
+  /// No description provided for @cellularCellLockNoArfcn.
+  ///
+  /// In en, this message translates to:
+  /// **'This cell has no ARFCN/PCI and cannot be locked.'**
+  String get cellularCellLockNoArfcn;
+
+  /// No description provided for @cellularLockReadbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-back failed after applying the lock; previous settings restored.'**
+  String get cellularLockReadbackFailed;
+
+  /// No description provided for @cellularLockApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock settings applied'**
+  String get cellularLockApplied;
+
+  /// No description provided for @cellularSmsOtpDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code {code} (detected locally)'**
+  String cellularSmsOtpDetected(String code);
+
+  /// No description provided for @cellularSmsCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get cellularSmsCopyCode;
+
+  /// No description provided for @cellularSmsCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied.'**
+  String get cellularSmsCodeCopied;
+
+  /// No description provided for @pkgSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get pkgSourceLabel;
+
+  /// No description provided for @pkgTrustLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature / trust'**
+  String get pkgTrustLabel;
+
+  /// No description provided for @pkgSourceOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official OpenWrt/ImmortalWrt feed'**
+  String get pkgSourceOfficial;
+
+  /// No description provided for @pkgSourceQuartz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quartz feed'**
+  String get pkgSourceQuartz;
+
+  /// No description provided for @pkgSourceThirdparty.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party feed'**
+  String get pkgSourceThirdparty;
+
+  /// No description provided for @pkgSourceLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local / custom feed'**
+  String get pkgSourceLocal;
+
+  /// No description provided for @pkgSourceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown source'**
+  String get pkgSourceUnknown;
+
+  /// No description provided for @pkgTrustOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by signed feed index (apk)'**
+  String get pkgTrustOfficial;
+
+  /// No description provided for @pkgTrustThirdparty.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified source; install only if you trust the author'**
+  String get pkgTrustThirdparty;
+
+  /// No description provided for @pkgTrustUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No source/signature data available'**
+  String get pkgTrustUnknown;
+
+  /// No description provided for @pkgDirectoryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'App directory'**
+  String get pkgDirectoryOpen;
+
+  /// No description provided for @pkgDirectoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App directory'**
+  String get pkgDirectoryTitle;
+
+  /// No description provided for @pkgDirectoryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick apps by purpose; raw package names stay in advanced views.'**
+  String get pkgDirectoryIntro;
+
+  /// No description provided for @pkgDirectorySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search app name or purpose (e.g. adblock / remote)'**
+  String get pkgDirectorySearchHint;
+
+  /// No description provided for @pkgDirectoryBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to packages'**
+  String get pkgDirectoryBack;
+
+  /// No description provided for @pkgDirectoryCatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get pkgDirectoryCatAll;
+
+  /// No description provided for @pkgDirectoryCatPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad blocking & privacy'**
+  String get pkgDirectoryCatPrivacy;
+
+  /// No description provided for @pkgDirectoryCatRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote access & VPN'**
+  String get pkgDirectoryCatRemote;
+
+  /// No description provided for @pkgDirectoryCatNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network tools'**
+  String get pkgDirectoryCatNetwork;
+
+  /// No description provided for @pkgDirectoryCatStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage & sharing'**
+  String get pkgDirectoryCatStorage;
+
+  /// No description provided for @pkgDirectoryCatTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring & tools'**
+  String get pkgDirectoryCatTools;
+
+  /// No description provided for @pkgDirectoryInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get pkgDirectoryInstalled;
+
+  /// No description provided for @pkgDirectoryAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get pkgDirectoryAvailable;
+
+  /// No description provided for @pkgDirectoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in feed'**
+  String get pkgDirectoryUnavailable;
+
+  /// No description provided for @pkgDirectoryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Querying package feeds…'**
+  String get pkgDirectoryLoading;
+
+  /// No description provided for @pkgDirectoryNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Package not found'**
+  String get pkgDirectoryNotFoundTitle;
+
+  /// No description provided for @pkgDirectoryNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No package matching {pkg} was found in the configured feeds. Refresh package lists or search in All packages.'**
+  String pkgDirectoryNotFoundBody(String pkg);
+
+  /// No description provided for @pkgDirectoryOpenDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get pkgDirectoryOpenDetail;
+
+  /// No description provided for @wanQualityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN / 5G quality'**
+  String get wanQualityTitle;
+
+  /// No description provided for @wanQualityUplink.
+  ///
+  /// In en, this message translates to:
+  /// **'Current uplink'**
+  String get wanQualityUplink;
+
+  /// No description provided for @wanQualityRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run check'**
+  String get wanQualityRun;
+
+  /// No description provided for @wanQualityRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get wanQualityRunning;
+
+  /// No description provided for @wanQualityLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest sample'**
+  String get wanQualityLast;
+
+  /// No description provided for @wanQualityLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency'**
+  String get wanQualityLatency;
+
+  /// No description provided for @wanQualityJitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Jitter'**
+  String get wanQualityJitter;
+
+  /// No description provided for @wanQualityLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet loss'**
+  String get wanQualityLoss;
+
+  /// No description provided for @wanQualityGateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway latency'**
+  String get wanQualityGateway;
+
+  /// No description provided for @wanQualityBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour quality'**
+  String get wanQualityBarTitle;
+
+  /// No description provided for @wanQualityBarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One cell per hour, colored by latency/loss; local samples only.'**
+  String get wanQualityBarHint;
+
+  /// No description provided for @wanQualityNoSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'No samples yet. Tap Run check.'**
+  String get wanQualityNoSamples;
+
+  /// No description provided for @wanQualityEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Anomalies'**
+  String get wanQualityEvents;
+
+  /// No description provided for @wanQualityNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No anomaly detected.'**
+  String get wanQualityNoEvents;
+
+  /// No description provided for @wanQualityLevelGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get wanQualityLevelGood;
+
+  /// No description provided for @wanQualityLevelFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get wanQualityLevelFair;
+
+  /// No description provided for @wanQualityLevelPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get wanQualityLevelPoor;
+
+  /// No description provided for @wanQualityLevelOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get wanQualityLevelOffline;
+
+  /// No description provided for @wanQualityLevelNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get wanQualityLevelNoData;
+
+  /// No description provided for @wanQualityEventHighLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'High latency {ms} ms'**
+  String wanQualityEventHighLatency(String ms);
+
+  /// No description provided for @wanQualityEventLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet loss {pct}%'**
+  String wanQualityEventLoss(String pct);
+
+  /// No description provided for @wanQualityEventOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed / offline'**
+  String get wanQualityEventOffline;
+
+  /// No description provided for @wanQualityClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get wanQualityClear;
+
+  /// No description provided for @wanQualityCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared.'**
+  String get wanQualityCleared;
+
+  /// No description provided for @wanQualityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency/loss come from local probes on the router; run the separate load test below for bufferbloat/SQM grading.'**
+  String get wanQualityNote;
+
+  /// No description provided for @wanQualityResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{latency} ms · loss {loss}%'**
+  String wanQualityResult(String latency, String loss);
+
+  /// No description provided for @fwRegressionRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run post-upgrade checks'**
+  String get fwRegressionRun;
+
+  /// No description provided for @fwRegressionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get fwRegressionRunning;
+
+  /// No description provided for @fwRegressionPass.
+  ///
+  /// In en, this message translates to:
+  /// **'All checks passed'**
+  String get fwRegressionPass;
+
+  /// No description provided for @fwRegressionIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} item(s) need attention'**
+  String fwRegressionIssues(int n);
+
+  /// No description provided for @fwRegressionCheckVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware version'**
+  String get fwRegressionCheckVersion;
+
+  /// No description provided for @fwRegressionCheckUplink.
+  ///
+  /// In en, this message translates to:
+  /// **'WAN / cellular connectivity'**
+  String get fwRegressionCheckUplink;
+
+  /// No description provided for @fwRegressionCheckWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi SSID count'**
+  String get fwRegressionCheckWifi;
+
+  /// No description provided for @fwRegressionCheckConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration readable'**
+  String get fwRegressionCheckConfig;
+
+  /// No description provided for @fwRegressionCheckIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Device identity'**
+  String get fwRegressionCheckIdentity;
+
+  /// No description provided for @fwRegressionVersionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Current {current} · recorded before upgrade {baseline}'**
+  String fwRegressionVersionDetail(String current, String baseline);
+
+  /// No description provided for @fwRegressionVersionNoBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Current {current} (no pre-upgrade baseline)'**
+  String fwRegressionVersionNoBaseline(String current);
+
+  /// No description provided for @fwRegressionUplinkOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get fwRegressionUplinkOk;
+
+  /// No description provided for @fwRegressionUplinkOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get fwRegressionUplinkOffline;
+
+  /// No description provided for @fwRegressionWifiDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {now} enabled networks · before upgrade {before}'**
+  String fwRegressionWifiDetail(int now, int before);
+
+  /// No description provided for @fwRegressionWifiDetailNoBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {now} enabled networks'**
+  String fwRegressionWifiDetailNoBaseline(int now);
+
+  /// No description provided for @fwRegressionConfigOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless configuration read successfully'**
+  String get fwRegressionConfigOk;
+
+  /// No description provided for @fwRegressionConfigFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read wireless configuration'**
+  String get fwRegressionConfigFailed;
+
+  /// No description provided for @fwRegressionIdentityOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate pin matches paired record'**
+  String get fwRegressionIdentityOk;
+
+  /// No description provided for @fwRegressionWifiDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'SSID count dropped compared with pre-upgrade baseline'**
+  String get fwRegressionWifiDropped;
+
+  /// No description provided for @pkgDetailInstalledSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed size'**
+  String get pkgDetailInstalledSize;
+
+  /// No description provided for @bbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bufferbloat / SQM'**
+  String get bbTitle;
+
+  /// No description provided for @bbRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run bufferbloat test'**
+  String get bbRun;
+
+  /// No description provided for @bbRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring loaded latency…'**
+  String get bbRunning;
+
+  /// No description provided for @bbIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle latency'**
+  String get bbIdle;
+
+  /// No description provided for @bbDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download under load'**
+  String get bbDownload;
+
+  /// No description provided for @bbUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload under load'**
+  String get bbUpload;
+
+  /// No description provided for @bbWorst.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall grade'**
+  String get bbWorst;
+
+  /// No description provided for @bbLatencyDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded {loaded} ms · delta {delta} ms · {mbps} Mbps'**
+  String bbLatencyDetail(String loaded, String delta, String mbps);
+
+  /// No description provided for @bbSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SQM recommended'**
+  String get bbSuggestTitle;
+
+  /// No description provided for @bbSuggestSqm.
+  ///
+  /// In en, this message translates to:
+  /// **'Significant bufferbloat detected. Enable SQM/QoS on the router (LuCI → Network → SQM QoS) to reduce latency under load.'**
+  String get bbSuggestSqm;
+
+  /// No description provided for @bbNoSqm.
+  ///
+  /// In en, this message translates to:
+  /// **'Bufferbloat is well controlled; no SQM change needed.'**
+  String get bbNoSqm;
+
+  /// No description provided for @bbOpenSqm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open SQM settings'**
+  String get bbOpenSqm;
+
+  /// No description provided for @bbNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The test downloads ~10 MB and uploads ~2 MB through the router (uses 5G data and briefly loads the router CPU) and measures latency increase under load; grades A+–F (lower is better).'**
+  String get bbNote;
+
+  /// No description provided for @bbError.
+  ///
+  /// In en, this message translates to:
+  /// **'Bufferbloat test failed'**
+  String get bbError;
+
+  /// No description provided for @fanPresetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get fanPresetLabel;
+
+  /// No description provided for @fanPresetQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get fanPresetQuiet;
+
+  /// No description provided for @fanPresetBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get fanPresetBalanced;
+
+  /// No description provided for @fanPresetPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get fanPresetPerformance;
+
+  /// No description provided for @fanPresetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get fanPresetCustom;
+
+  /// No description provided for @fanPresetQuietDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower speeds and later ramp; quiet-first with slightly higher temperatures under load.'**
+  String get fanPresetQuietDesc;
+
+  /// No description provided for @fanPresetBalancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday balance between noise and cooling.'**
+  String get fanPresetBalancedDesc;
+
+  /// No description provided for @fanPresetPerformanceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier ramp and higher speeds for hot environments or heavy loads.'**
+  String get fanPresetPerformanceDesc;
+
+  /// No description provided for @fanPresetCustomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom curve: manually tune start/full temperatures and speeds.'**
+  String get fanPresetCustomDesc;
+
+  /// No description provided for @fanCurvePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Curve preview'**
+  String get fanCurvePreview;
+
+  /// No description provided for @fanCurrentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Current {temp}°C · PWM {pwm}/{max}'**
+  String fanCurrentStatus(Object max, Object pwm, Object temp);
+
+  /// No description provided for @fanTempNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {temp}°C'**
+  String fanTempNow(Object temp);
+
+  /// No description provided for @remoteReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote readiness'**
+  String get remoteReadyTitle;
+
+  /// No description provided for @remoteReadyInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Router Tailscale installed'**
+  String get remoteReadyInstalled;
+
+  /// No description provided for @remoteReadyEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Router Tailscale enabled'**
+  String get remoteReadyEnabled;
+
+  /// No description provided for @remoteReadyLoggedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Router signed in to tailnet'**
+  String get remoteReadyLoggedIn;
+
+  /// No description provided for @remoteReadyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone connected to the same tailnet'**
+  String get remoteReadyPhone;
+
+  /// No description provided for @remoteReadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get remoteReadyDone;
+
+  /// No description provided for @remoteReadyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get remoteReadyPending;
+
+  /// No description provided for @remoteReadyRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get remoteReadyRefresh;
+
+  /// No description provided for @remoteReadyEnableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get remoteReadyEnableAction;
+
+  /// No description provided for @remoteReadyLoginAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get remoteReadyLoginAction;
+
+  /// No description provided for @remoteReadyApplyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply config'**
+  String get remoteReadyApplyAction;
+
+  /// No description provided for @remoteReadyDevicesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open device selector'**
+  String get remoteReadyDevicesAction;
+
+  /// No description provided for @remoteReadyTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test remote connection'**
+  String get remoteReadyTest;
+
+  /// No description provided for @remoteReadyTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get remoteReadyTesting;
+
+  /// No description provided for @remoteReadyTestOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote connection OK · {ms} ms · {route}'**
+  String remoteReadyTestOk(Object ms, Object route);
+
+  /// No description provided for @remoteReadyTestFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote connection failed: {detail}'**
+  String remoteReadyTestFail(Object detail);
+
+  /// No description provided for @remoteReadyNoRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'No remote address yet; add one below first.'**
+  String get remoteReadyNoRemote;
+
+  /// No description provided for @remoteReadyRouteProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'embedded Tailscale proxy'**
+  String get remoteReadyRouteProxy;
+
+  /// No description provided for @remoteReadyRouteDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'direct'**
+  String get remoteReadyRouteDirect;
+
+  /// No description provided for @remoteReadyLeaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Away from home Wi-Fi the app uses remote automatically; local use is unaffected.'**
+  String get remoteReadyLeaveHint;
+
+  /// No description provided for @remoteCheck4.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone enabled embedded direct and signed in to the same tailnet'**
+  String get remoteCheck4;
+
+  /// No description provided for @localRoutersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired routers in this app'**
+  String get localRoutersTitle;
+
+  /// No description provided for @localRouterManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get localRouterManage;
+
+  /// No description provided for @localRouterRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename device'**
+  String get localRouterRenameTitle;
+
+  /// No description provided for @localRouterNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get localRouterNameLabel;
+
+  /// No description provided for @localRouterSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get localRouterSaveName;
+
+  /// No description provided for @localRouterNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name cannot be empty'**
+  String get localRouterNameRequired;
+
+  /// No description provided for @localRouterForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Router forgotten'**
+  String get localRouterForgot;
+
+  /// No description provided for @localRouterRenameOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Name updated'**
+  String get localRouterRenameOk;
+
+  /// No description provided for @localRouterPairedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired at'**
+  String get localRouterPairedAt;
+
+  /// No description provided for @localRouterRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get localRouterRoute;
+
+  /// No description provided for @localRouterRouteLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get localRouterRouteLan;
+
+  /// No description provided for @localRouterRouteRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote (Tailscale)'**
+  String get localRouterRouteRemote;
+
+  /// No description provided for @localRouterFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate fingerprint'**
+  String get localRouterFingerprint;
+
+  /// No description provided for @localRouterIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity & trust'**
+  String get localRouterIdentity;
+
+  /// No description provided for @localRouterForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this router'**
+  String get localRouterForget;
+
+  /// No description provided for @localRouterForgetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need the router password to pair again; local tokens will be cleared.'**
+  String get localRouterForgetConfirm;
+
+  /// No description provided for @localRouterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as current'**
+  String get localRouterSwitch;
+
+  /// No description provided for @localRouterCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current device'**
+  String get localRouterCurrent;
+
+  /// No description provided for @identitySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection & trust'**
+  String get identitySheetTitle;
+
+  /// No description provided for @identityRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Current route'**
+  String get identityRoute;
+
+  /// No description provided for @identityEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint'**
+  String get identityEndpoint;
+
+  /// No description provided for @identityDeviceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Device ID'**
+  String get identityDeviceId;
+
+  /// No description provided for @identityReauth.
+  ///
+  /// In en, this message translates to:
+  /// **'Check config session'**
+  String get identityReauth;
+
+  /// No description provided for @identityForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget router'**
+  String get identityForget;
+
+  /// No description provided for @devicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-in sessions on the router yet'**
+  String get devicesEmpty;
+
+  /// No description provided for @fanRestoreDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore defaults'**
+  String get fanRestoreDefault;
+
+  /// No description provided for @fanReviewImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Impact: an overly low curve may cause overheating/throttling; failures automatically fall back to max PWM.'**
+  String get fanReviewImpact;
+
+  /// No description provided for @bbPlainDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle {idle} ms → download load {loaded} ms (delta {delta} ms)'**
+  String bbPlainDownload(Object delta, Object idle, Object loaded);
+
+  /// No description provided for @bbPlainUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle {idle} ms → upload load {loaded} ms (delta {delta} ms)'**
+  String bbPlainUpload(Object delta, Object idle, Object loaded);
+
+  /// No description provided for @bbImpactGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Video calls and gaming should be largely unaffected.'**
+  String get bbImpactGood;
+
+  /// No description provided for @bbImpactFair.
+  ///
+  /// In en, this message translates to:
+  /// **'You may notice lag under full load.'**
+  String get bbImpactFair;
+
+  /// No description provided for @bbImpactPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Video calls and gaming may lag noticeably under full load.'**
+  String get bbImpactPoor;
+
+  /// No description provided for @bbSuggestSqmDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured ~{down} Mbps down / {up} Mbps up; set SQM limits to 85–90% of measured bandwidth (~{downLimit} / {upLimit} Mbps), apply in LuCI, then re-test.'**
+  String bbSuggestSqmDetail(
+    Object down,
+    Object downLimit,
+    Object up,
+    Object upLimit,
+  );
+
+  /// No description provided for @cellularCellLockRebootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On this modem (FM350), a cell lock or unlock takes effect only after rebooting the modem.'**
+  String get cellularCellLockRebootHint;
+
+  /// No description provided for @cellularCellLockNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get cellularCellLockNone;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

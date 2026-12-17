@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../api/envelope.dart';
 import '../../api/packages.dart';
@@ -15,6 +16,7 @@ import '../../format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
+import 'package_policy.dart';
 
 enum PkgView { upgradable, installed, all }
 
@@ -37,7 +39,19 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
   String? _error; // 非「API 缺失」类错误
   bool _apiMissing = false; // 路由器未提供 packages 方法（降级说明卡）
   String _query = '';
+  final _dirSearch = TextEditingController();
+  bool _dirOpen = false;
+  bool _dirLoading = false;
+  String? _dirError;
+  Map<String, PackageItem?> _dirResults = const {};
+  CuratedCategory? _dirCategory;
   int _upgradableTotal = 0;
+  List<PackageItem> _upgradableAll = const [];
+  bool _upgrading = false;
+  int _upTotal = 0;
+  int _upDone = 0;
+  String _upCurrent = '';
+  List<({String name, bool ok, String error})> _upResults = const [];
 
   static const _perPage = 24;
 
@@ -51,29 +65,78 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
   void initState() {
     super.initState();
     _load();
-    _loadUpgradableTotal();
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _searchCtl.dispose();
+    _dirSearch.dispose();
     super.dispose();
   }
 
-  Future<void> _loadUpgradableTotal() async {
+  /// 一次取全量可升级列表（per_page 上限 100），用于分层计数与安全更新批。
+  Future<void> _fetchAllUpgradable() async {
     final tm = ref.read(tokenManagerProvider);
-    if (tm == null) return;
-    final r = await tm.call('packages', {
-      'scope': 'upgradable',
-      'page': 1,
-      'per_page': 1,
+    if (tm == null) {
+      if (mounted) {
+        setState(() {
+          _apiMissing = true;
+          _busy = false;
+        });
+      }
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
     });
-    if (!mounted || !r.ok) return;
-    setState(() => _upgradableTotal = PackagesPage.fromPayload(r.data).total);
+    final all = <PackageItem>[];
+    var total = 0;
+    var page = 1;
+    while (page <= 10) {
+      final r = await tm.call('packages', {
+        'scope': 'upgradable',
+        'page': page,
+        'per_page': 100,
+      });
+      if (!mounted) return;
+      if (!r.ok) {
+        setState(() {
+          _busy = false;
+          if (r.error?.code == 'bad_request') {
+            _apiMissing = true;
+            _data = null;
+            _upgradableAll = const [];
+            _upgradableTotal = 0;
+          } else {
+            _error = r.error?.detail?.isNotEmpty == true
+                ? r.error!.detail!
+                : (r.error?.message ?? '');
+          }
+        });
+        return;
+      }
+      final pg = PackagesPage.fromPayload(r.data);
+      total = pg.total;
+      all.addAll(pg.items);
+      if (!pg.hasMore) break;
+      page++;
+    }
+    if (!mounted) return;
+    setState(() {
+      _upgradableAll = all;
+      _upgradableTotal = total;
+      _apiMissing = false;
+      _busy = false;
+    });
   }
 
   Future<void> _load({bool more = false}) async {
+    if (_view == PkgView.upgradable) {
+      await _fetchAllUpgradable();
+      return;
+    }
     final tm = ref.read(tokenManagerProvider);
     if (tm == null) {
       setState(() => _apiMissing = true);
@@ -119,6 +182,7 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
       _view = v;
       _data = null;
       _error = null;
+      _busy = v == PkgView.upgradable;
     });
     if (v != PkgView.all || _query.isNotEmpty) _load();
   }
@@ -141,7 +205,7 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
 
   Future<void> _runAction(String action, {String? name}) async {
     final tm = ref.read(tokenManagerProvider);
-    if (tm == null || _acting) return;
+    if (tm == null || _acting || _upgrading) return;
     setState(() => _acting = true);
     final r = await tm.call('action', {
       'action': action,
@@ -158,10 +222,17 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
       msg = l10n.pkgUpgraded(name);
     }
     if (r.ok && action == 'packages.remove') msg = l10n.pkgRemoved(name ?? '');
+    if (r.ok && action == 'packages.install' && name != null) {
+      msg = l10n.pkgInstalled(name);
+    }
     showQzToast(context, msg);
     setState(() => _acting = false);
-    _load();
-    _loadUpgradableTotal();
+    if (_view == PkgView.upgradable) {
+      await _fetchAllUpgradable();
+    } else {
+      await _load();
+    }
+    if (r.ok && _dirOpen) await _loadDirectory();
   }
 
   String _errText(ApiResult r) {
@@ -172,22 +243,654 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
 
   Future<void> _refreshIndex() => _runAction('packages.refresh');
 
-  Future<void> _upgradeAll() async {
+  Future<void> _upgradeSafe() async {
     final l10n = AppL10n.of(context);
-    final n = _data?.total ?? _upgradableTotal;
+    final apps = _updatableApps;
+    if (apps.isEmpty) return;
+    final bytes = apps.fold<int>(
+      0,
+      (n, p) => n + (p.fileSize > 0 ? p.fileSize : 0),
+    );
     final ok = await showConfirmSheet(
       context,
-      title: l10n.pkgUpgradeAllConfirmTitle,
-      body: l10n.pkgUpgradeAllConfirmBody(n),
+      title: l10n.pkgSafeConfirmTitle,
+      body: l10n.pkgSafeConfirmBody(apps.length, formatBytes(bytes)),
       confirmLabel: l10n.confirm,
       cancelLabel: l10n.cancel,
     );
     if (!ok || !mounted) return;
-    await _runAction('packages.upgrade');
+    await _runUpgradeBatch(apps);
+  }
+
+  Future<void> _upgradeDrivers() async {
+    final l10n = AppL10n.of(context);
+    final drivers = _updatableDrivers;
+    if (drivers.isEmpty) return;
+    final ok = await showConfirmSheet(
+      context,
+      title: l10n.pkgUpgradeDrivers(drivers.length),
+      body: l10n.pkgDriverConfirmBody(drivers.length),
+      confirmLabel: l10n.confirm,
+      cancelLabel: l10n.cancel,
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    await _runUpgradeBatch(drivers);
+  }
+
+  List<PackageItem> get _updatableApps => [
+    for (final p in _upgradableAll)
+      if (packageKindOf(p.name) == PackageKind.app) p,
+  ];
+
+  List<PackageItem> get _updatableDrivers => [
+    for (final p in _upgradableAll)
+      if (packageKindOf(p.name) == PackageKind.driver) p,
+  ];
+
+  List<PackageItem> get _updatableSystems => [
+    for (final p in _upgradableAll)
+      if (packageKindOf(p.name) == PackageKind.system) p,
+  ];
+
+  Future<void> _runUpgradeBatch(List<PackageItem> items) async {
+    if (items.isEmpty || _upgrading) return;
+    final tm = ref.read(tokenManagerProvider);
+    if (tm == null) return;
+    setState(() {
+      _upgrading = true;
+      _upTotal = items.length;
+      _upDone = 0;
+      _upCurrent = items.first.name;
+      _upResults = const [];
+    });
+    final results = <({String name, bool ok, String error})>[];
+    for (var i = 0; i < items.length; i++) {
+      if (!mounted) return;
+      final p = items[i];
+      setState(() => _upCurrent = p.name);
+      final r = await tm.call('action', {
+        'action': 'packages.upgrade',
+        'args': {'name': p.name},
+      });
+      if (!mounted) return;
+      results.add((name: p.name, ok: r.ok, error: r.ok ? '' : _errText(r)));
+      setState(() {
+        _upDone = i + 1;
+        _upResults = List.unmodifiable(results);
+      });
+    }
+    if (!mounted) return;
+    setState(() {
+      _upgrading = false;
+      _upCurrent = '';
+    });
+    await _fetchAllUpgradable();
+    if (!mounted) return;
+    final ok = results.where((x) => x.ok).length;
+    final fail = results.length - ok;
+    showQzToast(
+      context,
+      AppL10n.of(context).pkgJobDone(ok, fail),
+      kind: fail == 0 ? QzToastKind.ok : QzToastKind.warn,
+    );
+  }
+
+  Future<void> _retryFailed() async {
+    final failed = [
+      for (final r in _upResults)
+        if (!r.ok) r.name,
+    ];
+    if (failed.isEmpty) return;
+    final items = <PackageItem>[];
+    for (final name in failed) {
+      PackageItem? found;
+      for (final p in _upgradableAll) {
+        if (p.name == name) found = p;
+      }
+      items.add(found ?? PackageItem(name: name, version: ''));
+    }
+    await _runUpgradeBatch(items);
+  }
+
+  void _showSystemSheet(List<PackageItem> systems) {
+    final l10n = AppL10n.of(context);
+    final t = QuartzTokens.of(context);
+    showQzSheet<void>(
+      context,
+      builder: (ctx) => ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 560),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.pkgSystemSheetTitle,
+                  textAlign: TextAlign.center,
+                  style: QuartzType.heroTitle.copyWith(color: t.text),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.pkgSystemSheetHint,
+                  textAlign: TextAlign.center,
+                  style: QuartzType.caption.copyWith(
+                    color: t.muted,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (final (i, p) in systems.indexed)
+                  QzListRow(
+                    first: i == 0,
+                    title: p.name,
+                    subtitle: [
+                      packageVersionDiff(p.installedVersion, p.version),
+                      if (p.fileSize > 0) formatBytes(p.fileSize),
+                    ].join(' · '),
+                    showChevron: false,
+                  ),
+                const SizedBox(height: 10),
+                QzButton(
+                  label: l10n.pkgGoFirmware,
+                  expand: true,
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    context.push('/settings/firmware');
+                  },
+                ),
+                const SizedBox(height: 8),
+                QzButton(
+                  label: l10n.close,
+                  kind: QzButtonKind.plain,
+                  expand: true,
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _sourceLabel(AppL10n l10n, PackageSource s) => switch (s) {
+    PackageSource.official => l10n.pkgSourceOfficial,
+    PackageSource.quartz => l10n.pkgSourceQuartz,
+    PackageSource.thirdparty => l10n.pkgSourceThirdparty,
+    PackageSource.local => l10n.pkgSourceLocal,
+    PackageSource.unknown => l10n.pkgSourceUnknown,
+  };
+
+  String _trustLabel(AppL10n l10n, PackageSource s) {
+    if (packageSourceIndexVerified(s)) return l10n.pkgTrustOfficial;
+    if (s == PackageSource.thirdparty) return l10n.pkgTrustThirdparty;
+    return l10n.pkgTrustUnknown;
+  }
+
+  Future<void> _openDirectory() async {
+    setState(() => _dirOpen = true);
+    await _loadDirectory();
+  }
+
+  Future<void> _loadDirectory() async {
+    final tm = ref.read(tokenManagerProvider);
+    if (tm == null) return;
+    setState(() {
+      _dirLoading = true;
+      _dirError = null;
+    });
+    Future<({String id, PackageItem? item})> lookup(CuratedApp app) async {
+      for (final name in app.packages) {
+        final r = await tm.call('packages', {
+          'scope': 'available',
+          'query': name,
+          'page': 1,
+          'per_page': 5,
+        });
+        if (!r.ok) continue;
+        final pg = PackagesPage.fromPayload(r.data);
+        for (final it in pg.items) {
+          if (it.name == name) return (id: app.id, item: it);
+        }
+      }
+      return (id: app.id, item: null);
+    }
+
+    try {
+      final res = await Future.wait([
+        for (final app in curatedApps) lookup(app),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _dirLoading = false;
+        _dirResults = {for (final x in res) x.id: x.item};
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _dirLoading = false;
+        _dirError = e.toString();
+      });
+    }
+  }
+
+  Widget _directoryView(AppL10n l10n) {
+    final t = QuartzTokens.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final apps = filterCuratedApps(
+      query: _dirSearch.text,
+      category: _dirCategory,
+    );
+    final cats = <(CuratedCategory?, String)>[
+      (null, l10n.pkgDirectoryCatAll),
+      (CuratedCategory.privacy, l10n.pkgDirectoryCatPrivacy),
+      (CuratedCategory.remote, l10n.pkgDirectoryCatRemote),
+      (CuratedCategory.network, l10n.pkgDirectoryCatNetwork),
+      (CuratedCategory.storage, l10n.pkgDirectoryCatStorage),
+      (CuratedCategory.tools, l10n.pkgDirectoryCatTools),
+    ];
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+          child: Row(
+            children: [
+              QzLegacyButton(
+                kind: QzButtonKind.plain,
+                onPressed: () => setState(() => _dirOpen = false),
+                child: Text(l10n.pkgDirectoryBack),
+              ),
+              const Spacer(),
+              QzIconButton(
+                icon: QzIcons.refresh,
+                tooltip: l10n.refresh,
+                onTap: _dirLoading ? null : _loadDirectory,
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.pkgDirectoryTitle,
+                style: QuartzType.bodyStrong.copyWith(
+                  color: t.text,
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.pkgDirectoryIntro,
+                style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+              ),
+              const SizedBox(height: 8),
+              QzField(
+                controller: _dirSearch,
+                hint: l10n.pkgDirectorySearchHint,
+                prefix: const QzIcon(QzIcons.search, size: 18),
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 34,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              for (final (cat, label) in cats)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: QzChoiceChip(
+                    label: label,
+                    selected: _dirCategory == cat,
+                    onTap: () => setState(() => _dirCategory = cat),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: _dirLoading && _dirResults.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const QzSpinner(size: 22),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.pkgDirectoryLoading,
+                        style: QuartzType.caption.copyWith(color: t.faint),
+                      ),
+                    ],
+                  ),
+                )
+              : _dirError != null
+              ? ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    InfoBanner(
+                      title: l10n.unavailable,
+                      body: _dirError!,
+                      kind: DotKind.err,
+                    ),
+                    QzButton(
+                      label: l10n.retry,
+                      kind: QzButtonKind.plain,
+                      expand: true,
+                      onPressed: _loadDirectory,
+                    ),
+                  ],
+                )
+              : apps.isEmpty
+              ? _hint(l10n.pkgSearchNone)
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  children: [
+                    for (final app in apps)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _directoryRow(l10n, t, lang, app),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _directoryRow(
+    AppL10n l10n,
+    QuartzTokens t,
+    String lang,
+    CuratedApp app,
+  ) {
+    final item = _dirResults[app.id];
+    final installed = item?.installed == true;
+    final src = packageSourceOf(item?.origin ?? '');
+    final statusChip = item == null
+        ? QzChip(l10n.pkgDirectoryUnavailable, kind: QzChipKind.muted)
+        : installed
+        ? QzChip(l10n.pkgDirectoryInstalled, kind: QzChipKind.native)
+        : QzChip(l10n.pkgDirectoryAvailable, kind: QzChipKind.generic);
+    return QuartzCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      child: QzPressable(
+        highlight: true,
+        borderRadius: BorderRadius.circular(QuartzRadii.sm),
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          if (item != null) {
+            _showPackageDetail(item);
+          } else {
+            _showDirectoryNotFound(app);
+          }
+        },
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: t.well,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: t.border),
+              ),
+              child: Center(
+                child: Text(
+                  app.name.isEmpty ? '?' : app.name[0].toUpperCase(),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: t.accent,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    app.name,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    app.descFor(lang),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: QuartzType.caption.copyWith(
+                      color: t.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    [
+                      app.packages.first,
+                      if (item != null && item.version.isNotEmpty) item.version,
+                      if (item != null && item.fileSize > 0)
+                        formatBytes(item.fileSize),
+                      if (item != null && item.origin.isNotEmpty)
+                        _sourceLabel(l10n, src),
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: QuartzType.caption.copyWith(
+                      color: t.faint,
+                      fontSize: 11.5,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            statusChip,
+            const SizedBox(width: 4),
+            QzIcon(QzIcons.chevronRight, size: 16, color: t.faint),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showDirectoryNotFound(CuratedApp app) {
+    final l10n = AppL10n.of(context);
+    final t = QuartzTokens.of(context);
+    showQzSheet<void>(
+      context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.pkgDirectoryNotFoundTitle,
+              textAlign: TextAlign.center,
+              style: QuartzType.heroTitle.copyWith(color: t.text),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.pkgDirectoryNotFoundBody(app.packages.first),
+              textAlign: TextAlign.center,
+              style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+            ),
+            const SizedBox(height: 12),
+            QzButton(
+              label: l10n.close,
+              kind: QzButtonKind.plain,
+              expand: true,
+              onPressed: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showPackageDetail(PackageItem p) {
+    final l10n = AppL10n.of(context);
+    final t = QuartzTokens.of(context);
+    final friendly = packageDisplayName(p.name);
+    showQzSheet<void>(
+      context,
+      builder: (ctx) => ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 580),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  friendly,
+                  textAlign: TextAlign.center,
+                  style: QuartzType.heroTitle.copyWith(color: t.text),
+                ),
+                if (friendly != p.name) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    p.name,
+                    textAlign: TextAlign.center,
+                    style: QuartzType.caption.copyWith(color: t.muted),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    QzChip(
+                      _sourceLabel(l10n, packageSourceOf(p.origin)),
+                      kind:
+                          packageSourceOf(p.origin) == PackageSource.thirdparty
+                          ? QzChipKind.warn
+                          : QzChipKind.generic,
+                    ),
+                    QzChip(
+                      _trustLabel(l10n, packageSourceOf(p.origin)),
+                      kind:
+                          packageSourceIndexVerified(packageSourceOf(p.origin))
+                          ? QzChipKind.native
+                          : packageSourceOf(p.origin) ==
+                                PackageSource.thirdparty
+                          ? QzChipKind.warn
+                          : QzChipKind.muted,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (p.description.isNotEmpty) ...[
+                  Text(
+                    p.description,
+                    textAlign: TextAlign.center,
+                    style: QuartzType.sub.copyWith(color: t.muted, height: 1.5),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                KvRow(
+                  l10n.pkgDetailVersion,
+                  packageVersionDiff(p.installedVersion, p.version),
+                  first: true,
+                ),
+                if (p.installedVersion.isNotEmpty || p.version.isNotEmpty)
+                  KvRow(
+                    l10n.pkgDetailRawVersion,
+                    '${p.installedVersion} → ${p.version}',
+                  ),
+                if (p.fileSize > 0)
+                  KvRow(l10n.pkgDetailSize, formatBytes(p.fileSize)),
+                if (p.installedSize > 0)
+                  KvRow(
+                    l10n.pkgDetailInstalledSize,
+                    '${formatBytes(p.installedSize)}'
+                    '${p.installed ? ' · ${l10n.pkgBadgeInstalled}' : ''}',
+                  ),
+                if (p.license.isNotEmpty)
+                  KvRow(l10n.pkgDetailLicense, p.license),
+                if (p.arch.isNotEmpty) KvRow(l10n.pkgDetailArch, p.arch),
+                if (p.origin.isNotEmpty) KvRow(l10n.pkgDetailOrigin, p.origin),
+                const SizedBox(height: 12),
+                if (p.upgradable)
+                  QzButton(
+                    label: l10n.pkgUpgrade,
+                    expand: true,
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      _upgradeOne(p.name);
+                    },
+                  ),
+                if (p.installed) ...[
+                  const SizedBox(height: 8),
+                  QzButton(
+                    label: l10n.pkgRemove,
+                    kind: QzButtonKind.danger,
+                    expand: true,
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      _remove(p.name);
+                    },
+                  ),
+                ],
+                if (!p.installed) ...[
+                  const SizedBox(height: 8),
+                  QzButton(
+                    label: l10n.pkgInstall,
+                    kind: QzButtonKind.plain,
+                    expand: true,
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      _install(p);
+                    },
+                  ),
+                ],
+                const SizedBox(height: 8),
+                QzButton(
+                  label: l10n.close,
+                  kind: QzButtonKind.plain,
+                  expand: true,
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _upgradeOne(String name) =>
       _runAction('packages.upgrade', name: name);
+
+  Future<void> _install(PackageItem p) async {
+    final l10n = AppL10n.of(context);
+    final ok = await showConfirmSheet(
+      context,
+      title: l10n.pkgInstallConfirmTitle(p.name),
+      body: l10n.pkgInstallConfirmBody(p.name, formatBytes(p.fileSize)),
+      confirmLabel: l10n.pkgInstall,
+      cancelLabel: l10n.cancel,
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    await _runAction('packages.install', name: p.name);
+  }
 
   Future<void> _remove(String name) async {
     final l10n = AppL10n.of(context);
@@ -203,136 +906,13 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
     await _runAction('packages.remove', name: name);
   }
 
-  /// 已安装包行：动作底部层（升级/卸载）。
-  Future<void> _installedActions(PackageItem p) async {
-    final l10n = AppL10n.of(context);
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    await showQzSheet<void>(
-      context,
-      backgroundColor: dark ? QuartzColors.darkRaised : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                p.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                [
-                  p.version,
-                  if (p.installedSize > 0) formatBytes(p.installedSize),
-                  if (p.origin.isNotEmpty) p.origin,
-                ].join(' · '),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: .5),
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (p.upgradable)
-                QzListRow(
-                  first: true,
-                  title: l10n.pkgUpgradeTo(
-                    p.targetVersion.isNotEmpty
-                        ? p.targetVersion
-                        : p.installedVersion,
-                  ),
-                  trailing: const QzIcon(QzIcons.download, size: 18),
-                  showChevron: false,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 10,
-                  ),
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    _upgradeOne(p.name);
-                  },
-                ),
-              QzListRow(
-                first: !p.upgradable,
-                title: l10n.pkgRemove,
-                danger: true,
-                trailing: const QzIcon(
-                  QzIcons.delete,
-                  size: 18,
-                  color: QuartzColors.err,
-                ),
-                showChevron: false,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 4,
-                  vertical: 10,
-                ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _remove(p.name);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 未安装包行（搜索视图）：安装 v1 后置说明。
-  void _notInstalledNote(PackageItem p) {
-    final l10n = AppL10n.of(context);
-    showQzSheet<void>(
-      context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                p.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                [
-                  p.version,
-                  if (p.fileSize > 0) formatBytes(p.fileSize),
-                ].join(' · '),
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(ctx).colorScheme.onSurface
-                      .withValues(alpha: .5),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.installNewBody,
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(height: 1.5),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   // ---- 渲染 ----
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     if (_apiMissing) return _missingApi(l10n);
+    if (_dirOpen) return _directoryView(l10n);
 
     return Column(
       children: [
@@ -350,23 +930,22 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
               PkgView.all => l10n.pkgViewAll,
             },
             onChanged: _switchView,
+            margin: const EdgeInsets.only(bottom: 8),
           ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Row(
             children: [
-              if (_view == PkgView.upgradable && (_data?.total ?? 0) > 0)
-                QzLegacyButton.tonal(
-                  onPressed: _acting ? null : _upgradeAll,
-                  child: _acting
-                      ? const _MiniSpinner()
-                      : Text(l10n.upgradeAllBtn(_data?.total ?? 0)),
-                ),
+              QzLegacyButton(
+                kind: QzButtonKind.ghost,
+                onPressed: _acting || _upgrading ? null : _openDirectory,
+                child: Text(l10n.pkgDirectoryOpen),
+              ),
               const Spacer(),
               QzLegacyButton.icon(
                 kind: QzButtonKind.ghost,
-                onPressed: _acting ? null : _refreshIndex,
+                onPressed: _acting || _upgrading ? null : _refreshIndex,
                 icon: _acting
                     ? const _MiniSpinner()
                     : const Icon(Icons.refresh, size: 18),
@@ -435,6 +1014,7 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
   }
 
   Widget _list(AppL10n l10n) {
+    if (_view == PkgView.upgradable) return _upgradableList(l10n);
     if (_view == PkgView.all && _query.isEmpty) {
       return _hint(l10n.pkgSearchPrompt);
     }
@@ -463,6 +1043,254 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
             child: _row(l10n, items[i]),
           );
         },
+      ),
+    );
+  }
+
+  Widget _upgradableList(AppL10n l10n) {
+    if (_busy && _upgradableAll.isEmpty) {
+      return const Center(child: QzSpinner(size: 22));
+    }
+    if (_upgradableAll.isEmpty) return _hint(l10n.pkgEmptyUpgradable);
+    final apps = _updatableApps;
+    final drivers = _updatableDrivers;
+    final systems = _updatableSystems;
+    final t = QuartzTokens.of(context);
+    return QzRefresh(
+      onRefresh: _fetchAllUpgradable,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        children: [
+          _safetyCard(l10n, apps, drivers, systems),
+          if (_upgrading || _upResults.isNotEmpty) _upgradeTaskCard(l10n),
+          if (apps.isNotEmpty) ...[
+            QzSectionLabel(l10n.pkgGroupApps(apps.length)),
+            for (final p in apps)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _upgradableRow(l10n, p),
+              ),
+          ],
+          if (drivers.isNotEmpty) ...[
+            QzSectionLabel(l10n.pkgGroupDrivers(drivers.length)),
+            QuartzCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.pkgDriverWarning,
+                    style: QuartzType.caption.copyWith(
+                      color: t.warn,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  QzButton(
+                    label: l10n.pkgUpgradeDrivers(drivers.length),
+                    kind: QzButtonKind.plain,
+                    expand: true,
+                    onPressed: _acting || _upgrading ? null : _upgradeDrivers,
+                  ),
+                ],
+              ),
+            ),
+            for (final p in drivers)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _upgradableRow(l10n, p),
+              ),
+          ],
+          if (systems.isNotEmpty) ...[
+            QzSectionLabel(l10n.pkgGroupSystem),
+            QuartzCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.pkgSystemReadonlyBody(systems.length),
+                    style: QuartzType.caption.copyWith(
+                      color: t.muted,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  QzButton(
+                    label: l10n.pkgViewSystem(systems.length),
+                    kind: QzButtonKind.plain,
+                    expand: true,
+                    onPressed: () => _showSystemSheet(systems),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _safetyCard(
+    AppL10n l10n,
+    List<PackageItem> apps,
+    List<PackageItem> drivers,
+    List<PackageItem> systems,
+  ) {
+    final t = QuartzTokens.of(context);
+    final bytes = apps.fold<int>(
+      0,
+      (n, p) => n + (p.fileSize > 0 ? p.fileSize : 0),
+    );
+    return QuartzCard(
+      title: l10n.pkgSafetyTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.pkgSafeCount(apps.length),
+            style: QuartzType.bodyStrong.copyWith(color: t.text, fontSize: 16),
+          ),
+          if (systems.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              l10n.pkgSystemHint(systems.length),
+              style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+            ),
+          ],
+          const SizedBox(height: 4),
+          Text(
+            l10n.pkgSafeMeta(formatBytes(bytes), drivers.length),
+            style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+          ),
+          const SizedBox(height: 10),
+          QzButton(
+            label: _upgrading
+                ? l10n.pkgUpgrading
+                : l10n.pkgUpgradeSafe(apps.length),
+            expand: true,
+            onPressed: _acting || _upgrading || apps.isEmpty
+                ? null
+                : _upgradeSafe,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _upgradeTaskCard(AppL10n l10n) {
+    final t = QuartzTokens.of(context);
+    final results = _upResults;
+    final ok = results.where((x) => x.ok).length;
+    final fail = results.length - ok;
+    final shown = _upDone < _upTotal ? _upDone + 1 : _upTotal;
+    return QuartzCard(
+      title: l10n.pkgJobTitle,
+      child: _upgrading
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                QzBar(
+                  pct: _upTotal == 0 ? 0 : _upDone / _upTotal,
+                  color: t.accent,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.pkgJobCurrent(shown, _upTotal, _upCurrent),
+                  style: QuartzType.body.copyWith(color: t.text),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.pkgJobDone(ok, fail),
+                  style: QuartzType.bodyStrong.copyWith(color: t.text),
+                ),
+                for (final r in results.where((x) => !x.ok))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      r.name,
+                      style: QuartzType.caption.copyWith(color: t.err),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    if (fail > 0) ...[
+                      Expanded(
+                        child: QzButton(
+                          label: l10n.pkgJobRetryFailed,
+                          kind: QzButtonKind.plain,
+                          expand: true,
+                          onPressed: _acting || _upgrading
+                              ? null
+                              : _retryFailed,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: QzButton(
+                        label: l10n.pkgJobClose,
+                        kind: QzButtonKind.ghost,
+                        expand: true,
+                        onPressed: () => setState(() => _upResults = const []),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _upgradableRow(AppL10n l10n, PackageItem p) {
+    final theme = Theme.of(context);
+    final friendly = packageDisplayName(p.name);
+    final sub = [
+      if (friendly != p.name) p.name,
+      packageVersionDiff(p.installedVersion, p.version),
+      if (p.fileSize > 0) formatBytes(p.fileSize),
+    ].where((s) => s.isNotEmpty).join(' · ');
+    return QuartzCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  friendly,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  sub,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: .55),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          QzInlineIconButton(
+            icon: QzIcons.info,
+            tooltip: friendly,
+            onTap: () => _showPackageDetail(p),
+          ),
+          QzLegacyButton(
+            kind: QzButtonKind.ghost,
+            onPressed: _acting || _upgrading ? null : () => _upgradeOne(p.name),
+            child: Text(l10n.pkgUpgrade),
+          ),
+        ],
       ),
     );
   }
@@ -574,15 +1402,15 @@ class _PackagesSectionState extends ConsumerState<PackagesSection> {
           if (_view == PkgView.upgradable)
             QzLegacyButton(
               kind: QzButtonKind.ghost,
-              onPressed: _acting ? null : () => _upgradeOne(p.name),
+              onPressed: _acting || _upgrading
+                  ? null
+                  : () => _upgradeOne(p.name),
               child: Text(l10n.pkgUpgrade),
             )
           else
             QzLegacyIconButton(
               icon: const QzIcon(QzIcons.chevronRight, size: 18),
-              onPressed: () => _view == PkgView.installed || p.installed
-                  ? _installedActions(p)
-                  : _notInstalledNote(p),
+              onPressed: () => _showPackageDetail(p),
             ),
         ],
       ),

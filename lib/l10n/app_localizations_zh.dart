@@ -61,6 +61,9 @@ class AppL10nZh extends AppL10n {
   String get actionDone => '已完成';
 
   @override
+  String get cellularAtNoResponse => '模组未返回内容（可能被占用，或该命令无回显）';
+
+  @override
   String actionFailed(String detail) {
     return '操作失败：$detail';
   }
@@ -656,6 +659,12 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get appDetailStatusRunning => '运行中';
+
+  @override
+  String get appDetailStateLabel => '运行状态';
+
+  @override
+  String get probeUnknown => '未知';
 
   @override
   String get coreLabel => '核心';
@@ -1844,10 +1853,10 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get cellularLockbandHint =>
-      '频段锁定为厂商方言参数，锁定错误频段可能失联；v1 仅提供\"解除锁定\"，完整锁定请用网页端。';
+      '锁定会触发模组重新搜网；应用后读回校验，并在 90 秒内确认，超时或蜂窝健康检查失败会自动恢复原设置。';
 
   @override
-  String get cellularLockbandUnlock => '解除锁定';
+  String get cellularLockbandUnlock => '解除本组锁定';
 
   @override
   String get cellularAdvanced => '高级';
@@ -2689,6 +2698,31 @@ class AppL10nZh extends AppL10n {
   String get configSessionUnavailable => '配置会话不可用，请重新登录路由器以启用配置功能。';
 
   @override
+  String get configSessionExpiredTitle => '配置会话已过期';
+
+  @override
+  String get configSessionExpiredBody =>
+      '输入路由器管理密码重新验证即可继续保存；不会删除配对，也不会更换 App 令牌。';
+
+  @override
+  String get configSessionReauth => '重新验证';
+
+  @override
+  String get configSessionReauthed => '配置会话已恢复';
+
+  @override
+  String get configSessionLabel => '配置会话';
+
+  @override
+  String get configSessionManage => '检查状态与重新验证';
+
+  @override
+  String get configSessionValid => '配置会话有效';
+
+  @override
+  String get configSessionUnsupported => '该固件不支持配置会话检查';
+
+  @override
   String get configForbidden => '该配置项未开放。';
 
   @override
@@ -3356,4 +3390,1309 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get fwUpdateUrlCopied => '地址已复制。';
+
+  @override
+  String wifiSummaryCount(int radios, int ssids) {
+    return '$radios 个频段 · $ssids 个网络';
+  }
+
+  @override
+  String get wifiSummaryHint => '点频段查看与修改；保存前先审阅，应用后 90 秒内可确认或回滚。';
+
+  @override
+  String get wifiRadiosSection => '频段';
+
+  @override
+  String get wifiConflictTitle => '检测到信道冲突';
+
+  @override
+  String wifiConflictBody(String detail) {
+    return '两个同频段无线电使用相同信道（$detail），可能互相干扰；建议改为不同信道或自动。';
+  }
+
+  @override
+  String wifiConflictWith(String other) {
+    return '与 $other 同信道';
+  }
+
+  @override
+  String get wifiDisabledTag => '已关闭';
+
+  @override
+  String get wifiNoIfaces => '此频段还没有无线网络。';
+
+  @override
+  String get wifiChannelAuto => '自动';
+
+  @override
+  String get wifiWidthTitle => '频宽';
+
+  @override
+  String wifiWidthValue(String mhz) {
+    return '$mhz MHz';
+  }
+
+  @override
+  String get wifiDfsNote => 'DFS 信道（52–144）：雷达检测可能导致切换信道并短暂等待。';
+
+  @override
+  String get wifiRecommended => '推荐';
+
+  @override
+  String get wifiAdvancedOptions => '高级选项';
+
+  @override
+  String get wifiAdvancedHint => '发射功率、国家/地区、小区密度与距离';
+
+  @override
+  String get wifiTxPower => '发射功率';
+
+  @override
+  String get wifiTxPowerAuto => '未设置（驱动默认）';
+
+  @override
+  String wifiTxPowerDbm(int v) {
+    return '$v dBm';
+  }
+
+  @override
+  String get wifiCountry => '国家/地区';
+
+  @override
+  String get wifiCountryCN => '中国（CN）';
+
+  @override
+  String get wifiCountryUS => '美国（US）';
+
+  @override
+  String get wifiCountryDE => '德国（DE）';
+
+  @override
+  String get wifiCountryJP => '日本（JP）';
+
+  @override
+  String get wifiCountryAU => '澳大利亚（AU）';
+
+  @override
+  String get wifiCountryGB => '英国（GB）';
+
+  @override
+  String get wifiCellDensity => '小区密度';
+
+  @override
+  String get wifiDensityDefault => '默认';
+
+  @override
+  String get wifiDensityLow => '低';
+
+  @override
+  String get wifiDensityMedium => '中';
+
+  @override
+  String get wifiDensityHigh => '高';
+
+  @override
+  String get wifiDensityVeryHigh => '很高';
+
+  @override
+  String get wifiDistance => '距离（米）';
+
+  @override
+  String get wifiDistanceHint => '可选；仅远距离点对点调整';
+
+  @override
+  String get wifiDistanceInvalid => '距离需为 0–100000 的整数。';
+
+  @override
+  String wifiSaveCount(int n) {
+    return '审阅 $n 项更改';
+  }
+
+  @override
+  String get wifiDisableWarning => '关闭此频段会中断其下所有无线网络的连接。应用后 90 秒内未确认会自动回滚。';
+
+  @override
+  String get wifiBasicSection => '基本设置';
+
+  @override
+  String get wifiRadioEnabled => '启用此频段';
+
+  @override
+  String get wifiSsidSection => '无线网络（SSID）';
+
+  @override
+  String get wifiSsidEditTitle => '网络编辑';
+
+  @override
+  String get wifiSsidNameHint => '1–32 字节；支持中文；不能包含控制字符';
+
+  @override
+  String get wifiSsidEmptyError => '请输入网络名称。';
+
+  @override
+  String get wifiSsidTooLongError => '网络名称过长（UTF-8 最多 32 字节，中文约 10 个字）。';
+
+  @override
+  String get wifiSsidControlError => '网络名称不能包含控制字符。';
+
+  @override
+  String get wifiSsidEdgeError => '网络名称不能以空格开头或结尾。';
+
+  @override
+  String get wifiSecurity => '安全性';
+
+  @override
+  String get wifiSecurityOpen => '开放（不加密）';
+
+  @override
+  String get wifiSecurityPsk2 => 'WPA2 个人（推荐）';
+
+  @override
+  String get wifiSecuritySae => 'WPA3 个人（SAE）';
+
+  @override
+  String get wifiSecuritySaeMixed => 'WPA2/WPA3 个人（推荐）';
+
+  @override
+  String get wifiSecurityPskMixed => 'WPA/WPA2 混合（兼容旧设备）';
+
+  @override
+  String get wifiSecurityPsk => 'WPA 个人（旧设备）';
+
+  @override
+  String get wifiOpenShort => '不加密，附近任何人都可连接。';
+
+  @override
+  String get wifiKeyNewHint => '8–63 个字符';
+
+  @override
+  String get wifiKeyRequiredError => '请输入密码。';
+
+  @override
+  String get wifiKeyLengthError => '密码长度需为 8–63 个字符。';
+
+  @override
+  String get wifiOpenWarning => '开放网络不加密，附近任何人都可连接。应用后 90 秒内未确认会自动回滚。';
+
+  @override
+  String get wifiIfaceDisabledWarning => '关闭此网络后，客户端将无法连接。应用后 90 秒内未确认会自动回滚。';
+
+  @override
+  String get wifiSsidEnabled => '启用此网络';
+
+  @override
+  String get wifiModeAp => '接入点（AP）';
+
+  @override
+  String get wifiModeReadonlyHint => '当前仅支持常规接入点模式；STA/Mesh 等模式请使用网页端。';
+
+  @override
+  String get wifiSsidNotSet => '未命名网络';
+
+  @override
+  String get pkgSafetyTitle => '安全更新';
+
+  @override
+  String pkgSafeCount(int n) {
+    return '$n 个应用与工具可安全更新';
+  }
+
+  @override
+  String pkgSystemHint(int n) {
+    return '$n 个系统组件建议随固件升级';
+  }
+
+  @override
+  String pkgSafeMeta(String size, int drivers) {
+    return '预计下载 $size · 驱动与固件 $drivers 个另行确认 · 不包含系统组件';
+  }
+
+  @override
+  String pkgUpgradeSafe(int n) {
+    return '升级可安全更新（$n）';
+  }
+
+  @override
+  String get pkgUpgrading => '正在升级…';
+
+  @override
+  String pkgViewSystem(int n) {
+    return '查看系统组件（$n）';
+  }
+
+  @override
+  String pkgGroupApps(int n) {
+    return '应用与工具（$n）';
+  }
+
+  @override
+  String pkgGroupDrivers(int n) {
+    return '驱动与固件（$n）';
+  }
+
+  @override
+  String get pkgGroupSystem => '系统组件';
+
+  @override
+  String pkgSystemReadonlyBody(int n) {
+    return '共 $n 个系统组件与当前固件版本配套使用；在线升级可能导致断网或失联，建议通过固件升级更新。';
+  }
+
+  @override
+  String get pkgSystemSheetTitle => '系统组件（只读）';
+
+  @override
+  String get pkgSystemSheetHint => '系统组件不进入安全更新默认批；如需更新请前往固件升级。';
+
+  @override
+  String get pkgGoFirmware => '前往固件升级';
+
+  @override
+  String get pkgDriverWarning => '驱动与固件更新可能重启无线或网络，请逐个确认。';
+
+  @override
+  String pkgUpgradeDrivers(int n) {
+    return '升级驱动与固件（$n）';
+  }
+
+  @override
+  String pkgDriverConfirmBody(int n) {
+    return '将逐个升级 $n 个驱动与固件包，过程中无线或网络可能短暂中断；请勿断电。';
+  }
+
+  @override
+  String get pkgSafeConfirmTitle => '升级可安全更新？';
+
+  @override
+  String pkgSafeConfirmBody(int n, String size) {
+    return '将逐个升级 $n 个应用与工具（约 $size），不包含系统组件与驱动。期间可能短暂断网；失败项会保留并可重试，请勿断电。';
+  }
+
+  @override
+  String get pkgJobTitle => '升级任务';
+
+  @override
+  String pkgJobCurrent(int done, int total, String name) {
+    return '正在更新 $done/$total · $name';
+  }
+
+  @override
+  String pkgJobDone(int ok, int fail) {
+    return '升级完成：$ok 成功 · $fail 失败';
+  }
+
+  @override
+  String get pkgJobRetryFailed => '重试失败项';
+
+  @override
+  String get pkgJobClose => '关闭';
+
+  @override
+  String get pkgDetailVersion => '版本';
+
+  @override
+  String get pkgDetailRawVersion => '完整版本串';
+
+  @override
+  String get pkgDetailSize => '大小';
+
+  @override
+  String get pkgDetailLicense => '许可证';
+
+  @override
+  String get pkgDetailArch => '架构';
+
+  @override
+  String get pkgDetailOrigin => '来源';
+
+  @override
+  String get pkgDetailDescription => '说明';
+
+  @override
+  String get pkgDetailInstallNote => '当前版本暂不支持安装新软件包；请在路由器网页端安装（这里支持升级与卸载）。';
+
+  @override
+  String get cellularUsageTitle => '用量';
+
+  @override
+  String get cellularUsageSetPlan => '设置套餐';
+
+  @override
+  String get cellularUsageUnavailable => '本模组未提供流量统计；不显示占位假数据。';
+
+  @override
+  String get cellularUsageNoPlan => '未设置套餐上限';
+
+  @override
+  String cellularUsageRemaining(String size) {
+    return '估算剩余 $size（按自然月）';
+  }
+
+  @override
+  String cellularUsageAlert(int pct) {
+    return '已达到 $pct% 提醒阈值';
+  }
+
+  @override
+  String get cellularUsageOver => '已超过套餐上限（仅本地估算）';
+
+  @override
+  String get cellularUsageNote =>
+      '三本账：路由器/模组统计（≠运营商账单）· 套餐估算（本机自然月）· 运营商账单（未同步）。';
+
+  @override
+  String get cellularUsagePlanSheetTitle => '设置套餐上限';
+
+  @override
+  String get cellularUsagePlanDesc => '仅保存在本机，用于本地估算与提醒；不替代运营商账单。';
+
+  @override
+  String get cellularUsagePlanNone => '未设置上限';
+
+  @override
+  String cellularUsagePlanGB(int gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get cellularConnectedBands => '已连接频段';
+
+  @override
+  String get cellularPinPukTitle => 'PIN / PUK 安全提示';
+
+  @override
+  String get cellularPinPukBody =>
+      'PIN 连续输错 3 次将需要 PUK；PUK 连续输错 10 次将永久锁卡。App 不会自动重试，请向运营商获取 PUK。';
+
+  @override
+  String get cellularSmsPrivacy => '短信仅本地处理；通知不显示正文；验证码识别不落盘。';
+
+  @override
+  String get deviceFanMinInterlock => '最低转速联锁：起始/最大转速不得低于 30（避免停转过热）。';
+
+  @override
+  String get deviceReviewTitle => '应用设备设置？';
+
+  @override
+  String get deviceReadbackFailed => '写入后读回不一致，已恢复旧设置。';
+
+  @override
+  String get diagnosticsCheckup => '体检';
+
+  @override
+  String get diagnosticsHealthResult => '体检结果';
+
+  @override
+  String get diagnosticsHealthRunning => '正在体检…';
+
+  @override
+  String get diagnosticsHealthStart => '开始体检';
+
+  @override
+  String get diagnosticsHealthRerun => '重新体检';
+
+  @override
+  String get diagnosticsHealthHint =>
+      '依次检查网关、DNS、外网 IPv4/IPv6、Wi-Fi 信道与系统状态；单项失败不会中断整体。';
+
+  @override
+  String get diagnosticsHealthOk => '网络良好';
+
+  @override
+  String diagnosticsHealthAttention(int n) {
+    return '网络可用 · $n 项需要关注';
+  }
+
+  @override
+  String get diagnosticsCheckGateway => '局域网网关';
+
+  @override
+  String get diagnosticsCheckDns => 'DNS 解析';
+
+  @override
+  String get diagnosticsCheckV4 => '外网 IPv4';
+
+  @override
+  String get diagnosticsCheckV6 => '外网 IPv6';
+
+  @override
+  String get diagnosticsCheckWifi => 'Wi-Fi 信道';
+
+  @override
+  String get diagnosticsCheckSystem => '系统状态';
+
+  @override
+  String get diagnosticsCheckTools => '常用工具';
+
+  @override
+  String get diagnosticsStatusOk => '正常';
+
+  @override
+  String get diagnosticsStatusWarn => '建议';
+
+  @override
+  String get diagnosticsStatusErr => '异常';
+
+  @override
+  String diagnosticsPingDetail(String host, String avg, String loss) {
+    return '$host · 平均 $avg ms · 丢包 $loss%';
+  }
+
+  @override
+  String diagnosticsDnsOk(String ms) {
+    return '解析成功 · $ms ms';
+  }
+
+  @override
+  String get diagnosticsDnsFailed => '解析失败，请查看原始输出';
+
+  @override
+  String get diagnosticsV6Unreachable => '不可达或未下发全局 IPv6 地址';
+
+  @override
+  String diagnosticsWifiConflictDetail(String detail) {
+    return '检测到信道冲突：$detail';
+  }
+
+  @override
+  String diagnosticsWifiOk(int n) {
+    return '$n 个频段 · 未检测到同信道冲突';
+  }
+
+  @override
+  String get diagnosticsWifiUnavailable => '无线配置不可读（已跳过）';
+
+  @override
+  String diagnosticsSystemDetail(
+    String load,
+    String mem,
+    String temp,
+    String storage,
+  ) {
+    return '负载 $load · 内存 $mem% · 温度 $temp · 存储 $storage';
+  }
+
+  @override
+  String get diagnosticsSystemUnavailable => '系统快照不可用';
+
+  @override
+  String get diagnosticsCopyReport => '复制诊断报告';
+
+  @override
+  String get diagnosticsReportCopied => '诊断报告已复制。';
+
+  @override
+  String get diagnosticsRawOutput => '查看原始输出';
+
+  @override
+  String get diagnosticsNoRaw => '暂无原始输出。';
+
+  @override
+  String get discoverWelcomeTitle => '连接你的 QuartzWrt 路由器';
+
+  @override
+  String get discoverWelcomeBody => '无需先注册账号；首次连接会验证并记住路由器身份。';
+
+  @override
+  String get discoverPrepTitle => '连接前准备';
+
+  @override
+  String get discoverPrepRouter => '路由器已通电，指示灯稳定常亮';
+
+  @override
+  String get discoverPrepNetwork => '手机已连接家庭 Wi-Fi 或与路由器同一网络';
+
+  @override
+  String get discoverPrepBattery => '建议关闭省电模式，避免发现过程被中断';
+
+  @override
+  String get pairTrustTitle => '首次连接，将信任此路由器';
+
+  @override
+  String get pairTrustBody => '确认后本机将记住该设备证书；若日后指纹变化会阻断连接并要求重新配对。';
+
+  @override
+  String get pairFingerprintPending => '首次连接 · 确认后记住';
+
+  @override
+  String get pairShowFingerprint => '展开完整指纹';
+
+  @override
+  String get pairHideFingerprint => '收起完整指纹';
+
+  @override
+  String get pairFirstTime => '首次连接';
+
+  @override
+  String get pairDeviceLabel => '设备';
+
+  @override
+  String get pairAddressLabel => '地址';
+
+  @override
+  String get pkgInstall => '安装';
+
+  @override
+  String pkgInstalled(String name) {
+    return '已安装 $name';
+  }
+
+  @override
+  String pkgInstallConfirmTitle(String name) {
+    return '安装 $name？';
+  }
+
+  @override
+  String pkgInstallConfirmBody(String name, String size) {
+    return '将从已配置的软件源安装 $name（约 $size，含依赖）；期间路由器需要联网，请勿断电。';
+  }
+
+  @override
+  String get pkgInstallDoneTitle => '安装完成';
+
+  @override
+  String get fwOtaHint => '通过路由器签名 OTA 清单检查更新（与升级器同源，不依赖 GitHub API 限流）。';
+
+  @override
+  String get fwOtaChecking => '正在检查签名清单…';
+
+  @override
+  String get fwOtaLatest => '最新版本';
+
+  @override
+  String get fwOtaCurrentVersion => '本机版本';
+
+  @override
+  String get fwOtaSigned => '签名已验证';
+
+  @override
+  String get fwOtaSignature => '校验';
+
+  @override
+  String get fwOtaSignatureLine => 'usign 清单签名 + 镜像 SHA-256';
+
+  @override
+  String get fwOtaTarget => '目标平台';
+
+  @override
+  String get fwOtaDevice => '设备';
+
+  @override
+  String get fwOtaImage => '镜像';
+
+  @override
+  String get fwOtaSize => '镜像大小';
+
+  @override
+  String get fwOtaManifestUrl => '清单地址';
+
+  @override
+  String get fwOtaCheckFailed => '检查失败';
+
+  @override
+  String get fwOtaCheckFailedBody => '无法从签名 OTA 清单得到结果，不会误报「已是最新」。请检查路由器联网后重试。';
+
+  @override
+  String get fwOtaUnsupportedBody =>
+      '请升级路由器上的 quartz-app-api（r34+），或前往路由器更新页检查。';
+
+  @override
+  String get fwOtaUpToDateBody => '签名清单校验通过，当前固件已是最新。';
+
+  @override
+  String get fwOtaAvailableBody => '签名清单校验通过；请在路由器更新页确认并执行升级（保留配置可选）。';
+
+  @override
+  String fwOtaCachedResult(String summary) {
+    return '上次成功检查：$summary';
+  }
+
+  @override
+  String get fwOtaShowLog => '查看检查输出';
+
+  @override
+  String get fwOtaLogTitle => 'OTA 检查输出';
+
+  @override
+  String get fwRegressionTitle => '升级后回归';
+
+  @override
+  String get fwRegressionBody =>
+      '升级完成并重启后，回到 App 核对：固件版本、WAN/蜂窝联网、无线 SSID 数量、配置保留、设备证书指纹未变；异常时按诊断中心排查。';
+
+  @override
+  String wifiLiveSummary(int ifaces, int clients) {
+    return '运行中：$ifaces 个接口 · $clients 台设备在线';
+  }
+
+  @override
+  String get wifiLiveUnavailable => '无线运行态不可用（仅显示配置）';
+
+  @override
+  String wifiClients(int n) {
+    return '$n 台设备';
+  }
+
+  @override
+  String get wifiLiveSection => '运行状态';
+
+  @override
+  String get wifiLiveChannelWidth => '实际信道/频宽';
+
+  @override
+  String get wifiLiveTxPower => '实际发射功率';
+
+  @override
+  String get wifiLiveHardware => '硬件';
+
+  @override
+  String get wifiLiveClients => '已连接客户端';
+
+  @override
+  String get wifiLiveNotFound => '未找到该频段的运行态接口（可能已关闭或未启用）。';
+
+  @override
+  String get lockGuardTitle => '确认锁定更改';
+
+  @override
+  String lockGuardBody(int seconds) {
+    return '$seconds 秒内未确认将自动回滚；蜂窝健康检查失败也会自动恢复原设置。';
+  }
+
+  @override
+  String lockGuardCountdown(int seconds) {
+    return '剩余 $seconds 秒自动回滚';
+  }
+
+  @override
+  String get lockGuardHealthOk => '模组已注册 · 数据连接正常';
+
+  @override
+  String get lockGuardHealthBad => '模组未注册或数据连接异常；健康检查将触发回滚';
+
+  @override
+  String get lockGuardChecking => '正在检查蜂窝健康…';
+
+  @override
+  String get lockGuardKeep => '保留更改';
+
+  @override
+  String get lockGuardRollback => '立即回滚';
+
+  @override
+  String get lockGuardRollbackHealth => '蜂窝健康检查失败，已恢复原设置';
+
+  @override
+  String get lockGuardRollbackTimeout => '超时未确认，已恢复原设置';
+
+  @override
+  String get lockGuardRolledBack => '已回滚更改';
+
+  @override
+  String get lockGuardKept => '已保留更改';
+
+  @override
+  String get lockPreflightTitle => '确认锁定设置？';
+
+  @override
+  String get lockPreflightWarning =>
+      '锁定会触发模组重新搜网，期间可能短暂断网；请确保你仍可通过局域网/ Wi-Fi 访问路由器。';
+
+  @override
+  String get lockPreflightCurrent => '当前设置';
+
+  @override
+  String get lockPreflightTarget => '目标设置';
+
+  @override
+  String get lockUnlocked => '未锁定（自动）';
+
+  @override
+  String get lockReadbackFailed => '写入后读回不一致，已恢复原设置。';
+
+  @override
+  String get cellularLockbandManage => '选择频段…';
+
+  @override
+  String get cellularLockbandLock => '锁定所选频段';
+
+  @override
+  String get cellularLockbandSelectClass => '频段组';
+
+  @override
+  String get cellularLockbandAvailable => '可用频段';
+
+  @override
+  String get cellularLockbandNoneSelected => '未选择频段';
+
+  @override
+  String cellularLockbandAfterLock(String bands) {
+    return '应用后：仅锁定 $bands';
+  }
+
+  @override
+  String get cellularLockbandNotSupported => '该模组未返回可用于频段锁定的频段列表。';
+
+  @override
+  String get cellularCellLockAction => '锁定此小区';
+
+  @override
+  String get cellularCellLockTitle => '小区锁定';
+
+  @override
+  String get cellularCellLockUnlock => '解除小区锁定';
+
+  @override
+  String get cellularCellLockCurrent => '当前锁定';
+
+  @override
+  String get cellularCellLockTarget => '目标小区';
+
+  @override
+  String get cellularCellLockReadbackFailed => '写入后读回不一致，已恢复原小区锁定状态。';
+
+  @override
+  String get cellularCellLockNeedsReboot => '已写入小区锁定；该模组（FM350）需重启模组后生效。';
+
+  @override
+  String get cellularCellLockRebootNow => '重启模组';
+
+  @override
+  String get cellularCellLockRebootLater => '稍后';
+
+  @override
+  String get cellularCellLockPendingReboot => '需重启模组生效';
+
+  @override
+  String get cellularNeighborLockHint =>
+      '锁定/解锁统一走：预检 → 快照 → 读回 → 90 秒确认/健康检查自动回滚。';
+
+  @override
+  String get cellularCellLockNoArfcn => '该小区缺少 ARFCN/PCI，无法锁定。';
+
+  @override
+  String get cellularLockReadbackFailed => '锁定应用后读回校验失败，已恢复原设置。';
+
+  @override
+  String get cellularLockApplied => '锁定设置已生效';
+
+  @override
+  String cellularSmsOtpDetected(String code) {
+    return '验证码 $code（仅本地识别）';
+  }
+
+  @override
+  String get cellularSmsCopyCode => '复制验证码';
+
+  @override
+  String get cellularSmsCodeCopied => '验证码已复制';
+
+  @override
+  String get pkgSourceLabel => '来源';
+
+  @override
+  String get pkgTrustLabel => '签名 / 可信';
+
+  @override
+  String get pkgSourceOfficial => '官方 OpenWrt / ImmortalWrt 源';
+
+  @override
+  String get pkgSourceQuartz => 'Quartz 源';
+
+  @override
+  String get pkgSourceThirdparty => '第三方源';
+
+  @override
+  String get pkgSourceLocal => '本地 / 自定义源';
+
+  @override
+  String get pkgSourceUnknown => '来源未知';
+
+  @override
+  String get pkgTrustOfficial => '由签名软件源索引校验（apk）';
+
+  @override
+  String get pkgTrustThirdparty => '未验证来源，仅在信任作者时安装';
+
+  @override
+  String get pkgTrustUnknown => '暂无来源/签名信息';
+
+  @override
+  String get pkgDirectoryOpen => '应用目录';
+
+  @override
+  String get pkgDirectoryTitle => '应用目录';
+
+  @override
+  String get pkgDirectoryIntro => '按用途选择应用；原始包表留在高级视图中。';
+
+  @override
+  String get pkgDirectorySearchHint => '搜索应用名或用途（如 广告拦截 / 远程）';
+
+  @override
+  String get pkgDirectoryBack => '返回软件包';
+
+  @override
+  String get pkgDirectoryCatAll => '全部';
+
+  @override
+  String get pkgDirectoryCatPrivacy => '广告拦截与隐私';
+
+  @override
+  String get pkgDirectoryCatRemote => '远程访问与 VPN';
+
+  @override
+  String get pkgDirectoryCatNetwork => '网络工具';
+
+  @override
+  String get pkgDirectoryCatStorage => '存储与共享';
+
+  @override
+  String get pkgDirectoryCatTools => '监控与诊断';
+
+  @override
+  String get pkgDirectoryInstalled => '已安装';
+
+  @override
+  String get pkgDirectoryAvailable => '可安装';
+
+  @override
+  String get pkgDirectoryUnavailable => '软件源中未找到';
+
+  @override
+  String get pkgDirectoryLoading => '正在查询软件源…';
+
+  @override
+  String get pkgDirectoryNotFoundTitle => '未找到可用软件包';
+
+  @override
+  String pkgDirectoryNotFoundBody(String pkg) {
+    return '软件源中没有找到 $pkg；可稍后刷新软件源或在全部软件包中搜索。';
+  }
+
+  @override
+  String get pkgDirectoryOpenDetail => '查看';
+
+  @override
+  String get wanQualityTitle => 'WAN / 5G 质量';
+
+  @override
+  String get wanQualityUplink => '当前上行';
+
+  @override
+  String get wanQualityRun => '开始检测';
+
+  @override
+  String get wanQualityRunning => '正在检测…';
+
+  @override
+  String get wanQualityLast => '最近一次采样';
+
+  @override
+  String get wanQualityLatency => '延迟';
+
+  @override
+  String get wanQualityJitter => '抖动';
+
+  @override
+  String get wanQualityLoss => '丢包';
+
+  @override
+  String get wanQualityGateway => '网关延迟';
+
+  @override
+  String get wanQualityBarTitle => '24 小时质量';
+
+  @override
+  String get wanQualityBarHint => '每小时一格，按延迟/丢包着色；仅本机采样。';
+
+  @override
+  String get wanQualityNoSamples => '还没有采样；点击开始检测。';
+
+  @override
+  String get wanQualityEvents => '异常事件';
+
+  @override
+  String get wanQualityNoEvents => '未发现异常事件。';
+
+  @override
+  String get wanQualityLevelGood => '良好';
+
+  @override
+  String get wanQualityLevelFair => '一般';
+
+  @override
+  String get wanQualityLevelPoor => '较差';
+
+  @override
+  String get wanQualityLevelOffline => '离线';
+
+  @override
+  String get wanQualityLevelNoData => '无数据';
+
+  @override
+  String wanQualityEventHighLatency(String ms) {
+    return '高延迟 $ms ms';
+  }
+
+  @override
+  String wanQualityEventLoss(String pct) {
+    return '丢包 $pct%';
+  }
+
+  @override
+  String get wanQualityEventOffline => '检测失败 / 离线';
+
+  @override
+  String get wanQualityClear => '清空历史';
+
+  @override
+  String get wanQualityCleared => '历史已清空。';
+
+  @override
+  String get wanQualityNote => '延迟/丢包来自路由器本地探测；Bufferbloat/SQM 评级可在下方单独运行加载测试。';
+
+  @override
+  String wanQualityResult(String latency, String loss) {
+    return '$latency ms · 丢包 $loss%';
+  }
+
+  @override
+  String get fwRegressionRun => '运行升级后检查';
+
+  @override
+  String get fwRegressionRunning => '正在检查…';
+
+  @override
+  String get fwRegressionPass => '全部检查通过';
+
+  @override
+  String fwRegressionIssues(int n) {
+    return '$n 项需要关注';
+  }
+
+  @override
+  String get fwRegressionCheckVersion => '固件版本';
+
+  @override
+  String get fwRegressionCheckUplink => 'WAN / 蜂窝联网';
+
+  @override
+  String get fwRegressionCheckWifi => '无线 SSID 数量';
+
+  @override
+  String get fwRegressionCheckConfig => '配置可读';
+
+  @override
+  String get fwRegressionCheckIdentity => '设备身份';
+
+  @override
+  String fwRegressionVersionDetail(String current, String baseline) {
+    return '当前 $current · 升级前记录 $baseline';
+  }
+
+  @override
+  String fwRegressionVersionNoBaseline(String current) {
+    return '当前 $current（无升级前基线）';
+  }
+
+  @override
+  String get fwRegressionUplinkOk => '已连接';
+
+  @override
+  String get fwRegressionUplinkOffline => '离线';
+
+  @override
+  String fwRegressionWifiDetail(int now, int before) {
+    return '当前 $now 个启用网络 · 升级前 $before 个';
+  }
+
+  @override
+  String fwRegressionWifiDetailNoBaseline(int now) {
+    return '当前 $now 个启用网络';
+  }
+
+  @override
+  String get fwRegressionConfigOk => '无线配置读取成功';
+
+  @override
+  String get fwRegressionConfigFailed => '无法读取无线配置';
+
+  @override
+  String get fwRegressionIdentityOk => '证书指纹与配对记录一致';
+
+  @override
+  String get fwRegressionWifiDropped => '启用网络数量少于升级前基线';
+
+  @override
+  String get pkgDetailInstalledSize => '安装后占用';
+
+  @override
+  String get bbTitle => 'Bufferbloat / SQM';
+
+  @override
+  String get bbRun => '测试 Bufferbloat';
+
+  @override
+  String get bbRunning => '正在测量负载延迟…';
+
+  @override
+  String get bbIdle => '空闲延迟';
+
+  @override
+  String get bbDownload => '下载负载';
+
+  @override
+  String get bbUpload => '上传负载';
+
+  @override
+  String get bbWorst => '综合评级';
+
+  @override
+  String bbLatencyDetail(String loaded, String delta, String mbps) {
+    return '负载 $loaded ms · 增量 $delta ms · $mbps Mbps';
+  }
+
+  @override
+  String get bbSuggestTitle => '建议启用 SQM';
+
+  @override
+  String get bbSuggestSqm =>
+      '检测到明显缓冲膨胀；建议在路由器启用 SQM/QoS（LuCI → 网络 → SQM QoS）以降低满载延迟。';
+
+  @override
+  String get bbNoSqm => '缓冲膨胀控制良好，暂不需要调整 SQM。';
+
+  @override
+  String get bbOpenSqm => '打开 SQM 设置';
+
+  @override
+  String get bbNote =>
+      '测试会经路由器下载约 10 MB、上传约 2 MB（消耗 5G 流量并短暂占用路由器 CPU），并测量空闲与负载下的延迟增量；评级 A+–F（增量越小越好）。';
+
+  @override
+  String get bbError => 'Bufferbloat 测试失败';
+
+  @override
+  String get fanPresetLabel => '策略';
+
+  @override
+  String get fanPresetQuiet => '静音';
+
+  @override
+  String get fanPresetBalanced => '均衡';
+
+  @override
+  String get fanPresetPerformance => '性能';
+
+  @override
+  String get fanPresetCustom => '自定义';
+
+  @override
+  String get fanPresetQuietDesc => '更低转速、更晚介入；安静优先，重负载时温度略高。';
+
+  @override
+  String get fanPresetBalancedDesc => '日常均衡：噪音与散热折中。';
+
+  @override
+  String get fanPresetPerformanceDesc => '更早介入并保持高转速，适合高温环境或重负载。';
+
+  @override
+  String get fanPresetCustomDesc => '自定义曲线：手动调整起转/全速温度与转速。';
+
+  @override
+  String get fanCurvePreview => '曲线预览';
+
+  @override
+  String fanCurrentStatus(Object max, Object pwm, Object temp) {
+    return '当前 $temp°C · PWM $pwm/$max';
+  }
+
+  @override
+  String fanTempNow(Object temp) {
+    return '当前 $temp°C';
+  }
+
+  @override
+  String get remoteReadyTitle => '远程就绪检查';
+
+  @override
+  String get remoteReadyInstalled => '路由器已安装 Tailscale';
+
+  @override
+  String get remoteReadyEnabled => '路由器已启用 Tailscale';
+
+  @override
+  String get remoteReadyLoggedIn => '路由器已登录 tailnet';
+
+  @override
+  String get remoteReadyPhone => '手机已接入同一 tailnet';
+
+  @override
+  String get remoteReadyDone => '已完成';
+
+  @override
+  String get remoteReadyPending => '待完成';
+
+  @override
+  String get remoteReadyRefresh => '刷新状态';
+
+  @override
+  String get remoteReadyEnableAction => '启用';
+
+  @override
+  String get remoteReadyLoginAction => '登录';
+
+  @override
+  String get remoteReadyApplyAction => '应用配置';
+
+  @override
+  String get remoteReadyDevicesAction => '打开设备选择页';
+
+  @override
+  String get remoteReadyTest => '测试远程连接';
+
+  @override
+  String get remoteReadyTesting => '正在测试…';
+
+  @override
+  String remoteReadyTestOk(Object ms, Object route) {
+    return '远程连接正常 · $ms ms · $route';
+  }
+
+  @override
+  String remoteReadyTestFail(Object detail) {
+    return '远程连接失败：$detail';
+  }
+
+  @override
+  String get remoteReadyNoRemote => '尚未配置远程地址；先在下方添加远程地址。';
+
+  @override
+  String get remoteReadyRouteProxy => '内嵌 Tailscale 代理';
+
+  @override
+  String get remoteReadyRouteDirect => '直连';
+
+  @override
+  String get remoteReadyLeaveHint => '离开家庭 Wi-Fi 后会自动走远程，本地使用不受影响。';
+
+  @override
+  String get remoteCheck4 => '手机已开启内嵌直连并登录同一 tailnet';
+
+  @override
+  String get localRoutersTitle => 'App 已配对路由器';
+
+  @override
+  String get localRouterManage => '管理';
+
+  @override
+  String get localRouterRenameTitle => '重命名设备';
+
+  @override
+  String get localRouterNameLabel => '显示名称';
+
+  @override
+  String get localRouterSaveName => '保存名称';
+
+  @override
+  String get localRouterNameRequired => '名称不能为空';
+
+  @override
+  String get localRouterForgot => '已忘记该路由器';
+
+  @override
+  String get localRouterRenameOk => '已更新名称';
+
+  @override
+  String get localRouterPairedAt => '配对时间';
+
+  @override
+  String get localRouterRoute => '连接方式';
+
+  @override
+  String get localRouterRouteLan => '局域网';
+
+  @override
+  String get localRouterRouteRemote => '远程（Tailscale）';
+
+  @override
+  String get localRouterFingerprint => '证书指纹';
+
+  @override
+  String get localRouterIdentity => '身份与信任';
+
+  @override
+  String get localRouterForget => '忘记此路由器';
+
+  @override
+  String get localRouterForgetConfirm => '忘记后需重新输入路由器密码配对；本机令牌会被清除。';
+
+  @override
+  String get localRouterSwitch => '设为当前';
+
+  @override
+  String get localRouterCurrent => '当前设备';
+
+  @override
+  String get identitySheetTitle => '当前连接与信任';
+
+  @override
+  String get identityRoute => '当前路线';
+
+  @override
+  String get identityEndpoint => '端点';
+
+  @override
+  String get identityDeviceId => '设备 ID';
+
+  @override
+  String get identityReauth => '检查配置会话';
+
+  @override
+  String get identityForget => '忘记路由器';
+
+  @override
+  String get devicesEmpty => '路由器端还没有登录记录';
+
+  @override
+  String get fanRestoreDefault => '恢复默认';
+
+  @override
+  String get fanReviewImpact => '影响：曲线过低可能导致过热/降频；写入失败将自动回退最大 PWM。';
+
+  @override
+  String bbPlainDownload(Object delta, Object idle, Object loaded) {
+    return '空闲 $idle ms → 下载负载 $loaded ms（增量 $delta ms）';
+  }
+
+  @override
+  String bbPlainUpload(Object delta, Object idle, Object loaded) {
+    return '空闲 $idle ms → 上传负载 $loaded ms（增量 $delta ms）';
+  }
+
+  @override
+  String get bbImpactGood => '视频会议与游戏基本不受影响。';
+
+  @override
+  String get bbImpactFair => '满载时可能感到卡顿。';
+
+  @override
+  String get bbImpactPoor => '满载时视频会议/游戏可能明显卡顿。';
+
+  @override
+  String bbSuggestSqmDetail(
+    Object down,
+    Object downLimit,
+    Object up,
+    Object upLimit,
+  ) {
+    return '实测约 $down Mbps 下行 / $up Mbps 上行；建议将 SQM 限速设为实测带宽的 85–90%（约 $downLimit / $upLimit Mbps），在 LuCI 应用后复测。';
+  }
+
+  @override
+  String get cellularCellLockRebootHint => '该模组（FM350）锁定/解锁小区后需重启模组才能生效。';
+
+  @override
+  String get cellularCellLockNone => '未锁定';
 }

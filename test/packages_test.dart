@@ -239,7 +239,9 @@ void main() {
 
       expect(find.text('可升级 (2)'), findsOneWidget);
       expect(find.textContaining('1.7.7-r1 → 1.7.8-r1'), findsOneWidget);
-      expect(find.text('全部升级（2）'), findsOneWidget);
+      expect(find.text('安全更新'), findsOneWidget);
+      expect(find.text('2 个应用与工具可安全更新'), findsOneWidget);
+      expect(find.text('升级可安全更新（2）'), findsOneWidget);
       expect(find.text('升级'), findsNWidgets(2));
 
       // 单包升级
@@ -252,15 +254,22 @@ void main() {
       expect(find.textContaining('已升级 ttyd'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3)); // toast 自动消失
 
-      // 全部升级（确认层 → 确认）
-      await tester.tap(find.text('全部升级（2）'));
+      // 安全更新批（确认层 → 确认 → 串行逐包升级）
+      final beforeBatch = calls.length;
+      await tester.tap(find.text('升级可安全更新（2）'));
       await tester.pumpAndSettle();
-      expect(find.text('全部升级？'), findsOneWidget);
+      expect(find.text('升级可安全更新？'), findsOneWidget);
       await tester.tap(find.text('确认'));
       await tester.pumpAndSettle();
-      final allCall = calls.lastWhere((c) => c['method'] == 'action');
-      expect(allCall['action'], 'packages.upgrade');
-      expect(allCall['args'], isEmpty);
+      final batchCalls = calls
+          .sublist(beforeBatch)
+          .where((c) => c['method'] == 'action')
+          .toList();
+      expect(batchCalls.map((c) => c['action']).toSet(), {'packages.upgrade'});
+      expect(batchCalls.map((c) => (c['args'] as Map)['name']).toList(), [
+        'ttyd',
+        'bash',
+      ]);
     });
 
     testWidgets('可升级为空 → 全部最新提示', (tester) async {
@@ -352,6 +361,73 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('tailscale'), findsOneWidget);
       expect(find.text('已安装'), findsWidgets); // 徽标
+    });
+
+    testWidgets('应用目录：安装后刷新目录状态为已安装', (tester) async {
+      var installed = false;
+      final t = _ScriptedTransport((method, args) {
+        if (method == 'packages' && args?['scope'] == 'upgradable') {
+          return _ok({
+            'scope': 'upgradable',
+            'page': 1,
+            'per_page': 1,
+            'total': 0,
+            'pages': 0,
+            'items': const [],
+          });
+        }
+        if (method == 'packages' && args?['scope'] == 'available') {
+          final q = (args?['query'] as String?) ?? '';
+          if (q == 'adguardhome') {
+            return _ok({
+              'scope': 'available',
+              'page': 1,
+              'per_page': 5,
+              'total': 1,
+              'pages': 1,
+              'items': [
+                {
+                  'name': 'adguardhome',
+                  'version': '1.0.1-r1',
+                  'file_size': 1000000,
+                  'installed': installed,
+                  if (installed) 'installed_version': '1.0.1-r1',
+                },
+              ],
+            });
+          }
+          return _ok({
+            'scope': 'available',
+            'page': 1,
+            'per_page': 5,
+            'total': 0,
+            'pages': 0,
+            'items': const [],
+          });
+        }
+        if (method == 'action' && args?['action'] == 'packages.install') {
+          installed = true;
+          return _ok({
+            'result': {'ok': true},
+          });
+        }
+        return ApiResult.fail(1, const ApiError('transport', 'x'));
+      });
+      await tester.pumpWidget(_host(PackagesSection(), t));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用目录'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('AdGuard Home'), findsOneWidget);
+      expect(find.text('可安装'), findsOneWidget);
+      await tester.tap(find.textContaining('AdGuard Home'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('安装'));
+      await tester.tap(find.text('安装'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('安装').last);
+      await tester.pumpAndSettle();
+      expect(installed, isTrue);
+      expect(find.text('已安装'), findsOneWidget);
     });
 
     testWidgets('操作记录页：成功/失败两类渲染', (tester) async {

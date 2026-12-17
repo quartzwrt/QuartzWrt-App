@@ -126,6 +126,7 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     final deviceName = _deviceName();
     var busy = false;
     String? error;
+    var showFp = false;
 
     await showQzSheet<void>(
       context,
@@ -177,18 +178,56 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.pairTitle(d.name),
+                l10n.pairTrustTitle,
                 textAlign: TextAlign.center,
                 style: QuartzType.heroTitle.copyWith(color: t.text),
               ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.pairTrustBody,
+                textAlign: TextAlign.center,
+                style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+              ),
               const SizedBox(height: 12),
               KvRow(
-                l10n.certFingerprint,
-                d.verifiable ? _shortFp(d.fingerprint) : l10n.badgeUnverified,
+                l10n.pairDeviceLabel,
+                d.name,
                 first: true,
-                valueColor: d.verifiable ? null : t.warn,
+                valueMono: false,
+              ),
+              KvRow(l10n.pairAddressLabel, '${d.host}:${d.port}'),
+              KvRow(
+                l10n.certFingerprint,
+                d.verifiable
+                    ? _shortFp(d.fingerprint)
+                    : l10n.pairFingerprintPending,
               ),
               if (d.release.isNotEmpty) KvRow(l10n.firmwareLabel, d.release),
+              if (d.fingerprint.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                QzButton(
+                  label: showFp
+                      ? l10n.pairHideFingerprint
+                      : l10n.pairShowFingerprint,
+                  kind: QzButtonKind.ghost,
+                  size: QzButtonSize.small,
+                  expand: true,
+                  onPressed: () => setSheet(() => showFp = !showFp),
+                ),
+                if (showFp)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: SelectableText(
+                      d.fingerprint,
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 11,
+                        height: 1.45,
+                        color: t.muted,
+                      ),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 12),
               QzField(
                 controller: passwordCtrl,
@@ -243,6 +282,26 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     return 'Quartz App';
   }
 
+  Widget _prep(String text, QuartzTokens t) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: QzIcon(QzIcons.check, size: 15, color: t.ok),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+          ),
+        ),
+      ],
+    ),
+  );
+
   String _shortFp(String fp) => fp.length >= 12
       ? '${fp.substring(0, 8)} … ${fp.substring(fp.length - 4)}'
       : fp;
@@ -269,6 +328,33 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.discoverWelcomeTitle,
+                  style: QuartzType.heroTitle.copyWith(color: t.text),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.discoverWelcomeBody,
+                  style: QuartzType.sub.copyWith(color: t.muted, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+          QuartzCard(
+            title: l10n.discoverPrepTitle,
+            child: Column(
+              children: [
+                _prep(l10n.discoverPrepRouter, t),
+                _prep(l10n.discoverPrepNetwork, t),
+                _prep(l10n.discoverPrepBattery, t),
+              ],
+            ),
+          ),
           if (_scanning)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -299,10 +385,10 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
                     ].where((s) => s.isNotEmpty).join(' · '),
                     chip: d.verifiable
                         ? l10n.badgeVerifiable
-                        : l10n.badgeUnverified,
+                        : l10n.pairFirstTime,
                     chipKind: d.verifiable
                         ? QzChipKind.native
-                        : QzChipKind.warn,
+                        : QzChipKind.generic,
                     showChevron: false,
                     trailing: Text(
                       '${d.host}:${d.port}',

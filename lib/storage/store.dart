@@ -77,6 +77,15 @@ class RouterRegistry {
     }
   }
 
+  /// 重命名本机显示名称（空串忽略；仅改元数据，不影响指纹/令牌）。
+  Future<void> rename(String id, String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final r = byId(id);
+    if (r == null) return;
+    await upsert(r.copyWith(name: trimmed));
+  }
+
   /// 设置/更新远程端点（W6.5；tailnet 100.x 或 MagicDNS 域名）。
   Future<void> setRemote(String id, String host, int port) async {
     final r = byId(id);

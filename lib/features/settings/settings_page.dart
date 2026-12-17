@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../api/config.dart';
 import '../../api/device.dart';
 import '../../api/endpoint.dart';
+import '../../api/models.dart';
 import '../../core/theme.dart';
 import '../../core/version.dart';
 import '../../l10n/app_localizations.dart';
@@ -12,10 +14,28 @@ import '../../state/app_state.dart';
 import '../../state/appearance.dart';
 import '../../widgets/quartz.dart';
 import '../actions/actions.dart';
+import '../router/config_common.dart';
 import '../update/update_service.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
+
+  Future<void> _checkConfigSession(BuildContext context, WidgetRef ref) async {
+    final l10n = AppL10n.of(context);
+    final client = ref.read(configClientProvider);
+    if (client == null) return;
+    final st = await client.status();
+    if (!context.mounted) return;
+    if (!st.supported) {
+      showQzToast(context, l10n.configSessionUnsupported);
+      return;
+    }
+    if (st.valid) {
+      showQzToast(context, l10n.configSessionValid);
+      return;
+    }
+    await ensureConfigSession(context, client);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,6 +104,12 @@ class SettingsPage extends ConsumerWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
+                  onTap: () => _showIdentity(context, ref, router),
+                ),
+                QzListRow(
+                  title: l10n.configSessionLabel,
+                  subtitle: l10n.configSessionManage,
+                  onTap: () => _checkConfigSession(context, ref),
                 ),
                 QzListRow(
                   title: l10n.remoteEntry,
@@ -249,6 +275,98 @@ class SettingsPage extends ConsumerWidget {
   static String _shortFp(String fp) => fp.length >= 12
       ? '${fp.substring(0, 8)} … ${fp.substring(fp.length - 4)} ✓'
       : fp;
+
+  Future<void> _showIdentity(
+    BuildContext context,
+    WidgetRef ref,
+    PairedRouter router,
+  ) async {
+    final l10n = AppL10n.of(context);
+    final t = QuartzTokens.of(context);
+    final ep = ref.read(endpointProvider);
+    final route = ep?.kind == EndpointKind.remote
+        ? l10n.localRouterRouteRemote
+        : l10n.localRouterRouteLan;
+    final endpoint = ep != null
+        ? '${ep.host}:${ep.port}'
+        : '${router.host}:${router.port}';
+    final fp = router.fingerprint;
+    final id = router.deviceId;
+    final shortId = id.length > 12
+        ? '${id.substring(0, 8)}…${id.substring(id.length - 4)}'
+        : id;
+    final addedAt = router.addedAt;
+    final action = await showQzSheet<String>(
+      context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.identitySheetTitle,
+              textAlign: TextAlign.center,
+              style: QuartzType.heroTitle.copyWith(color: t.text),
+            ),
+            const SizedBox(height: 10),
+            KvRow(l10n.identityRoute, route, first: true, valueMono: false),
+            KvRow(l10n.identityEndpoint, endpoint),
+            KvRow(l10n.identityDeviceId, shortId.isEmpty ? '—' : shortId),
+            KvRow(l10n.localRouterPairedAt, _formatMs(addedAt)),
+            const SizedBox(height: 10),
+            Text(
+              l10n.localRouterFingerprint,
+              style: QuartzType.label.copyWith(color: t.muted),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              fp.isEmpty ? '—' : fp,
+              style: QuartzType.caption.copyWith(
+                color: t.text,
+                fontFamily: 'monospace',
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 14),
+            QzButton(
+              label: l10n.identityReauth,
+              kind: QzButtonKind.plain,
+              expand: true,
+              onPressed: () => Navigator.of(ctx).pop('reauth'),
+            ),
+            const SizedBox(height: 6),
+            QzButton(
+              label: l10n.identityForget,
+              kind: QzButtonKind.danger,
+              expand: true,
+              onPressed: () => Navigator.of(ctx).pop('forget'),
+            ),
+            const SizedBox(height: 6),
+            QzButton(
+              label: l10n.cancel,
+              kind: QzButtonKind.plain,
+              expand: true,
+              onPressed: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !context.mounted) return;
+    if (action == 'reauth') {
+      await _checkConfigSession(context, ref);
+    } else if (action == 'forget') {
+      await _removeRouter(context, ref, router.id, router.name);
+    }
+  }
+
+  static String _formatMs(int ms) {
+    if (ms <= 0) return '—';
+    final d = DateTime.fromMillisecondsSinceEpoch(ms);
+    String two(int x) => x.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
+  }
 
   Future<void> _reboot(BuildContext context, WidgetRef ref, String name) async {
     final l10n = AppL10n.of(context);

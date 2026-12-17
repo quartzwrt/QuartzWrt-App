@@ -111,6 +111,7 @@ class PairedRouter {
   bool get hasRemote => (remoteHost ?? '').isNotEmpty;
 
   PairedRouter copyWith({
+    String? name,
     String? remoteHost,
     int? remotePort,
     bool clearRemote = false,
@@ -119,7 +120,7 @@ class PairedRouter {
     bool? cellularSeen,
   }) => PairedRouter(
     id: id,
-    name: name,
+    name: name ?? this.name,
     model: model,
     host: host,
     port: port,
@@ -340,6 +341,24 @@ class Snapshot {
     return w is Map<String, dynamic> ? w : const {};
   }
 
+  /// 蜂窝就是主上行（daemon `net.wan.cellular` 优先；兼容 wwan 前缀与
+  /// `cellular.modems[].network` 与 WAN 接口名一致的情形）。
+  bool get wanCellular {
+    final w = wan;
+    if (w['cellular'] == true) return true;
+    final ifname = (w['ifname'] as String?)?.trim() ?? '';
+    if (ifname.startsWith('wwan')) return true;
+    final modem = cellular?.modems.firstOrNull;
+    return modem != null && modem.network.isNotEmpty && modem.network == ifname;
+  }
+
+  /// 主上行类型（单一判定源；Hero/拓扑/蜂窝页共用）。
+  UplinkKind get uplinkKind {
+    if (wanCellular) return UplinkKind.cellular;
+    if (wan['up'] == true) return UplinkKind.ethernet;
+    return UplinkKind.offline;
+  }
+
   /// 速率序列（net.series；缺失返回空）。
   (String, List<num>, List<num>)? get series {
     final s = net['series'];
@@ -356,6 +375,9 @@ class Snapshot {
     return null;
   }
 }
+
+/// 快照的主上行类型（只由 [Snapshot.uplinkKind] 派生）。
+enum UplinkKind { cellular, ethernet, offline }
 
 /// 通用 KV 抽取：从未知节取展示用标量行（L1 泛化渲染兜底）。
 /// 规则：string/num/bool 直出；短数组 join；嵌套对象展平一层（k: v1/v2）；

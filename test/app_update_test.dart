@@ -130,7 +130,7 @@ void main() {
     test('app check reports update and caches', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final client = _FakeGithubClient((_) async => _release('v0.12.0'));
+      final client = _FakeGithubClient((_) async => _release('v0.99.0'));
       final svc = UpdateService(
         prefs: prefs,
         client: client,
@@ -150,7 +150,7 @@ void main() {
     test('force refresh bypasses cache', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final client = _FakeGithubClient((_) async => _release('v0.12.0'));
+      final client = _FakeGithubClient((_) async => _release('v0.99.0'));
       final svc = UpdateService(
         prefs: prefs,
         client: client,
@@ -167,7 +167,7 @@ void main() {
       var fail = false;
       final client = _FakeGithubClient((_) async {
         if (fail) throw const GithubException('network', 'offline');
-        return _release('v0.12.0');
+        return _release('v0.99.0');
       });
       final svc = UpdateService(
         prefs: prefs,
@@ -178,7 +178,7 @@ void main() {
       fail = true;
       final stale = await svc.checkApp(force: true);
       expect(stale.stale, isTrue);
-      expect(stale.release.tag, 'v0.12.0');
+      expect(stale.release.tag, 'v0.99.0');
     });
 
     test('firmware check compares build id', () async {

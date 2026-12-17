@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
 import '../registry.dart';
+import '../service_names.dart';
 import 'packages_section.dart';
 
 enum _Seg { apps, packages }
@@ -52,6 +53,7 @@ class _AppsPageState extends ConsumerState<AppsPage> {
               selected: _seg,
               labelOf: (s) => s == _Seg.apps ? l10n.segApps : l10n.segPackages,
               onChanged: (s) => setState(() => _seg = s),
+              margin: const EdgeInsets.only(bottom: 10),
             ),
           ),
           Expanded(
@@ -102,7 +104,7 @@ class _AppsList extends StatelessWidget {
                     e.$2['running'] == true ? DotKind.ok : DotKind.off,
                     margin: const EdgeInsets.only(right: 10),
                   ),
-                  title: _prettyName(e.$1),
+                  title: serviceDisplayName(e.$1),
                   subtitle: [
                     e.$2['running'] == true ? l10n.running : l10n.stopped2,
                     if ((e.$2['core'] as String?)?.isNotEmpty == true)
@@ -129,8 +131,4 @@ class _AppsList extends StatelessWidget {
       ],
     );
   }
-
-  static String _prettyName(String id) => id.isEmpty
-      ? id
-      : id[0].toUpperCase() + id.substring(1).replaceAll('_', ' ');
 }

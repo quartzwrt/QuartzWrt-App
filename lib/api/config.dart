@@ -26,6 +26,24 @@ class ConfigReadResult {
   String get message => apiErrorText(error);
 }
 
+/// 配置会话状态（app-api `config.status`；旧固件不支持时 [supported]=false）。
+class ConfigSessionStatus {
+  const ConfigSessionStatus({
+    required this.supported,
+    required this.valid,
+    this.expiresIn = 0,
+    this.error,
+  });
+
+  final bool supported;
+  final bool valid;
+  final int expiresIn;
+  final ApiError? error;
+
+  /// 旧固件没有该方法：视为「不需要处理」，不要阻断写面。
+  static const legacy = ConfigSessionStatus(supported: false, valid: true);
+}
+
 /// `config.*` 调用（认证由 TokenManager 注入 access_token）。
 class ConfigClient {
   const ConfigClient(this._tm);
@@ -45,6 +63,22 @@ class ConfigClient {
     if (!r.ok) return ConfigReadResult(false, error: r.error);
     return ConfigReadResult(true, value: r.data['value']);
   }
+
+  /// 配置会话是否仍可写（app-api r33+；旧固件回退 legacy）。
+  Future<ConfigSessionStatus> status() async {
+    final r = await _tm.call('config.status', const {});
+    if (!r.ok) return ConfigSessionStatus.legacy;
+    return ConfigSessionStatus(
+      supported: true,
+      valid: r.data['valid'] == true,
+      expiresIn: (r.data['expires_in'] as num?)?.toInt() ?? 0,
+      error: r.error,
+    );
+  }
+
+  /// 用路由器 root 密码重新开启配置会话（不更换 App 令牌、不删除配对）。
+  Future<ApiResult> reauth(String password) =>
+      _tm.call('config.reauth', {'password': password});
 
   Future<ApiResult> write(
     String config,

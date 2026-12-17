@@ -99,7 +99,7 @@ void main() {
     expect(find.text('Screen display'), findsOneWidget);
     expect(find.text('80%'), findsOneWidget);
     expect(find.text('Fan control'), findsOneWidget);
-    expect(find.text('135 / 255'), findsOneWidget);
+    expect(find.text('135 / 255 · 53%'), findsOneWidget);
 
     await tester.drag(find.byType(ListView), const Offset(0, -400));
     await tester.pumpAndSettle();
@@ -135,5 +135,56 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Brightness'), findsOneWidget);
+  });
+
+  testWidgets('fan edit sheet offers presets and curve preview', (
+    tester,
+  ) async {
+    final status = DeviceStatus(
+      caps: const DeviceCaps(fan: DeviceCap(supported: true)),
+      fan: const DeviceFan(
+        supported: true,
+        enabled: true,
+        pwm: 99,
+        pwmMax: 255,
+        tempC: 30.6,
+        startTemp: 25,
+        fullSpeedTemp: 55,
+        startSpeed: 64,
+        maxSpeed: 255,
+        hysteresis: 3,
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [deviceStatusProvider.overrideWith((ref) async => status)],
+        child: MaterialApp(
+          theme: buildQuartzTheme(Brightness.light),
+          localizationsDelegates: AppL10n.localizationsDelegates,
+          supportedLocales: AppL10n.supportedLocales,
+          home: const DevicePage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Custom'), findsOneWidget);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quiet'), findsOneWidget);
+    expect(find.text('Balanced'), findsOneWidget);
+    expect(find.text('Performance'), findsOneWidget);
+    expect(find.text('Curve preview'), findsOneWidget);
+    expect(find.textContaining('30.6°C'), findsWidgets);
+    expect(find.textContaining('PWM 99/255'), findsOneWidget);
+    expect(find.text('Restore defaults'), findsOneWidget);
+    await tester.tap(find.text('Quiet'));
+    await tester.pumpAndSettle();
+    expect(find.text('40–75°C · 50→180'), findsOneWidget);
+    expect(find.textContaining('Lower speeds'), findsOneWidget);
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
   });
 }

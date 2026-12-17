@@ -114,11 +114,13 @@ Widget _host(
   required SharedPreferences prefs,
   SnapshotState? snap,
   TailscaleControl? tailscale,
+  RemoteProbe? probe,
 }) => ProviderScope(
   overrides: [
     prefsProvider.overrideWithValue(prefs),
     if (snap != null) snapshotProvider.overrideWith(() => _FixedSnap(snap)),
     if (tailscale != null) tailscaleApiProvider.overrideWithValue(tailscale),
+    if (probe != null) remoteProbeProvider.overrideWithValue(probe),
     tailnetEngineProvider.overrideWithValue(null),
     tailnetDirProvider.overrideWithValue(() async => '/tmp/qt-test-tailnet'),
     tailnetInterfacesProvider.overrideWithValue(
@@ -553,4 +555,68 @@ void main() {
       expect(find.text('移除'), findsOneWidget);
     },
   );
+
+  testWidgets('remote readiness checklist and end-to-end probe', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 5600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final reg = RouterRegistry(prefs);
+    await reg.upsert(_router(remoteHost: '100.118.170.8'));
+    await reg.setActive('dev1');
+    final fake = _FakeTailscale(_ts());
+    String? probedHost;
+    int? probedPort;
+    String? probedProxy;
+    Future<RouterInfo> probe(
+      PairedRouter router, {
+      required String host,
+      required int port,
+      String? proxyAddr,
+    }) async {
+      probedHost = host;
+      probedPort = port;
+      probedProxy = proxyAddr;
+      return const RouterInfo(
+        name: 'quartzwrt',
+        model: 'NL68K',
+        release: 'QuartzWrt 0.2.7',
+        kernel: '6.12',
+      );
+    }
+
+    await tester.pumpWidget(
+      _host(
+        const RemotePage(),
+        prefs: prefs,
+        snap: SnapshotState(kind: SnapKind.ok, data: _snapWithTailscale()),
+        tailscale: fake,
+        probe: probe,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('远程就绪检查'), findsOneWidget);
+    expect(find.text('路由器已安装 Tailscale'), findsOneWidget);
+    expect(find.text('路由器已启用 Tailscale'), findsOneWidget);
+    expect(find.text('路由器已登录 tailnet'), findsOneWidget);
+    expect(find.text('手机已接入同一 tailnet'), findsOneWidget);
+    expect(find.text('已完成'), findsNWidgets(3));
+    expect(find.text('待完成'), findsNothing);
+    expect(find.text('打开设备选择页'), findsWidgets);
+    await tester.tap(find.text('测试远程连接'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(probedHost, '100.118.170.8');
+    expect(probedPort, 443);
+    expect(probedProxy, isNull);
+    expect(find.textContaining('远程连接正常'), findsOneWidget);
+    expect(find.textContaining('直连'), findsWidgets);
+    expect(find.textContaining('离开家庭 Wi-Fi'), findsOneWidget);
+  });
 }

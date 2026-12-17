@@ -72,6 +72,7 @@ class ConfigEdit {
     this.value, {
     this.label = '',
     this.sensitive = false,
+    this.oldValue,
   });
 
   final String config;
@@ -80,6 +81,9 @@ class ConfigEdit {
   final dynamic value;
   final String label;
   final bool sensitive;
+
+  /// 编辑前的原值（审阅层显示「旧 → 新」；敏感字段不展示）。
+  final dynamic oldValue;
 }
 
 bool configBool(dynamic v) => v == true || v == 1 || v == '1' || v == 'true';
@@ -227,6 +231,7 @@ class ConfigDraft {
           v,
           label: f.label,
           sensitive: f.sensitive,
+          oldValue: _initial[f.option],
         ),
       );
     }
@@ -234,14 +239,95 @@ class ConfigDraft {
   }
 }
 
-/// 保存前审阅行：字段标签 + 新值（敏感字段不显示值）。
+/// 保存前审阅行：字段标签 +「旧值 → 新值」（敏感字段只写「已修改」）。
 List<(String, String)> configReviewRows(List<ConfigEdit> edits) => [
   for (final e in edits)
     (
       e.label.isEmpty ? e.option : e.label,
-      e.sensitive ? '•••' : configValueText(e.value),
+      e.sensitive
+          ? '已修改'
+          : '${configValueText(e.oldValue)} → ${configValueText(e.value)}',
     ),
 ];
+
+/// 配置会话过期时用 root 密码自愈；旧固件（无 config.status）直接放行。
+Future<bool> ensureConfigSession(
+  BuildContext context,
+  ConfigClient client,
+) async {
+  final st = await client.status();
+  if (!st.supported || st.valid) return true;
+  if (!context.mounted) return false;
+  final ctrl = TextEditingController();
+  final ok = await showQzSheet<bool>(
+    context,
+    builder: (ctx) {
+      final l10n = AppL10n.of(ctx);
+      final t = QuartzTokens.of(ctx);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.configSessionExpiredTitle,
+              textAlign: TextAlign.center,
+              style: QuartzType.heroTitle.copyWith(color: t.text),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.configSessionExpiredBody,
+              textAlign: TextAlign.center,
+              style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
+            ),
+            const SizedBox(height: 12),
+            QzField(
+              controller: ctrl,
+              label: l10n.routerPassword,
+              hint: l10n.routerPassword,
+              obscure: true,
+              autofocus: true,
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: QzButton(
+                    label: l10n.cancel,
+                    kind: QzButtonKind.plain,
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: QzButton(
+                    label: l10n.configSessionReauth,
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  final password = ctrl.text;
+  ctrl.dispose();
+  if (ok != true) return false;
+  final r = await client.reauth(password);
+  if (!r.ok) {
+    if (context.mounted) {
+      showConfigSnack(context, configErrorText(AppL10n.of(context), r.error));
+    }
+    return false;
+  }
+  if (context.mounted) {
+    showConfigSnack(context, AppL10n.of(context).configSessionReauthed);
+  }
+  return true;
+}
 
 /// 错误码 → 本地化文案（配置面专用）。
 String configErrorText(AppL10n l10n, ApiError? err) {
@@ -714,6 +800,10 @@ Future<ApplyOutcome?> applyConfigEdits(
     );
     if (!ok) return null;
   }
+  if (!context.mounted) return null;
+
+  if (!await ensureConfigSession(context, client)) return null;
+  if (!context.mounted) return null;
 
   final configs = edits.map((e) => e.config).toSet();
   for (final e in edits) {

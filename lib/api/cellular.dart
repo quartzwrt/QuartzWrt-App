@@ -7,11 +7,12 @@ library;
 
 import '../format.dart';
 
-/// 模组温度哨兵/越界值（qmodem 偶发 -300）→ null，UI 显示「—」。
+/// 模组温度哨兵/越界值（qmodem 偶发 -300；FM350 未上报时返回 0）→ null，
+/// UI 显示「—」。
 double? _validTemp(Object? raw) {
   if (raw is! num) return null;
   final v = raw.toDouble();
-  if (!v.isFinite || v < -50 || v > 150) return null;
+  if (!v.isFinite || v == 0 || v < -50 || v > 150) return null;
   return v;
 }
 
@@ -318,6 +319,7 @@ class CellularModem {
     this.usbSpeedMbps,
     this.usbVersion = '',
     this.networkType = '',
+    this.network = '',
     this.cqiUl,
     this.cqiDl,
     this.ambrUl,
@@ -350,6 +352,9 @@ class CellularModem {
   final int? usbSpeedMbps;
   final String usbVersion;
   final String networkType;
+
+  /// 拨号数据接口名（qmodem `uci qmodem.<sec>.network`；FM350 为 `eth2`）。
+  final String network;
   final int? cqiUl;
   final int? cqiDl;
   final int? ambrUl;
@@ -389,6 +394,7 @@ class CellularModem {
     usbSpeedMbps: (j['usb_speed_mbps'] as num?)?.toInt(),
     usbVersion: (j['usb_version'] as String?) ?? '',
     networkType: (j['network_type'] as String?) ?? '',
+    network: (j['network'] as String?) ?? '',
     cqiUl: (j['cqi_ul'] as num?)?.toInt(),
     cqiDl: (j['cqi_dl'] as num?)?.toInt(),
     ambrUl: (j['ambr_ul'] as num?)?.toInt(),

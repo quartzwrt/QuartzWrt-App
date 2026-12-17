@@ -19,9 +19,24 @@ import '../../auth/pairing.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/error_text.dart';
+import '../../native/tailnet.dart';
 import '../../state/app_state.dart';
 import '../../state/tailnet_state.dart';
 import '../../widgets/quartz.dart';
+
+/// 远程端到端探测（可注入——widget 测试覆盖路线/延迟展示）。
+typedef RemoteProbe = Future<RouterInfo> Function(
+  PairedRouter router, {
+  required String host,
+  required int port,
+  String? proxyAddr,
+});
+
+final remoteProbeProvider = Provider<RemoteProbe>(
+  (_) =>
+      (router, {required host, required port, proxyAddr}) =>
+          probeEndpoint(router, host: host, port: port, proxyAddr: proxyAddr),
+);
 
 class RemotePage extends ConsumerWidget {
   const RemotePage({super.key});
@@ -413,6 +428,10 @@ class _RouterTailscaleCardState extends ConsumerState<_RouterTailscaleCard> {
   Timer? _poll;
   var _pollTicks = 0;
   var _polling = false;
+  var _testBusy = false;
+  int? _testMs;
+  String _testRoute = '';
+  String? _testError;
 
   TailscaleControl? get _api => ref.read(tailscaleApiProvider);
 
@@ -585,6 +604,53 @@ class _RouterTailscaleCardState extends ConsumerState<_RouterTailscaleCard> {
     (api) => api.apply(),
     okMessage: AppL10n.of(context).remoteRouterApplyOk,
   );
+
+  Future<void> _testRemote() async {
+    final l10n = AppL10n.of(context);
+    final router = widget.router;
+    final host = (router.remoteHost ?? '').trim();
+    if (host.isEmpty || _testBusy) return;
+    final port = router.remotePort ?? 443;
+    final proxy = proxyOf(ref.read(tailnetProvider));
+    setState(() {
+      _testBusy = true;
+      _testError = null;
+      _testMs = null;
+      _testRoute = '';
+    });
+    final sw = Stopwatch()..start();
+    try {
+      await ref.read(remoteProbeProvider)(
+        router,
+        host: host,
+        port: port,
+        proxyAddr: proxy.isEmpty ? null : proxy,
+      );
+      sw.stop();
+      if (!mounted) return;
+      setState(() {
+        _testBusy = false;
+        _testMs = sw.elapsedMilliseconds;
+        _testRoute = proxy.isNotEmpty
+            ? l10n.remoteReadyRouteProxy
+            : l10n.remoteReadyRouteDirect;
+      });
+    } on PairException catch (e) {
+      sw.stop();
+      if (!mounted) return;
+      setState(() {
+        _testBusy = false;
+        _testError = pairErrorText(l10n, e);
+      });
+    } catch (_) {
+      sw.stop();
+      if (!mounted) return;
+      setState(() {
+        _testBusy = false;
+        _testError = l10n.errConnect;
+      });
+    }
+  }
 
   Future<void> _login() async {
     final api = _api;
@@ -830,8 +896,158 @@ class _RouterTailscaleCardState extends ConsumerState<_RouterTailscaleCard> {
             ],
           ),
         ),
+        _readinessCard(context, l10n),
         _selfCheckCard(context, l10n),
       ],
+    );
+  }
+
+  Widget _readinessCard(BuildContext context, AppL10n l10n) {
+    final status = _status;
+    if (status == null) return const SizedBox.shrink();
+    final t = QuartzTokens.of(context);
+    final net = ref.watch(tailnetProvider);
+    final installed = status.installed;
+    final enabled = status.enabled;
+    final loggedIn = status.online;
+    final phoneReady = net.phase == TailnetPhase.running;
+
+    Widget step({
+      required bool ok,
+      required String title,
+      String? actionLabel,
+      Future<void> Function()? onAction,
+    }) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          StatusDot(
+            ok ? DotKind.ok : DotKind.off,
+            margin: const EdgeInsets.only(right: 7),
+          ),
+          Expanded(
+            child: Text(
+              title,
+              style: QuartzType.body.copyWith(
+                color: ok ? t.text : t.muted,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          if (!ok && actionLabel != null && onAction != null)
+            QzButton(
+              label: actionLabel,
+              kind: QzButtonKind.plain,
+              size: QzButtonSize.small,
+              onPressed: _busy ? null : onAction,
+            )
+          else
+            Text(
+              ok ? l10n.remoteReadyDone : l10n.remoteReadyPending,
+              style: QuartzType.caption.copyWith(color: ok ? t.ok : t.faint),
+            ),
+        ],
+      ),
+    );
+
+    final String? loginAction = enabled && !loggedIn
+        ? (status.needsLogin
+              ? l10n.remoteReadyLoginAction
+              : l10n.remoteReadyApplyAction)
+        : null;
+
+    return QuartzCard(
+      title: l10n.remoteReadyTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          step(
+            ok: installed,
+            title: l10n.remoteReadyInstalled,
+            actionLabel: l10n.remoteReadyRefresh,
+            onAction: _refreshStatus,
+          ),
+          step(
+            ok: enabled,
+            title: l10n.remoteReadyEnabled,
+            actionLabel: l10n.remoteReadyEnableAction,
+            onAction: installed ? _enable : null,
+          ),
+          step(
+            ok: loggedIn,
+            title: l10n.remoteReadyLoggedIn,
+            actionLabel: loginAction,
+            onAction: loginAction == null
+                ? null
+                : (status.needsLogin ? _login : _apply),
+          ),
+          step(
+            ok: phoneReady,
+            title: l10n.remoteReadyPhone,
+            actionLabel: l10n.remoteReadyDevicesAction,
+            onAction: () async {
+              if (mounted) context.push('/devices');
+            },
+          ),
+          const SizedBox(height: 8),
+          if (!widget.router.hasRemote)
+            Text(
+              l10n.remoteReadyNoRemote,
+              style: QuartzType.caption.copyWith(color: t.faint, height: 1.45),
+            )
+          else ...[
+            QzButton(
+              label: _testBusy ? l10n.remoteReadyTesting : l10n.remoteReadyTest,
+              kind: QzButtonKind.plain,
+              expand: true,
+              onPressed: _testBusy ? null : _testRemote,
+            ),
+            if (_testMs != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  StatusDot(
+                    DotKind.ok,
+                    margin: const EdgeInsets.only(right: 6),
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.remoteReadyTestOk(_testMs!, _testRoute),
+                      style: QuartzType.caption.copyWith(color: t.ok),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.remoteReadyLeaveHint,
+                style: QuartzType.caption.copyWith(
+                  color: t.muted,
+                  height: 1.45,
+                ),
+              ),
+            ],
+            if (_testError != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StatusDot(
+                    DotKind.err,
+                    margin: const EdgeInsets.only(right: 6, top: 2),
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.remoteReadyTestFail(_testError!),
+                      style: QuartzType.caption.copyWith(color: t.err),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ),
     );
   }
 

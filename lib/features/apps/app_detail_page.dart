@@ -11,6 +11,7 @@ import '../../state/app_state.dart';
 import '../../widgets/quartz.dart';
 import '../actions/actions.dart';
 import '../registry.dart';
+import '../service_names.dart';
 
 class AppDetailPage extends ConsumerWidget {
   const AppDetailPage({super.key, required this.appId});
@@ -24,9 +25,7 @@ class AppDetailPage extends ConsumerWidget {
     final entry = snap?.services?[appId];
     final running = entry?['running'] == true;
     final core = (entry?['core'] as String?) ?? '';
-    final display = appId.isEmpty
-        ? appId
-        : appId[0].toUpperCase() + appId.substring(1).replaceAll('_', ' ');
+    final display = serviceDisplayName(appId);
 
     return Scaffold(
       appBar: QzAppBar(
@@ -105,7 +104,7 @@ class AppDetailPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 KvRow(
-                  l10n.appDetailStatusRunning,
+                  l10n.appDetailStateLabel,
                   running ? l10n.running : l10n.stopped2,
                   first: true,
                   valueMono: false,

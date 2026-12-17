@@ -18,7 +18,7 @@
 
 QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 读取 quartz-daemon 快照；概览、应用状态与蜂窝信息与网页端 Dashboard 使用同一套数据契约。不在局域网时，可经 Tailscale 远程访问。
 
-> 当前版本 **v0.11.0（构建 27）**，仅提供 Android arm64-v8a APK，需搭配 QuartzWrt 固件（app-api r31 或更新版本）。
+> 当前版本 **v0.12.0（构建 28）**，仅提供 Android arm64-v8a APK，需搭配 QuartzWrt 固件（app-api r38 或更新版本）。
 
 <p align="center">
   <img src="docs/shots/readme-v2/app-overview-zh-dark.webp" width="230" alt="概览">
@@ -57,7 +57,7 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 
 路由器 tab 收敛为网络与安全域：
 
-- **网络**：上网设备（置顶）、接口、无线、DHCP 与 DNS、静态路由
+- **网络**：上网设备（置顶）、接口、无线（频段列表 → SSID 编辑，含信道/频宽/冲突提示与中文 SSID）、DHCP 与 DNS、静态路由
 - **安全**：防火墙区域、规则、端口转发
 - **系统类配置**：主机名 / 时区 / 日志、root 密码与 SSH、启动项、挂载点、计划任务、LED 统一在「设置 · 路由器系统」
 
@@ -66,7 +66,7 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 ### 应用与软件包
 
 - 查看已安装服务状态，启动 / 停止 / 重启；Bandix 支持查看流量与限速。
-- 软件包子段支持可升级列表、全部升级、已安装列表、搜索与卸载，并保留最近的操作记录。
+- 软件包安全更新中心：按应用 / 驱动 / 系统组件分层，安全批串行升级与失败重试，系统组件引导固件升级；支持搜索、安装与卸载，并保留最近的操作记录。
 
 ### 蜂窝 / 5G
 
@@ -80,19 +80,20 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 ### 设备控制（Phase 2）
 
 - **屏幕显示**：亮度、主题、旋转、显示页面与夜间模式（按机型能力显示）。
-- **风扇控制**：起始/全速温度、起始/最大转速；写入失败自动回退最大 PWM。
+- **风扇控制**：曲线预设、起始/全速温度、起始/最大转速与曲线预览；最低转速联锁；审阅旧→新并读回确认；写入失败自动回退最大 PWM。
 - **CPU 频率**：governor 选择，显示当前/最低/最高频率与可用策略。
 - 无对应硬件的设备整组隐藏。
 
 ### 网络诊断与信道分析
 
-- **Ping / Traceroute / Nslookup**：路由器侧执行，带超时与输出上限。
+- **一键体检**：网关、DNS、IPv4、IPv6、WiFi 信道冲突与系统状态，附结构化结论与复制报告。
+- **Ping / Traceroute / Nslookup**：路由器侧执行，带超时与输出上限；WAN/5G 质量页含 Bufferbloat 测量与 SQM 建议。
 - **信道分析**：扫描周边 2.4/5/6 GHz 网络，显示信道、宽度、加密与信号强度（需手动触发，扫描会短暂影响无线）。
 
 ### 进程与固件状态
 
 - **进程列表**：只读 PID/用户/状态/内存/命令，不提供 kill。
-- **固件状态**：发行版、版本、修订、target 与 OTA 源（只读，不含刷机）。
+- **固件状态**：发行版、版本、修订、target 与 OTA 源（只读，不含刷机）；固件页可检查签名 OTA 清单（`firmware.ota_check`）。
 
 ### 外观与语言
 
@@ -108,14 +109,14 @@ QuartzWrt App 是 QuartzWrt 固件的 Android 客户端，通过 quartz-app-api 
 
 **路由器侧要求**
 
-- 运行 QuartzWrt 固件，并内置 `quartz-app-api`（当前配套 r31；远程 Tailscale 管理建议 r32）。
+- 运行 QuartzWrt 固件，并内置 `quartz-app-api`（当前配套 r38）。
 - 局域网自动发现建议使用 **QuartzWrt v0.2.6 或更新版本**。
 - 旧固件仍可在 App 中通过「按地址添加」手动连接。
 
 ## 范围与兼容性
 
 - 仅提供 Android arm64-v8a APK；不提供其他 ABI 或 iOS 版本。
-- 需要 QuartzWrt 固件与 `quartz-app-api`（当前配套 r31；远程 Tailscale 管理建议 r32）；旧固件可手动输入地址，但部分页面按 API 版本隐藏。
+- 需要 QuartzWrt 固件与 `quartz-app-api`（当前配套 r38）；旧固件可手动输入地址，但部分页面按 API 版本隐藏。
 - 设备控制、诊断、进程与固件页按 `device.caps` 与 API 版本显示或隐藏；不同机型能力不同。
 - 内嵌 tsnet 为实验功能；常规远程访问依赖路由器上的 Tailscale。
 

@@ -28,6 +28,7 @@ Future<bool> showPairSheet(
   final passwordCtrl = TextEditingController();
   var busy = false;
   String? error;
+  var showFp = false;
 
   final ok = await showQzSheet<bool>(
     context,
@@ -83,9 +84,15 @@ Future<bool> showPairSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              l10n.pairTitle(device.name),
+              l10n.pairTrustTitle,
               textAlign: TextAlign.center,
               style: QuartzType.heroTitle.copyWith(color: t.text),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.pairTrustBody,
+              textAlign: TextAlign.center,
+              style: QuartzType.caption.copyWith(color: t.muted, height: 1.5),
             ),
             if (remote) ...[
               const SizedBox(height: 6),
@@ -97,13 +104,43 @@ Future<bool> showPairSheet(
             ],
             const SizedBox(height: 12),
             KvRow(
-              l10n.certFingerprint,
-              fp.isEmpty ? l10n.badgeUnverified : _shortFp(fp),
+              l10n.pairDeviceLabel,
+              device.name,
               first: true,
-              valueColor: fingerprintFromMdns ? null : t.warn,
+              valueMono: false,
+            ),
+            KvRow(l10n.pairAddressLabel, '${device.host}:${device.port}'),
+            KvRow(
+              l10n.certFingerprint,
+              fp.isEmpty ? l10n.pairFingerprintPending : _shortFp(fp),
             ),
             if (device.release.isNotEmpty)
               KvRow(l10n.firmwareLabel, device.release),
+            if (fp.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              QzButton(
+                label: showFp
+                    ? l10n.pairHideFingerprint
+                    : l10n.pairShowFingerprint,
+                kind: QzButtonKind.ghost,
+                size: QzButtonSize.small,
+                expand: true,
+                onPressed: () => setSheet(() => showFp = !showFp),
+              ),
+              if (showFp)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: SelectableText(
+                    fp,
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                      height: 1.45,
+                      color: t.muted,
+                    ),
+                  ),
+                ),
+            ],
             const SizedBox(height: 12),
             QzField(
               controller: passwordCtrl,
